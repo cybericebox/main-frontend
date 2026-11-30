@@ -24,7 +24,7 @@ ENV WARMUP_PLACEHOLDER=1
 # rsc-placeholders.mjs: no placeholder may sit in a length-prefixed text row of the RSC payload (its substitution breaks the page).
 RUN npm run build && node scripts/csp-inline.mjs && node scripts/rsc-placeholders.mjs
 
-FROM mirror.gcr.io/library/nginx:1.31.9-alpine-slim@sha256:5bfced78d24d644270bedb0a9968697042e38d5c03fb6354603df025279c1cbe AS runner
+FROM mirror.gcr.io/library/nginx:1.31.10-alpine-slim@sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc AS runner
 COPY --from=build /app/out /usr/share/nginx/html
 COPY deploy/nginx/nginx.conf deploy/nginx/server.conf /etc/nginx/
 COPY deploy/nginx/listen-http.conf deploy/nginx/listen-https.conf deploy/nginx/client-auth.conf deploy/nginx/health.conf /etc/nginx/snippets/
