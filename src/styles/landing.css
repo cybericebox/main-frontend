@@ -110,6 +110,9 @@ html{scroll-behavior:smooth}
 }
 /* an answer: running text, its key phrase in ink */
 #faq .ib-accordion__a b{font-weight:var(--ib-w-semibold);color:var(--ib-ink)}
+/* paragraphs of an answer: balanced line ends, and a link phrase never breaks across lines */
+#faq .ib-accordion__a p{text-wrap:pretty}
+#faq .ib-accordion__a a{white-space:nowrap}
 
 /* responsive */
 @media (max-width:1180px){

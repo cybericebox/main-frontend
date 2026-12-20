@@ -55,7 +55,7 @@ function graphOf({ t, locale }: I18n) {
         mainEntity: Array.from({ length: FAQ_COUNT }, (_, i) => ({
           "@type": "Question",
           name: t(`landing.faq.q${i + 1}`),
-          acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${i + 1}`, { hl: has(`landing.faq.a${i + 1}hl`) ? t(`landing.faq.a${i + 1}hl`) : "", l1: has(`landing.faq.a${i + 1}l1`) ? t(`landing.faq.a${i + 1}l1`) : "", l2: has(`landing.faq.a${i + 1}l2`) ? t(`landing.faq.a${i + 1}l2`) : "", privacy: has(`landing.faq.a${i + 1}privacy`) ? t(`landing.faq.a${i + 1}privacy`) : "", terms: has(`landing.faq.a${i + 1}terms`) ? t(`landing.faq.a${i + 1}terms`) : "" }) },
+          acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${i + 1}`, { hl: has(`landing.faq.a${i + 1}hl`) ? t(`landing.faq.a${i + 1}hl`) : "", l1: has(`landing.faq.a${i + 1}l1`) ? t(`landing.faq.a${i + 1}l1`) : "", l2: has(`landing.faq.a${i + 1}l2`) ? t(`landing.faq.a${i + 1}l2`) : "", privacy: has(`landing.faq.a${i + 1}privacy`) ? t(`landing.faq.a${i + 1}privacy`) : "", terms: has(`landing.faq.a${i + 1}terms`) ? t(`landing.faq.a${i + 1}terms`) : "" }).split("\n\n").map((para) => `<p>${para}</p>`).join("") },
         })),
       },
     ],

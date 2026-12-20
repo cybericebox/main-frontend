@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { createI18n, has, localePrefix, type Locale } from "@/i18n/t"
+import { createI18n, has, localePrefix, richText, type Locale } from "@/i18n/t"
 import { Accordion } from "@/components/ib/Accordion"
 import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/links"
 
@@ -10,7 +10,7 @@ import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/links"
 export const FAQ_COUNT = 8
 
 export function Faq({ locale }: { locale: Locale }) {
-  const { t, tRich } = createI18n(locale)
+  const { t } = createI18n(locale)
   const items = Array.from({ length: FAQ_COUNT }, (_, n) => n + 1).map((i) => {
     const link = (key: string, href: string, external: boolean) =>
       has(key) ? (
@@ -26,13 +26,14 @@ export function Faq({ locale }: { locale: Locale }) {
       ) : null
     return {
       q: t(`landing.faq.q${i}`),
-      a: tRich(`landing.faq.a${i}`, {
+      // an answer is paragraphs separated by a blank line; an em dash never starts a line (no-break space before it)
+      paras: t(`landing.faq.a${i}`).split("\n\n").map((para) => richText(para.replace(/ —/g, "\u00A0—"), {
         hl: has(`landing.faq.a${i}hl`) ? <b key="hl">{t(`landing.faq.a${i}hl`)}</b> : null,
         privacy: legal("privacy", `landing.faq.a${i}privacy`),
         terms: legal("terms", `landing.faq.a${i}terms`),
         l1: link(`landing.faq.a${i}l1`, SOURCE_URL, true),
         l2: link(`landing.faq.a${i}l2`, `mailto:${CONTACT_EMAIL}`, false),
-      }),
+      })),
     }
   })
   return (
