@@ -1,10 +1,9 @@
-import type { Metadata } from "next"
 import { CookiesScreen } from "@/components/legal/CookiesScreen"
-import { pageMetadata, pageTitle } from "@/lib/metadata"
-import { t } from "@/i18n/t"
+import { legalMetadata } from "@/lib/metadata"
+import { DEFAULT_LOCALE } from "@/i18n/t"
 
-export const metadata: Metadata = pageMetadata({ title: pageTitle(t("meta.cookies.title")), description: t("meta.cookies.description"), path: "/cookies/" })
+export const metadata = legalMetadata("cookies", DEFAULT_LOCALE)
 
 export default function CookiesPage() {
-  return <CookiesScreen />
+  return <CookiesScreen locale={DEFAULT_LOCALE} />
 }

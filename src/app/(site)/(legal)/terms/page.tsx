@@ -1,10 +1,9 @@
-import type { Metadata } from "next"
 import { TermsScreen } from "@/components/legal/TermsScreen"
-import { pageMetadata, pageTitle } from "@/lib/metadata"
-import { t } from "@/i18n/t"
+import { legalMetadata } from "@/lib/metadata"
+import { DEFAULT_LOCALE } from "@/i18n/t"
 
-export const metadata: Metadata = pageMetadata({ title: pageTitle(t("meta.terms.title")), description: t("meta.terms.description"), path: "/terms/" })
+export const metadata = legalMetadata("terms", DEFAULT_LOCALE)
 
 export default function TermsPage() {
-  return <TermsScreen />
+  return <TermsScreen locale={DEFAULT_LOCALE} />
 }

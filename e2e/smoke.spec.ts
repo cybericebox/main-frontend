@@ -63,7 +63,7 @@ test.describe("static landing — API down", () => {
     // the card opens from the left button; focus lands in the flag field
     const tryBtn = page.getByRole("button", { name: "Спробувати розминку" })
     await tryBtn.click()
-    const card = page.getByRole("dialog", { name: "Прапор у коді сторінки" })
+    const card = page.getByRole("dialog", { name: "Пройди крізь ICE" })
     await expect(card).toBeVisible()
     const input = page.locator("#warmup-flag")
     await expect(input).toBeFocused()
@@ -106,7 +106,7 @@ test.describe("static landing — API down", () => {
     const tile = page.locator("button.hc-tile.is-warm")
     await tile.focus()
     await page.keyboard.press("Enter")
-    const card = page.getByRole("dialog", { name: "Прапор у коді сторінки" })
+    const card = page.getByRole("dialog", { name: "Пройди крізь ICE" })
     await expect(card).toBeVisible()
     await expect(card).toHaveAttribute("aria-modal", "false")
     await expect(page.locator("#warmup-flag")).toBeFocused()
@@ -127,7 +127,7 @@ test.describe("static landing — API down", () => {
       await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
       const tryBtn = page.getByRole("button", { name: "Спробувати розминку" })
       await tryBtn.tap()
-      const sheet = page.getByRole("dialog", { name: "Прапор у коді сторінки" })
+      const sheet = page.getByRole("dialog", { name: "Пройди крізь ICE" })
       await expect(sheet).toBeVisible()
       await expect(sheet).toHaveClass(/hc-card--sheet/)
       await expect(page.locator("#warmup-flag")).toBeFocused()
@@ -173,8 +173,8 @@ test.describe("static landing — API down", () => {
     await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", /\/$/)
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/$/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/$/)
-    // the legal documents exist in Ukrainian only: the footer says so
-    await expect(page.locator(".ib-footer")).toContainText("Legal pages are available in Ukrainian only")
+    // the legal documents exist in both languages: the footer links the English ones
+    await expect(page.locator(".ib-footer").getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/en/privacy/")
     // the switch lives in the footer only (nothing in the header bar); back to Ukrainian: an ordinary link to «/», no redirect by browser language
     await expect(page.locator(".ib-navbar .pl-lang")).toHaveCount(0)
     await expect(page.locator(".ib-footer .pl-lang__current")).toHaveText("English")
@@ -184,6 +184,21 @@ test.describe("static landing — API down", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Кіберполігон")
     await page.locator(".ib-footer").getByRole("link", { name: "English" }).click()
     await expect(page).toHaveURL(/\/en\/$/)
+  })
+
+  test("legal documents in English at /en/…, linked and switchable to the Ukrainian ones", async ({ page }) => {
+    for (const [doc, h1] of [["privacy", "Privacy Policy"], ["terms", "Terms of Use"], ["cookies", "Cookie Policy"], ["security", "Report a vulnerability"]]) {
+      await page.goto(`/en/${doc}/`)
+      await expect(page.locator("html")).toHaveAttribute("lang", "en")
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/en/${doc}/$`))
+      await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", new RegExp(`/${doc}/$`))
+      await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/en/#formats")
+      // the same page in the other language
+      await expect(page.locator(".ib-footer").getByRole("link", { name: "Українська" })).toHaveAttribute("href", `/${doc}/`)
+    }
+    await page.goto("/privacy/")
+    await expect(page.locator(".ib-footer").getByRole("link", { name: "English" })).toHaveAttribute("href", "/en/privacy/")
   })
 
   test("an unknown language path is a 404", async ({ request }) => {

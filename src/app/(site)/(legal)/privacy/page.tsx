@@ -1,10 +1,9 @@
-import type { Metadata } from "next"
 import { PrivacyScreen } from "@/components/legal/PrivacyScreen"
-import { pageMetadata, pageTitle } from "@/lib/metadata"
-import { t } from "@/i18n/t"
+import { legalMetadata } from "@/lib/metadata"
+import { DEFAULT_LOCALE } from "@/i18n/t"
 
-export const metadata: Metadata = pageMetadata({ title: pageTitle(t("meta.privacy.title")), description: t("meta.privacy.description"), path: "/privacy/" })
+export const metadata = legalMetadata("privacy", DEFAULT_LOCALE)
 
 export default function PrivacyPage() {
-  return <PrivacyScreen />
+  return <PrivacyScreen locale={DEFAULT_LOCALE} />
 }

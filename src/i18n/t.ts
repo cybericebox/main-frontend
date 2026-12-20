@@ -36,6 +36,17 @@ export function localeHome(locale: Locale): string {
   return `${localePrefix(locale)}/`
 }
 
+/**
+ * The same page in another language: «/privacy/» ↔ «/en/privacy/», «/» ↔ «/en/». `pathname` is the current page path
+ * (with or without the language prefix of the other language).
+ */
+export function pathInLocale(pathname: string, target: Locale): string {
+  const prefix = `/${OTHER_LOCALE}`
+  const rest = pathname === prefix || pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) || "/" : pathname || "/"
+  const slashed = rest.endsWith("/") || rest.includes(".") ? rest : `${rest}/`
+  return `${localePrefix(target)}${slashed}`
+}
+
 /** Open Graph locale of a language. */
 export function ogLocale(locale: Locale): string {
   return locale === "uk" ? "uk_UA" : "en_US"

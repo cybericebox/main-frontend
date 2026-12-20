@@ -8,7 +8,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <>
       <SiteHeader home />
       <main id="main" tabIndex={-1}>{children}</main>
-      <SiteFooter landing />
+      <SiteFooter />
     </>
   )
 }

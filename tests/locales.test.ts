@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const modulePath = "@/i18n/t"
-const { createI18n, DEFAULT_LOCALE, OTHER_LOCALE, localeHome, localePrefix, parseLocale, ogLocale } = (await import(modulePath)) as typeof import("../src/i18n/t")
+const { createI18n, DEFAULT_LOCALE, OTHER_LOCALE, localeHome, localePrefix, parseLocale, ogLocale, pathInLocale } = (await import(modulePath)) as typeof import("../src/i18n/t")
 
 const ROOT = join(import.meta.dirname, "..")
 const catalog = (lang: string) => JSON.parse(readFileSync(join(ROOT, `messages/${lang}.json`), "utf8")) as Record<string, string>
@@ -63,17 +63,35 @@ test("every lab feature row has its label and text in both catalogs", () => {
 
 test("the language switch links every language to its own page, with no redirect by browser language", () => {
   const sw = readFileSync(join(ROOT, "src/components/site/LangSwitch.tsx"), "utf8")
-  assert.match(sw, /href=\{localeHome\(l\)\}/)
+  assert.match(sw, /href=\{pathInLocale\(pathname, l\)\}/)
   assert.match(sw, /hrefLang=\{l\}/)
   // the footer only (and the profile menu): nothing in the header bar or the phone menu panel
   assert.doesNotMatch(readFileSync(join(ROOT, "src/components/site/SiteHeader.tsx"), "utf8"), /LangSwitch|panelExtra/)
-  assert.match(readFileSync(join(ROOT, "src/components/site/SiteFooter.tsx"), "utf8"), /langSwitch=\{landing/)
+  assert.match(readFileSync(join(ROOT, "src/components/site/SiteFooter.tsx"), "utf8"), /langSwitch=\{<LangSwitch \/>/)
   // the profile menu: a one-of-many group, the chosen language marked by the filled dot
   const menu = readFileSync(join(ROOT, "src/components/ib/AvatarMenu.tsx"), "utf8")
   assert.match(menu, /role="menuitemradio" aria-checked=\{l === locale\}/)
   assert.match(menu, /landing\.lang\.groupLabel/)
   const all = ["src/components/site/SiteHeader.tsx", "src/components/site/RootShell.tsx", "src/components/ib/Footer.tsx", "src/components/site/SiteFooter.tsx"].map((f) => readFileSync(join(ROOT, f), "utf8")).join("\n")
   assert.doesNotMatch(all + sw, /navigator\.language|Accept-Language|localStorage\.(get|set)Item\([^)]*lang/i, "the language comes from the URL only")
+})
+
+test("pathInLocale keeps the page and swaps the language prefix", () => {
+  assert.equal(pathInLocale("/", OTHER_LOCALE), `/${OTHER_LOCALE}/`)
+  assert.equal(pathInLocale(`/${OTHER_LOCALE}/`, DEFAULT_LOCALE), "/")
+  assert.equal(pathInLocale("/privacy/", OTHER_LOCALE), `/${OTHER_LOCALE}/privacy/`)
+  assert.equal(pathInLocale(`/${OTHER_LOCALE}/privacy`, DEFAULT_LOCALE), "/privacy/")
+  assert.equal(pathInLocale("/privacy/", DEFAULT_LOCALE), "/privacy/")
+})
+
+test("shared cookies carry the base domain only on the platform's own hosts", async () => {
+  const hostsPath = "@/lib/hosts"
+  const { cookieDomainFor } = (await import(hostsPath)) as typeof import("../src/lib/hosts")
+  assert.equal(cookieDomainFor("cybericebox.example", "cybericebox.example"), "cybericebox.example")
+  assert.equal(cookieDomainFor("id.cybericebox.example", "cybericebox.example"), "cybericebox.example")
+  assert.equal(cookieDomainFor("localhost", "cybericebox.example"), undefined)
+  assert.equal(cookieDomainFor("127.0.0.1", "cybericebox.example"), undefined)
+  assert.equal(cookieDomainFor("evilcybericebox.example", "cybericebox.example"), undefined)
 })
 
 test("the 404 and the legal documents stay in the default-language root layout", () => {

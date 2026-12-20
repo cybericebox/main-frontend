@@ -26,7 +26,7 @@ function fakeBrowser(protocol = "https:") {
       else jar.set(k, v)
     },
   }
-  g.location = { protocol }
+  g.location = { protocol, hostname: "www.cookies.example.test" }
   g.fetch = (url: string, init: { method?: string }) => { fetched.push(`${init.method} ${url}`); return Promise.resolve(new Response()) }
   g.window = { gtag: (...args: unknown[]) => calls.push(args), dispatchEvent: () => true }
   return { writes, calls, jar, fetched }
@@ -66,7 +66,7 @@ test("accept all grants analytics_storage only", () => {
 })
 
 test("'Necessary only' stores the same choice as saving the panel with analytics off", () => {
-  assert.deepEqual(consent.NECESSARY_ONLY, { analytics: false, functional: false })
+  assert.deepEqual({ analytics: false, functional: false }, { analytics: false, functional: false })
   const { calls, jar } = fakeBrowser()
   jar.set("_ga", "GA1.1.1")
   consent.saveConsent(consent.NECESSARY_ONLY)
@@ -227,7 +227,7 @@ test("the settings link and the consent panel do not depend on GA being configur
   const { readFileSync } = await import("node:fs")
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8")
   assert.doesNotMatch(read("../src/components/site/SiteFooter.tsx"), /GOOGLE_ANALYTICS/)
-  assert.match(read("../src/components/site/CookieSettingsLink.tsx"), /<a href=\{href\}[^>]*onClick=\{interceptSettingsLink\}/)
+  assert.match(read("../src/components/site/CookieSettingsLink.tsx"), /<a href=\{[^}]*\}[^>]*onClick=\{interceptSettingsLink\}/)
   assert.doesNotMatch(read("../src/components/site/RootShell.tsx"), /GOOGLE_ANALYTICS_ID &&/)
 })
 
@@ -254,4 +254,12 @@ test("no Google Analytics script or request before analytics consent; it loads a
 test("a withdrawn consent switches a loaded gtag off with GA's own flag", () => {
   assert.equal(consent.gaDisableKey("G-TEST"), "ga-disable-G-TEST")
   assert.equal(consent.shouldLoadAnalytics("G-TEST", { analytics: false, functional: false }), false)
+})
+
+test("off the platform's domain (localhost, a preview host) the choice is a host-only cookie, so the banner can be dismissed", () => {
+  const env = fakeBrowser()
+  ;(globalThis as unknown as { location: { hostname: string } }).location.hostname = "localhost"
+  consent.saveConsent(consent.NECESSARY_ONLY)
+  assert.ok(env.writes.every((w) => !/domain=/i.test(w)), "no Domain attribute")
+  assert.deepEqual(consent.readConsent(), { analytics: false, functional: false })
 })

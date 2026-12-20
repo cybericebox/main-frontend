@@ -25,7 +25,7 @@ function fakeBrowser(initial: Record<string, string>) {
     },
     documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } },
   }
-  g.location = { protocol: "https:" }
+  g.location = { protocol: "https:", hostname: "cookies.example.test" }
   g.window = { matchMedia: () => ({ matches: false }) }
   return { writes, jar, attrs }
 }
