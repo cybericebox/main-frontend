@@ -554,7 +554,7 @@
   "landing.labs.modeLineLearn": "Training: you set up a server step by step, and every step is checked automatically.",
   "landing.faq.q1": "What can be run on the platform?",
   "landing.faq.a1": "Cybersecurity competitions (Jeopardy format) and training classes.\n\nIn a competition, participants solve challenges, find flags and compete on a live scoreboard, solo or in teams.\n\nIn a class, a challenge is split into steps: a participant finds and fixes a vulnerability, for example, and the platform checks every step automatically.",
-  "landing.faq.q2": "How do I get the platform?",
+  "landing.faq.q2": "How can I use the platform?",
   "landing.faq.a2": "The platform is open source: you can deploy it yourself on your own servers {l1}.\n\nIf you need help with deployment, or would like us to run the event for you, {l2}.",
   "landing.faq.q3": "What is needed to deploy it?",
   "landing.faq.a3": "Your own servers or a cloud infrastructure. A few virtual machines are enough for a small event.\n\nFor virtual machines inside the labs, the server must support hardware virtualization. Details are available on {l1}.",
