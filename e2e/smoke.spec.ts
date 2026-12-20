@@ -26,6 +26,14 @@ test("typography: no dangling short words (nbsp)", () => {
 })
 
 
+// The warm-up picks one task of its pool at random when it is opened: the tests pin the pick by fixing Math.random.
+const TASKS = [
+  { n: 1, random: 0.01, title: "Пройди крізь ICE", comment: "<!-- розминка: robots.txt -->" },
+  { n: 2, random: 0.5, title: "Відповідальне розкриття", comment: "<!-- розминка: security.txt -->" },
+  { n: 3, random: 0.99, title: "Закодовано, не зашифровано", comment: "<!-- розминка: атрибути data-* -->" },
+] as const
+const pinTask = (page: import("@playwright/test").Page, random: number) => page.addInitScript((r) => { Math.random = () => r }, random)
+
 test.describe("static landing — API down", () => {
   test("renders every section and no API-driven controls", async ({ page }) => {
     await page.goto("/")
@@ -45,15 +53,18 @@ test.describe("static landing — API down", () => {
     await expect(page.locator("#warmup-card")).toHaveCount(0)
   })
 
-  test("warm-up: follow the hint chain to the flag, which is accepted", async ({ page, request }) => {
-    // HTML comment → robots.txt → /.well-known/ice/… (base64). The plaintext is never in the page.
+  for (const task of TASKS) test(`warm-up task ${task.n}: follow the hint chain to the flag, which is accepted`, async ({ page, request }) => {
+    await pinTask(page, task.random)
+    // HTML comment → the trail of the task → /.well-known/ice/… (base64). The plaintext is never in the page.
     const html = await (await request.get("/")).text()
-    expect(html).toContain("<!-- розминка: robots.txt -->")
+    for (const t of TASKS) expect(html).toContain(t.comment)
     // the only flag-shaped text in the page is the demo flag of the lab card (labScene.FLAG): the form knows it and teases
     expect(html).toContain(DEMO_FLAG)
     expect(html.replaceAll(DEMO_FLAG, "")).not.toMatch(/ICE\{(?!…)[^}]+\}/)
-    const robots = await (await request.get("/robots.txt")).text()
-    const hintPath = robots.match(/(\/\.well-known\/ice\/\S+)/)?.[1] // hint line: "# Warm-up: /.well-known/ice/…"
+    // the trails: 1 robots.txt, 2 security.txt (a "# Warm-up: /.well-known/ice/…" line), 3 the data-warmup attribute (base64 of the path)
+    let hintPath: string | undefined
+    if (task.n === 3) hintPath = Buffer.from(html.match(/data-warmup="([^"]+)"/)?.[1] ?? "", "base64").toString()
+    else hintPath = (await (await request.get(task.n === 1 ? "/robots.txt" : "/.well-known/security.txt")).text()).match(/# Warm-up: (\/\.well-known\/ice\/\S+)/)?.[1]
     expect(hintPath).toBeTruthy()
     const FLAG = Buffer.from((await (await request.get(hintPath!)).text()).trim(), "base64").toString("utf8")
     expect(FLAG).toMatch(/^ICE\{[^}]+\}$/)
@@ -63,13 +74,20 @@ test.describe("static landing — API down", () => {
     // the card opens from the left button; focus lands in the flag field
     const tryBtn = page.getByRole("button", { name: "Спробувати розминку" })
     await tryBtn.click()
-    const card = page.getByRole("dialog", { name: "Пройди крізь ICE" })
+    const card = page.getByRole("dialog", { name: task.title })
     await expect(card).toBeVisible()
+    await expect(page.locator(".hc-tile.is-warm")).toContainText(task.title) // the tile takes the title of the picked task
     const input = page.locator("#warmup-flag")
     await expect(input).toBeFocused()
     await input.fill("ICE{nope}")
     await page.getByRole("button", { name: "Надіслати" }).click()
     await expect(page.locator("#warmup-error")).toContainText("Прапор не прийнято") // the error sits under the field
+    // the flag of another task of the pool is told apart from a wrong one
+    const other = TASKS.find((x) => x.n !== task.n)!
+    const otherFlag = Buffer.from((await (await request.get(`/.well-known/ice/warmup${other.n === 1 ? "" : "-" + other.n}.txt`)).text()).trim(), "base64").toString("utf8")
+    await input.fill(otherFlag)
+    await page.getByRole("button", { name: "Надіслати" }).click()
+    await expect(page.locator("#warmup-error")).toContainText("прапор іншої розминки")
 
     await input.fill(FLAG)
     await page.getByRole("button", { name: "Надіслати" }).click()
@@ -101,6 +119,7 @@ test.describe("static landing — API down", () => {
   })
 
   test("warm-up card: opens from the tile, Esc closes and returns focus", async ({ page }) => {
+    await pinTask(page, 0.01)
     await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
     const tile = page.locator("button.hc-tile.is-warm")
@@ -123,6 +142,7 @@ test.describe("static landing — API down", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
     test("warm-up opens as a bottom sheet in view; Esc closes and returns focus", async ({ page }) => {
+      await pinTask(page, 0.01)
       await page.goto("/")
       await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
       const tryBtn = page.getByRole("button", { name: "Спробувати розминку" })

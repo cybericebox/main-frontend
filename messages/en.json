@@ -568,5 +568,13 @@
   "landing.formats.c1.title": "Competition",
   "landing.formats.c1.body": "Events for teams and solo players, with a live scoreboard.",
   "landing.formats.c2.title": "Training",
-  "landing.formats.c2.body": "Classes with step-by-step challenges: every step is checked automatically, with hints."
+  "landing.formats.c2.body": "Classes with step-by-step challenges: every step is checked automatically, with hints.",
+  "landing.ch.tileWarm": "Warm-up",
+  "landing.ch.title2": "Responsible disclosure",
+  "landing.ch.text2": "There is a standard file that says how to report a vulnerability. Start with {source} — the page will guide you from there.",
+  "landing.ch.title3": "Encoded, not encrypted",
+  "landing.ch.text3": "Not everything hidden is encrypted: some of it is only encoded. Start with {source} — the page will guide you from there.",
+  "landing.warmup.trail2": "warm-up: security.txt",
+  "landing.warmup.trail3": "warm-up: data-* attributes",
+  "landing.warmup.otherTask": "That is the flag of another warm-up. Look for this one by its hint."
 }

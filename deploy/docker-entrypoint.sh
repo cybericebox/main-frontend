@@ -38,21 +38,27 @@ done > "$script"
 # Next lowercases the host of the Open Graph image URLs (new URL), so that placeholder reaches the files in lower case.
 printf 's|__next_public_domain__|%s|g\n' "$(printf '%s' "$NEXT_PUBLIC_DOMAIN" | sed -e 's/[\\&|]/\\&/g')" >> "$script"
 
-# Warm-up flag: same artifacts scripts/warmup.mjs writes at build time for static hosting —
-# SHA-256 in place of the baked placeholder (one more expression in the script above), base64 hint
-# file at the end of the robots.txt chain.
+# Warm-up flags: same artifacts scripts/warmup.mjs writes at build time for static hosting — the SHA-256 of each
+# flag of the pool in place of its baked placeholder (more expressions in the script above) and a base64 hint file
+# at the end of each trail. WARMUP_FLAG is the flag of task 1; task n > 1 is ICE{first 16 hex of sha256("<flag>|<n>")}
+# (scripts/warmup-flags.mjs, the same rule).
 if [ -z "${WARMUP_FLAG:-}" ]; then
   echo "[warmup] WARMUP_FLAG is not set — the warm-up challenge stays disabled." >&2
 elif ! printf '%s' "$WARMUP_FLAG" | grep -Eq '^ICE\{[^}]+\}$'; then
   echo "[warmup] WARMUP_FLAG must match ICE{…} (no closing brace inside)." >&2
   exit 1
 else
-  printf 's|__WARMUP_SHA256__|%s|g\n' "$(printf '%s' "$WARMUP_FLAG" | sha256sum | cut -d' ' -f1)" >> "$script"
   mkdir -p "$ROOT/.well-known/ice"
-  printf '%s' "$WARMUP_FLAG" | base64 > "$ROOT/.well-known/ice/warmup.txt"
+  for n in 1 2 3; do
+    if [ "$n" = 1 ]; then flag=$WARMUP_FLAG; mark='__WARMUP_SHA256__'; file=warmup.txt
+    else flag="ICE{$(printf '%s|%s' "$WARMUP_FLAG" "$n" | sha256sum | cut -c1-16)}"; mark="__WARMUP_SHA256_${n}__"; file="warmup-$n.txt"
+    fi
+    printf 's|%s|%s|g\n' "$mark" "$(printf '%s' "$flag" | sha256sum | cut -d' ' -f1)" >> "$script"
+    printf '%s' "$flag" | base64 > "$ROOT/.well-known/ice/$file"
+  done
 fi
 
-grep -rlIiE '__NEXT_PUBLIC_[A-Z0-9_]+__|__WARMUP_SHA256__' "$ROOT" | xargs -r -n 1 -P "$(nproc)" sed -i -f "$script"
+grep -rlIiE '__NEXT_PUBLIC_[A-Z0-9_]+__|__WARMUP_SHA256(_[0-9]+)?__' "$ROOT" | xargs -r -n 1 -P "$(nproc)" sed -i -f "$script"
 
 # A placeholder that is still there means its variable is missing: fail the start, not the page.
 left=

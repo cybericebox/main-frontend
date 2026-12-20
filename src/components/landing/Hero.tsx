@@ -1,6 +1,6 @@
 import { preload } from "react-dom"
 import { HeroChallenge } from "./HeroChallenge"
-import { warmupComment } from "./warmupComment"
+import { warmupComment, WARMUP_DATA } from "./warmupComment"
 import { createI18n, type Locale } from "@/i18n/t"
 
 // Landing hero: left — headline, subhead, "Try the warm-up" + "Labs"; right — the event
@@ -13,7 +13,7 @@ export function Hero({ locale }: { locale: Locale }) {
     <section className="pl-hero ib-waves-quiet" aria-labelledby="hero-h">
       {/* the warm-up trail starts in an HTML comment of the static page (see HeroChallenge) */}
       {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- static constant comment */}
-      <div hidden dangerouslySetInnerHTML={{ __html: warmupComment(createI18n(locale).t) }} />
+      <div hidden data-warmup={WARMUP_DATA} dangerouslySetInnerHTML={{ __html: warmupComment(createI18n(locale).t) }} />
       {/* TODO(public-events): when GET /events/upcoming returns an event, show the nearest-event panel on the right. */}
       <HeroChallenge />
     </section>

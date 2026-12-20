@@ -8,7 +8,7 @@ import { Icon } from "@/components/ib/Icon"
 import { Modal } from "@/components/ib/Modal"
 import { BrandLoading } from "@/components/site/BrandLoading"
 import { useI18n } from "@/i18n/I18nProvider"
-import { WARMUP_SHA256 } from "@/lib/warmup.generated"
+import { pickWarmupTask, taskKeys, taskOfHash, WARMUP_TASKS, type WarmupTask } from "@/lib/warmup"
 import { useApi } from "@/lib/useApi"
 import { idUrl } from "@/lib/auth"
 import { EVENT_DOMAIN, SIGN_IN_URI } from "@/lib/links"
@@ -25,7 +25,7 @@ import { STORAGE_WARMUP_SOLVED } from "@/lib/storageKeys"
 // Right: an event app window with the challenges board. The "Warm-up" challenge opens as a card over
 // the board (from the left button or the "Warm-up" tile), like a challenge in the event app; it holds
 // the real warm-up form. The flag never ships: it is set at build time (scripts/warmup.mjs) and the page
-// only knows its SHA-256. Trail: the HTML comment in the hero → robots.txt → /.well-known/ice/warmup.txt.
+// only knows its SHA-256. A pool of tasks (lib/warmup): one is picked per visit, each with its own trail to its flag.
 // A correct flag marks the tile solved, remembers it for the session (sessionStorage) and, after a short
 // pause, closes the card and opens the «accepted» dialog. No registration offer (no users to register yet).
 // Phones / touch screens: the card sits below the fold and the on-screen keyboard would cover it, so there it
@@ -102,6 +102,9 @@ export function HeroChallenge() {
   const cardRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const doneRef = useRef(false)
+  // the task of the pool this visit got (picked when the warm-up is first opened; restored with a solved state)
+  const taskRef = useRef<WarmupTask | null>(null)
+  const [task, setTask] = useState<WarmupTask | null>(null)
   const hcRef = useRef<HTMLDivElement>(null)
   const rating = useDemoRating(hcRef, tilePoints)
   // solved in this visit (not restored from the session): only then the reward plays
@@ -117,7 +120,13 @@ export function HeroChallenge() {
   useEffect(() => {
     setUrl(eventHost(new Date().getFullYear(), EVENT_DOMAIN))
     try {
-      if (sessionStorage.getItem(STORAGE_WARMUP_SOLVED) === "1") setDone(true)
+      const kept = Number(sessionStorage.getItem(STORAGE_WARMUP_SOLVED))
+      const keptTask = WARMUP_TASKS.find((n) => n === kept)
+      if (keptTask) {
+        taskRef.current = keptTask
+        setTask(keptTask)
+        setDone(true)
+      }
     } catch {
       // storage blocked — start fresh
     }
@@ -144,6 +153,9 @@ export function HeroChallenge() {
   }
   const openCard = (from: HTMLElement) => {
     openerRef.current = from
+    // one task of the pool per visit, picked at the first opening
+    taskRef.current ??= pickWarmupTask()
+    setTask(taskRef.current)
     setCard(true)
     tease()
   }
@@ -204,11 +216,13 @@ export function HeroChallenge() {
       return setError(t("landing.warmup.demoFlag"))
     }
     setChecking(true)
-    const ok = await sha256Hex(v)
-      .then((h) => h === WARMUP_SHA256)
-      .catch(() => false) // no WebCrypto (insecure context) — cannot verify
+    const solvedTask = await sha256Hex(v)
+      .then((h) => taskOfHash(h))
+      .catch(() => undefined) // no WebCrypto (insecure context) — cannot verify
     setChecking(false)
-    if (!ok) return setError(t("landing.warmup.wrong"))
+    if (!solvedTask) return setError(t("landing.warmup.wrong"))
+    // the flag of another task of the pool: right shape, wrong task
+    if (solvedTask !== taskRef.current) return setError(t("landing.warmup.otherTask"))
     setError("")
     // the time is kept in memory only (never in storage): it needs no consent and ends with the page
     const started = startedRef.current
@@ -220,7 +234,7 @@ export function HeroChallenge() {
     if (hc) void fly(hc, hc.querySelector(".hc-tile.is-warm"), hc.querySelector(".hc-rk__row--own .hc-rk__pts"), t("landing.ch.pointsValue", { points: RANK.points }), true)
     try {
       // functional storage: the solved state is kept only with functional consent
-      if (functionalAllowed()) sessionStorage.setItem(STORAGE_WARMUP_SOLVED, "1")
+      if (functionalAllowed()) sessionStorage.setItem(STORAGE_WARMUP_SOLVED, String(solvedTask))
     } catch {
       // storage blocked — the solved state just won't survive a reload
     }
@@ -243,7 +257,7 @@ export function HeroChallenge() {
   const cardInner = (
     <>
       <header className="hc-card__head">
-        <h2 id="warmup-title">{t("landing.ch.title")}</h2>
+        <h2 id="warmup-title">{t(taskKeys(task ?? 1).title)}</h2>
         <p className="hc-card__meta">
           <span className="ib-num">{t("landing.ch.pointsFull", { points: RANK.points })}</span>
           <span className="hc-tag">{t(`landing.ch.diff.${WARM.diff}`)}</span>
@@ -266,7 +280,7 @@ export function HeroChallenge() {
             <span>{t("landing.ch.solvedNext")}</span>
           </p>
         ) : (
-          <p>{tRich("landing.ch.text", { source: <code>view-source</code> })}</p>
+          <p>{tRich(taskKeys(task ?? 1).text, { source: <code>view-source</code> })}</p>
         )}
       </div>
       {done ? (
@@ -401,7 +415,7 @@ export function HeroChallenge() {
                   const inner = (
                     <>
                       <span className="hc-tile__main">
-                        <span className="hc-tile__name">{x.warm ? t("landing.ch.title") : t(`landing.ch.tiles.${x.name}`)}</span>
+                        <span className="hc-tile__name">{x.warm ? (task ? t(taskKeys(task).title) : t("landing.ch.tileWarm")) : t(`landing.ch.tiles.${x.name}`)}</span>
                         <span className="hc-tile__diff">{t(`landing.ch.diff.${x.diff}`)}</span>
                       </span>
                       <span className="hc-tile__score">
@@ -451,7 +465,7 @@ export function HeroChallenge() {
                   <div className={"hc-rk__row hc-rk__row--own" + (done ? " is-in" : "") + (fresh && done ? " is-new" : "")}>
                     <span className="hc-rk__place ib-num">{done ? ownPlace : t("landing.ch.noPlace")}</span>
                     <b>{t("landing.ch.ownTeam")}</b>
-                    <span className="hc-rk__note">{fresh && done ? t("landing.ch.ratingNote", { points: RANK.points, task: t("landing.ch.title") }) : ""}</span>
+                    <span className="hc-rk__note">{fresh && done ? t("landing.ch.ratingNote", { points: RANK.points, task: t(taskKeys(task ?? 1).title) }) : ""}</span>
                     <span className="hc-rk__pts ib-num">{ownPoints}</span>
                   </div>
                 </div>

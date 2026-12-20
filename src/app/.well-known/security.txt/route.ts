@@ -13,6 +13,7 @@ export function GET(): Response {
     "Preferred-Languages: uk, en",
     `Canonical: https://${MAIN_HOST}/.well-known/security.txt`,
     `Policy: https://${MAIN_HOST}/security`,
+    "# Warm-up: /.well-known/ice/warmup-2.txt",
     "",
   ].join("\n")
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } })

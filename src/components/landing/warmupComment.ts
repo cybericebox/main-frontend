@@ -1,6 +1,10 @@
 import type { I18n } from "@/i18n/t"
+import { TRAIL_3_PATH } from "@/lib/warmup"
 
-// The first step of the warm-up trail: an HTML comment in the static page (see HeroChallenge).
+// The first step of the warm-up trails, in the static page: one HTML comment per task (see lib/warmup).
 export function warmupComment(t: I18n["t"]): string {
-  return `<!-- ${t("landing.warmup.trail")} -->`
+  return ["landing.warmup.trail", "landing.warmup.trail2", "landing.warmup.trail3"].map((key) => `<!-- ${t(key)} -->`).join("\n")
 }
+
+/** The data-warmup attribute of the hidden hero element: the path of the third trail, in base64. */
+export const WARMUP_DATA = btoa(TRAIL_3_PATH)
