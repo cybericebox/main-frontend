@@ -325,12 +325,9 @@ export function HeroChallenge() {
   return (
     <>
       <div className="pl-main">
-        <p className="pl-tag">{t("landing.hero.tagline")}</p>
         <h1 id="hero-h">{tRich("landing.hero.headline", { contests: <span className="pl-nowrap">{t("landing.hero.contests")}</span> })}</h1>
         <p className="pl-sub">
           {t("landing.hero.subhead")}
-          {/* its own line: the second sentence never starts at the end of the first one's line */}
-          <span>{t("landing.hero.subheadOpen")}</span>
         </p>
         <div className="pl-actions">
           <button

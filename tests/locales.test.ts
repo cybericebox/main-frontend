@@ -27,8 +27,8 @@ test("createI18n answers in its own language; Ukrainian typography stays out of 
   const uk = createI18n("uk")
   const en = createI18n("en")
   assert.equal(uk.locale, "uk")
-  assert.equal(uk.t("landing.hero.tagline"), "Зламай ICE. Збудуй свій.")
-  assert.equal(en.t("landing.hero.tagline"), "Break the ICE. Build your own.")
+  assert.equal(uk.t("landing.nav.labs"), "Лабораторії")
+  assert.equal(en.t("landing.nav.labs"), "Labs")
   assert.equal(createI18n("en"), en, "one object per language")
   assert.equal(en.t("a key nobody wrote"), "a key nobody wrote")
   // «зі», «і» are short words: glued to the next one only in Ukrainian

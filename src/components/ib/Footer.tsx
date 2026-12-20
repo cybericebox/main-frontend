@@ -8,7 +8,7 @@ import { PARTNER_ICE_NURE_URL, PARTNER_NURE_URL } from "@/lib/links"
 import "@/styles/ds/components/footer.css"
 
 // ds-v2 platform footer on the brand mass (both themes) over a faint ice-cube lattice:
-// "With the support of the department …, KhNURE" + "Contact us" / GitHub, then a bar with
+// "With the support of the department …, NURE" + "Contact us" / GitHub, then a bar with
 // «© year Cyber ICE Box», the legal links and the theme switch.
 const YEAR = new Date().getFullYear()
 

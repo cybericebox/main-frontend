@@ -24,8 +24,6 @@
 .pl-main{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:40px 32px var(--pl-fade) var(--pl-gut)}
 .pl-main h1{font-size:min(70px,12.4cqi);line-height:1.04;letter-spacing:-.04em;font-weight:650}   /* .pl-nowrap keeps the Ukrainian "CTF competitions" phrase on one line (7.8em) */
 .pl-nowrap{white-space:nowrap}
-/* the slogan: one small line above the heading */
-.pl-tag{margin:0 0 18px;font:var(--ib-w-medium) var(--ib-fs-14)/1.4 var(--ib-mono);letter-spacing:.01em;color:var(--ib-ice)}
 .pl-sub{margin-top:26px;font-size:19px;line-height:1.5;color:var(--ib-body);max-width:34ch}   /* ≥ 7:1 on the page tone and on the dark pool */
 .pl-sub span{display:block}
 .pl-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
@@ -58,26 +56,21 @@ dialog:has(.pl-won) .ib-modal__desc span{display:block}
    script always resolves «system» to data-theme="light|dark" on <html>, so these two cover every case. */
 :root,[data-theme="light"]{--pl-tone:var(--ib-hero)}
 [data-theme="dark"]{--pl-tone:var(--ib-surface)}
-/* rhythm: hero → tone (Formats) → paper (Labs) → tone (FAQ); no borders between sections */
-#formats,#faq{background:var(--pl-tone)}
+#formats,#labs{background:var(--pl-tone)}
+#formats{padding-bottom:0}   /* Formats and Labs share one tone: one band, one gap between them */
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* dark: Formats and FAQ tone = surface, so lift the cards one step */
-[data-theme="dark"] .pl-fm__card{background:var(--ib-raised)}
+/* dark: Formats and Labs tone = surface, so lift the cards one step */
+[data-theme="dark"] .pl-fm__card,[data-theme="dark"] #labs .ib-topo{background:var(--ib-raised)}
 .pl-sec h2{font-size:var(--ib-fs-48);line-height:1.04;letter-spacing:-.035em}
 .pl-lead{margin-top:var(--ib-5);font-size:18px;color:var(--ib-dim);max-width:46ch}
 
-/* formats: four cards, one per way to use the range (what is not available yet carries a quiet «planned» mark) */
-.pl-fm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ib-4);margin:var(--ib-10) 0 0;padding:0;list-style:none}
-.pl-fm__card{display:flex;flex-direction:column;gap:var(--ib-3);padding:var(--ib-5);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);background:var(--ib-surface)}
-.pl-fm__card h3{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ib-2);font-size:var(--ib-fs-20);line-height:1.2;letter-spacing:-.02em;font-weight:var(--ib-w-semibold)}
-.pl-fm__card p{font-size:var(--ib-fs-15);line-height:var(--ib-lh-text);color:var(--ib-body)}
-.pl-fm__card.is-planned{background:transparent;border-style:dashed}
-.pl-fm__mark,.pl-fm__chips span{padding:2px var(--ib-2);border-radius:var(--ib-r-sm);background:var(--ib-warn-bg);color:var(--ib-warn);font-size:var(--ib-fs-12);font-weight:var(--ib-w-medium);letter-spacing:0}
-.pl-fm__chips{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding:var(--ib-1) 0 0;list-style:none}
-.pl-fm__chips li{display:inline-flex;align-items:center;gap:6px;padding:3px var(--ib-2);border:1px solid var(--ib-line);border-radius:var(--ib-r-sm);background:var(--ib-paper);font-size:var(--ib-fs-12);font-weight:var(--ib-w-medium);color:var(--ib-body)}
-.pl-fm__chips li:not(.is-planned){border-color:transparent;background:var(--ib-ok-bg);color:var(--ib-ok)}
-.pl-fm__chips li span{padding:0;background:transparent}
+/* formats: one card per mode; what comes next is one muted line */
+.pl-fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ib-4);margin:var(--ib-10) 0 0;padding:0;list-style:none}
+.pl-fm__card{display:flex;flex-direction:column;gap:var(--ib-3);padding:var(--ib-6);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);background:var(--ib-surface)}
+.pl-fm__card h3{font-size:var(--ib-fs-24);line-height:1.2;letter-spacing:-.02em;font-weight:var(--ib-w-semibold)}
+.pl-fm__card p{font-size:var(--ib-fs-16);line-height:var(--ib-lh-text);color:var(--ib-body);max-width:46ch}
+.pl-fm__next{margin-top:var(--ib-5);font-size:var(--ib-fs-14);color:var(--ib-dim)}
 
 /* language switch (footer): «Українська · English», the current language is the plain marked item, the other a link */
 .pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
@@ -123,7 +116,6 @@ html{scroll-behavior:smooth}
   .pl-hero{--pl-left:calc(440px + var(--pl-gut))}
   .pl-main h1{font-size:min(56px,12.4cqi)}
   .pl-labs,.pl-faq{gap:var(--ib-12)}
-  .pl-fm{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:980px){
   /* stacked: the pool comes from the bottom-right, behind the window */

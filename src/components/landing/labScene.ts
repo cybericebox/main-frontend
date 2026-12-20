@@ -129,14 +129,13 @@ export const TALL: Scheme = {
 }
 
 /* a feature row of the "Labs" list lights up its part of the scheme */
-export const FEATURES = ["wg", "net", "hosts", "proxy", "snapshots"] as const
+export const FEATURES = ["wg", "net", "hosts", "proxy"] as const
 export type Feature = (typeof FEATURES)[number]
 export const LIT: Record<Feature, string[]> = {
   wg: ["you", "vpn", "seg-a", "seg-b", "note-wg0"],
   net: ["r1", "dmz", "internal", "lan", "l3", "l4", "seg-c", "seg-p"],
   hosts: ["web", "db", "files", "srv", "check", "lc", "note-probe"],
   proxy: ["browser", "proxy", "l1", "l2", "note-http"],
-  snapshots: ["web", "db", "files", "srv", "check"],   // a snapshot is a saved state of the hosts
 }
 
 /* hosts that come up when the lab starts, in order */
