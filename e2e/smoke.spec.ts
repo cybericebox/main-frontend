@@ -231,7 +231,11 @@ test.describe("static landing — API down", () => {
     await page.locator("#faq summary").nth(1).click()
     const answer = page.locator("#faq details").nth(1)
     await expect(answer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", /github\.com/)
-    await expect(answer.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:/)
+    await expect(answer.getByRole("link", { name: "напишіть нам" })).toHaveAttribute("href", /^mailto:/)
+    await page.locator("#faq summary").nth(6).click()
+    const data = page.locator("#faq details").nth(6)
+    await expect(data.getByRole("link", { name: "Політики конфіденційності" })).toHaveAttribute("href", "/privacy/")
+    await expect(data.getByRole("link", { name: "Умов використання" })).toHaveAttribute("href", "/terms/")
   })
 
   test("warm-up card: opens from the tile, Esc closes and returns focus", async ({ page }) => {

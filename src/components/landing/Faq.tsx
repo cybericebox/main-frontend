@@ -1,10 +1,12 @@
-import { createI18n, has, type Locale } from "@/i18n/t"
+import Link from "next/link"
+import { createI18n, has, localePrefix, type Locale } from "@/i18n/t"
 import { Accordion } from "@/components/ib/Accordion"
 import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/links"
 
 // Short answers about what the platform is for and how to get it. An answer is running text; it may set one phrase in
 // ink (landing.faq.aN holds the text with {hl}, landing.faq.aNhl the phrase) and carry links: {l1} (text in
-// landing.faq.aNl1) goes to the source on GitHub, {mail} writes to the contact mailbox of the footer.
+// landing.faq.aNl1) goes to the source on GitHub, {l2} (aNl2) writes to the contact mailbox of the footer, {privacy} and
+// {terms} (aNprivacy / aNterms) link to the legal pages of the current language.
 export const FAQ_COUNT = 8
 
 export function Faq({ locale }: { locale: Locale }) {
@@ -16,15 +18,18 @@ export function Faq({ locale }: { locale: Locale }) {
           {t(key)}
         </a>
       ) : null
+    const legal = (doc: string, key: string) =>
+      has(key) ? (
+        <Link key={key} className="ib-link" href={`${localePrefix(locale)}/${doc}/`}>
+          {t(key)}
+        </Link>
+      ) : null
     return {
       q: t(`landing.faq.q${i}`),
       a: tRich(`landing.faq.a${i}`, {
         hl: has(`landing.faq.a${i}hl`) ? <b key="hl">{t(`landing.faq.a${i}hl`)}</b> : null,
-        mail: (
-          <a key="mail" className="ib-link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-        ),
+        privacy: legal("privacy", `landing.faq.a${i}privacy`),
+        terms: legal("terms", `landing.faq.a${i}terms`),
         l1: link(`landing.faq.a${i}l1`, SOURCE_URL, true),
         l2: link(`landing.faq.a${i}l2`, `mailto:${CONTACT_EMAIL}`, false),
       }),
