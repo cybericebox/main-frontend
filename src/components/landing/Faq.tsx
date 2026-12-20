@@ -1,9 +1,9 @@
 import { createI18n, type Locale } from "@/i18n/t"
 import { Accordion } from "@/components/ib/Accordion"
 
-// Questions of a visitor first (what it is, formats, how it runs), then of an organizer. Every answer is running text
+// Questions of a visitor first (what it is, how a competition and training go, the labs), then of an organizer. Every answer is running text
 // with one phrase set in ink: landing.faq.aN holds the text with {hl}, landing.faq.aNhl the phrase.
-export const FAQ_COUNT = 11
+export const FAQ_COUNT = 8
 
 export function Faq({ locale }: { locale: Locale }) {
   const { t, tRich } = createI18n(locale)

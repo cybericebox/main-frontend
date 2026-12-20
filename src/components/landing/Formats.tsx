@@ -1,24 +1,23 @@
 import { createI18n, type Locale } from "@/i18n/t"
 
-// "Two modes on the same labs": one card per mode of the lab demo below (competition, training); what comes next is
-// one muted line, not a tag on every card. Tokens only (landing.css, .pl-fm*).
-const CARDS = ["c1", "c2"] as const
+// "Competitions and training": the two modes of the lab demo below, as a short list in the style of the Labs features
+// (a label and a line each). Tokens only (landing.css, .pl-modes*).
+const MODES = ["c1", "c2"] as const
 
 export function Formats({ locale }: { locale: Locale }) {
   const { t } = createI18n(locale)
   return (
     <section className="pl-sec" id="formats" aria-labelledby="formats-h">
-      <div className="pl-wrap">
+      <div className="pl-wrap pl-labs">
         <h2 id="formats-h">{t("landing.formats.title")}</h2>
-        <ul className="pl-fm">
-          {CARDS.map((c) => (
-            <li key={c} className="pl-fm__card">
-              <h3>{t(`landing.formats.${c}.title`)}</h3>
-              <p>{t(`landing.formats.${c}.body`)}</p>
-            </li>
+        <dl className="pl-modes">
+          {MODES.map((c) => (
+            <div key={c}>
+              <dt>{t(`landing.formats.${c}.title`)}</dt>
+              <dd>{t(`landing.formats.${c}.body`)}</dd>
+            </div>
           ))}
-        </ul>
-        <p className="pl-fm__next">{t("landing.formats.next")}</p>
+        </dl>
       </div>
     </section>
   )

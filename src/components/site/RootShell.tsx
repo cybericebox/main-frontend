@@ -18,6 +18,7 @@ import { CHUNK_RECOVERY_BOOT_SCRIPT } from "@/lib/chunkRecovery"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
 import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
+import { ScrollRestore } from "@/components/site/ScrollRestore"
 import { API_ENABLED } from "@/lib/links"
 import { I18nProvider } from "@/i18n/I18nProvider"
 import { createI18n, type Locale } from "@/i18n/t"
@@ -55,6 +56,7 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
                 <I18nProvider locale={locale}>
                     <ApiProvider>{children}</ApiProvider>
                     <SignedOutNotice />
+                    <ScrollRestore />
                     {/* the consent panel is always mounted ("Cookie settings"); GA loads only when configured */}
                     <Analytics gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
                 </I18nProvider>

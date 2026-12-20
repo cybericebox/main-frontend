@@ -94,8 +94,25 @@ test("shared cookies carry the base domain only on the platform's own hosts", as
   assert.equal(cookieDomainFor("evilcybericebox.example", "cybericebox.example"), undefined)
 })
 
-test("the 404 and the legal documents stay in the default-language root layout", () => {
-  assert.match(readFileSync(join(ROOT, "src/app/(site)/layout.tsx"), "utf8"), /locale=\{DEFAULT_LOCALE\}/)
-  assert.match(readFileSync(join(ROOT, "src/app/[lang]/layout.tsx"), "utf8"), /dynamicParams = false/)
-  assert.match(readFileSync(join(ROOT, "src/app/[lang]/layout.tsx"), "utf8"), /generateStaticParams\(\)[^}]*OTHER_LOCALE/)
+test("one root layout serves every page in both languages, so switching the language is a client-side navigation", () => {
+  const layout = readFileSync(join(ROOT, "src/app/[[...path]]/layout.tsx"), "utf8")
+  assert.match(layout, /dynamicParams = false/)
+  assert.match(layout, /allPaths\(\)/)
+  assert.match(layout, /<RootShell locale=\{route\?\.locale \?\? DEFAULT_LOCALE\}>/)
+  const sw = readFileSync(join(ROOT, "src/components/site/LangSwitch.tsx"), "utf8")
+  assert.match(sw, /<Link href=\{pathInLocale\(pathname, l\)\}[^>]*scroll=\{false\}/)
+  assert.match(readFileSync(join(ROOT, "src/components/ib/AvatarMenu.tsx"), "utf8"), /<Link key=\{l\} role="menuitemradio"[^]*?scroll=\{false\}/)
+})
+
+test("routes: the default language at «/», the other under its prefix, every page in both", async () => {
+  const routesPath = "@/lib/routes"
+  const { resolveRoute, allPaths } = (await import(routesPath)) as typeof import("../src/lib/routes")
+  assert.deepEqual(resolveRoute([]), { locale: DEFAULT_LOCALE, page: "home" })
+  assert.deepEqual(resolveRoute(undefined), { locale: DEFAULT_LOCALE, page: "home" })
+  assert.deepEqual(resolveRoute([OTHER_LOCALE]), { locale: OTHER_LOCALE, page: "home" })
+  assert.deepEqual(resolveRoute(["privacy"]), { locale: DEFAULT_LOCALE, page: "privacy" })
+  assert.deepEqual(resolveRoute([OTHER_LOCALE, "cookies"]), { locale: OTHER_LOCALE, page: "cookies" })
+  for (const bad of [["nope"], [OTHER_LOCALE, "nope"], ["privacy", "x"], [DEFAULT_LOCALE]]) assert.equal(resolveRoute(bad), null, bad.join("/"))
+  assert.equal(allPaths().length, 10)
+  for (const path of allPaths()) assert.ok(resolveRoute(path), path.join("/"))
 })

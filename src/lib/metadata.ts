@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { createI18n, DEFAULT_LOCALE, LOCALES, localeHome, localePrefix, ogLocale, t, type Locale } from "@/i18n/t"
 import { MAIN_HOST } from "@/lib/links"
+import type { LegalDocName } from "@/lib/routes"
 
 const origin = `https://${MAIN_HOST}`
 
@@ -57,8 +58,6 @@ export function landingMetadata(locale: Locale): Metadata {
 export function pageTitle(page: string): string {
   return t("meta.pageTitle", { page })
 }
-
-export type LegalDocName = "privacy" | "terms" | "cookies" | "security"
 
 /** A legal document in one language: its own title and description, canonical on itself, hreflang to every language. */
 export function legalMetadata(doc: LegalDocName, locale: Locale): Metadata {

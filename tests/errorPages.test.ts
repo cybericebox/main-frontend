@@ -73,8 +73,8 @@ test("error and global-error use the error page, retry the segment and log only 
   assert.match(global, /<html /)
   assert.match(global, /readThemeChoice\(\)/)
   assert.deepEqual(tKeys("src/app/global-error.tsx"), ["error.page.title"])
-  // both root layouts re-export the segment boundary; the 404 of the whole site is global-not-found
-  for (const file of ["src/app/(site)/error.tsx", "src/app/[lang]/error.tsx"]) assert.match(source(file), /export default RouteError/)
+  // the root layout re-exports the segment boundary; the 404 of the whole site is global-not-found
+  assert.match(source("src/app/[[...path]]/error.tsx"), /export default RouteError/)
   assert.match(source("src/app/global-not-found.tsx"), /<NotFoundPage \/>/)
 })
 

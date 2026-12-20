@@ -22,7 +22,7 @@
 /* both columns centre on the same axis above the fade; the text column never reaches the window —
    h1 scales with the column (container units), 32px air on the right */
 .pl-main{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:40px 32px var(--pl-fade) var(--pl-gut)}
-.pl-main h1{font-size:min(70px,12.4cqi);line-height:1.04;letter-spacing:-.04em;font-weight:650}   /* .pl-nowrap keeps the Ukrainian "CTF competitions" phrase on one line (7.8em) */
+.pl-main h1{text-wrap:balance;font-size:min(70px,12.4cqi);line-height:1.04;letter-spacing:-.04em;font-weight:650}   /* .pl-nowrap keeps the Ukrainian "CTF competitions" phrase on one line (7.8em) */
 .pl-nowrap{white-space:nowrap}
 .pl-sub{margin-top:26px;font-size:19px;line-height:1.5;color:var(--ib-body);max-width:34ch}   /* ≥ 7:1 on the page tone and on the dark pool */
 .pl-sub span{display:block}
@@ -61,16 +61,15 @@ dialog:has(.pl-won) .ib-modal__desc span{display:block}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* dark: Formats and Labs tone = surface, so lift the cards one step */
-[data-theme="dark"] .pl-fm__card,[data-theme="dark"] #labs .ib-topo{background:var(--ib-raised)}
+[data-theme="dark"] #labs .ib-topo{background:var(--ib-raised)}
 .pl-sec h2{font-size:var(--ib-fs-48);line-height:1.04;letter-spacing:-.035em}
 .pl-lead{margin-top:var(--ib-5);font-size:18px;color:var(--ib-dim);max-width:46ch}
 
-/* formats: one card per mode; what comes next is one muted line */
-.pl-fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ib-4);margin:var(--ib-10) 0 0;padding:0;list-style:none}
-.pl-fm__card{display:flex;flex-direction:column;gap:var(--ib-3);padding:var(--ib-6);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);background:var(--ib-surface)}
-.pl-fm__card h3{font-size:var(--ib-fs-24);line-height:1.2;letter-spacing:-.02em;font-weight:var(--ib-w-semibold)}
-.pl-fm__card p{font-size:var(--ib-fs-16);line-height:var(--ib-lh-text);color:var(--ib-body);max-width:46ch}
-.pl-fm__next{margin-top:var(--ib-5);font-size:var(--ib-fs-14);color:var(--ib-dim)}
+/* modes: a label and a line each, like the Labs features (same two-column grid as Labs and FAQ) */
+.pl-modes{margin:0;border-top:1px solid var(--ib-line)}
+.pl-modes>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--ib-4);padding:var(--ib-4) var(--ib-2);border-bottom:1px solid var(--ib-line)}
+.pl-modes dt{font:var(--ib-w-medium) var(--ib-fs-14)/1.6 var(--ib-mono);color:var(--ib-action)}
+.pl-modes dd{margin:0;font-size:var(--ib-fs-15);color:var(--ib-body)}
 
 /* language switch (footer): «Українська · English», the current language is the plain marked item, the other a link */
 .pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
@@ -135,5 +134,5 @@ html{scroll-behavior:smooth}
   .pl-sec h2{font-size:36px}
   .pl-lead{font-size:var(--ib-fs-16)}
   .pl-feat button{grid-template-columns:112px minmax(0,1fr)}
-  .pl-fm{grid-template-columns:minmax(0,1fr)}
+  .pl-modes>div{grid-template-columns:112px minmax(0,1fr)}
 }

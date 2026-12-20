@@ -201,6 +201,22 @@ test.describe("static landing — API down", () => {
     await expect(page.locator(".ib-footer").getByRole("link", { name: "English" })).toHaveAttribute("href", "/en/privacy/")
   })
 
+  test("switching the language is a client-side navigation: no page load, the reader stays where they were", async ({ page }) => {
+    await page.goto("/")
+    await page.evaluate(() => {
+      ;(window as unknown as { __alive: boolean }).__alive = true
+      document.getElementById("labs")!.scrollIntoView({ behavior: "instant" })
+    })
+    const y = await page.evaluate(() => Math.round(window.scrollY))
+    expect(y).toBeGreaterThan(500)
+    // a script click: Playwright's own click would scroll the footer link into view first
+    await page.locator(".ib-footer .pl-lang a").evaluate((a: HTMLElement) => a.click())
+    await expect(page).toHaveURL(/\/en\/$/)
+    await expect(page.locator("html")).toHaveAttribute("lang", "en")
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __alive?: boolean }).__alive)).toBe(true)
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(y)
+  })
+
   test("an unknown language path is a 404", async ({ request }) => {
     expect((await request.get("/de/")).status()).toBe(404)
   })
