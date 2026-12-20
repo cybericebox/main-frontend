@@ -48,7 +48,7 @@ export function taskOfHash(hash: string): WarmupTask | undefined {
   return i < 0 ? undefined : WARMUP_TASKS[i]
 }
 
-/** The decorative tiles of the board: the first three are solved, the last one is an open task nobody can open. */
+/** The decorative tiles of the board: four solved ones, so the board is half solved, half open (the four warm-ups). */
 export const DECOR_TILES = ["jwt", "rsa", "pcap", "oracle"] as const
 export type DecorTile = (typeof DECOR_TILES)[number]
 export type Slot = { kind: "warm"; task: WarmupTask } | { kind: "decor"; name: DecorTile }
@@ -65,19 +65,10 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
 
 /**
  * The eight places of the board (two rows of four): the four warm-ups and the four decorative tiles, in a new order at
- * every call. The last column (places 3 and 7) is decorative — the window bleeds off the right edge, so a tile there can be
- * cut — and the first three places hold at least two warm-ups, so the first four tiles (all a phone shows) have something to tap.
+ * every call. A plain shuffle: solved and open tiles are interleaved with no pattern (every tile opens a card, so any
+ * place is tappable; the fade at the window's right edge is handled by CSS, not by the order).
  */
 export function layoutBoard(random: () => number = Math.random): Slot[] {
-  const free = [0, 1, 2, 4, 5, 6]
-  let warm: number[] = []
-  for (let attempt = 0; attempt < 200; attempt++) {
-    warm = shuffle(free, random).slice(0, WARMUP_TASKS.length)
-    if (warm.filter((place) => place < 3).length >= 2) break
-  }
-  const tasks = shuffle(WARMUP_TASKS, random)
-  const decor = shuffle(DECOR_TILES, random)
-  let nextWarm = 0
-  let nextDecor = 0
-  return Array.from({ length: 8 }, (_, place): Slot => (warm.includes(place) ? { kind: "warm", task: tasks[nextWarm++] } : { kind: "decor", name: decor[nextDecor++] }))
+  const all: Slot[] = [...WARMUP_TASKS.map((task): Slot => ({ kind: "warm", task })), ...DECOR_TILES.map((name): Slot => ({ kind: "decor", name }))]
+  return shuffle(all, random)
 }

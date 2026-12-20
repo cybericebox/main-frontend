@@ -583,5 +583,6 @@
   "landing.ch.desc.rsa": "The public exponent is too small. Recover the message without the private key.",
   "landing.ch.desc.pcap": "The traffic dump holds DNS queries. Find out what they carry.",
   "landing.ch.desc.oracle": "The server answers a valid and an invalid padding differently. Decrypt the message.",
-  "landing.ch.locked": "This challenge is locked: the organizer opens it during the event."
+  "landing.ch.filter.label": "Challenge status",
+  "landing.ch.emptyOpen": "All warm-ups are solved"
 }

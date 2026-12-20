@@ -26,8 +26,9 @@
 /* filter bar of the event board (segmented status + group select): an illustration, nothing is pressed */
 .hc-board__filters{display:flex;align-items:center;gap:8px;height:36px;min-width:0}
 .hc-seg{display:inline-flex;flex:none;gap:2px;padding:3px;border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);background:var(--ib-paper)}
-.hc-seg b{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--ib-r);font-size:var(--ib-fs-13);font-weight:var(--ib-w-medium);color:var(--ib-dim);white-space:nowrap}
-.hc-seg b.is-on{background:var(--ib-raised);border-color:var(--ib-line);color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
+.hc-seg button{display:inline-flex;cursor:pointer;font-family:inherit;background:transparent;align-items:center;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--ib-r);font-size:var(--ib-fs-13);font-weight:var(--ib-w-medium);color:var(--ib-dim);white-space:nowrap}
+.hc-seg button:focus-visible{outline:2px solid var(--ib-action);outline-offset:2px}
+.hc-seg button.is-on{background:var(--ib-raised);border-color:var(--ib-line);color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
 .hc-select{display:flex;align-items:center;gap:8px;flex:none;height:36px;min-width:180px;padding:0 10px;border:1px solid var(--ib-line);border-radius:var(--ib-r);background:var(--ib-raised);font-size:var(--ib-fs-13);color:var(--ib-ink)}
 .hc-select>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hc-select small{font-size:inherit;color:var(--ib-faint)}
@@ -35,7 +36,7 @@
 
 /* tile: name + difficulty on the left, points behind a hairline on the right, a lab mark in the corner.
    Open = brand mass, solved = green with the points earned. */
-.hc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hc-tile-gap)}
+.hc-tiles{position:relative;min-height:calc(var(--hc-rows) * var(--hc-tile-h) + (var(--hc-rows) - 1) * var(--hc-tile-gap));align-content:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hc-tile-gap)}
 .hc-tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:stretch;gap:8px;min-width:0;width:100%;height:var(--hc-tile-h);padding:9px 11px;
   border:1px solid var(--ib-brand);border-radius:var(--ib-r-lg);background:var(--ib-brand);color:var(--ib-on-brand);font:inherit;text-align:left;
   transition:background-color .3s var(--ib-ease),border-color .3s var(--ib-ease),color .3s var(--ib-ease)}
@@ -57,8 +58,7 @@
 .hc-tile.is-solved.is-hit{background:color-mix(in srgb,var(--ib-ok-bg),var(--ib-ok) 16%);border-color:var(--ib-ok)}
 /* the "Warm-up" tile is a real button: it opens the card. A ring sets it apart from the illustration around it. */
 button.hc-tile{cursor:pointer}
-.hc-tile.is-warm{outline:2px solid var(--ib-action);outline-offset:2px}
-.hc-tile.is-warm.is-solved{outline-color:var(--ib-ok)}
+.hc-tiles__empty{grid-column:1/-1;align-self:center}
 button.hc-tile:hover{border-color:var(--ib-control)}
 button.hc-tile.is-solved:hover{border-color:var(--ib-ok)}
 button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3px}

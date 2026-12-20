@@ -38,20 +38,22 @@ test("only an unsolved task is picked, and not the previous one when anything el
   assert.equal(pickWarmupTask(() => 0.5, null, [1, 2, 3, 4]), null, "all solved: nothing to open")
 })
 
-test("the board: all four warm-ups and the four decorative tiles, the last column decorative, a new order every time", () => {
+test("the board: all four warm-ups and the four decorative tiles, fully mixed, a new order every time", () => {
   const seen = new Set<string>()
   for (let seed = 0; seed < 200; seed++) {
     const slots = layoutBoard(seededRandom(seed))
     assert.equal(slots.length, 8)
     assert.deepEqual(slots.filter((s) => s.kind === "warm").map((s) => (s as { task: number }).task).sort(), [...WARMUP_TASKS])
     assert.deepEqual(slots.filter((s) => s.kind === "decor").map((s) => (s as { name: string }).name).sort(), [...DECOR_TILES].sort())
-    assert.equal(slots[3].kind, "decor")
-    assert.equal(slots[7].kind, "decor")
-    assert.ok(slots.slice(0, 3).filter((s) => s.kind === "warm").length >= 2, "a phone's first four tiles hold something to tap")
     assert.deepEqual(layoutBoard(seededRandom(seed)), slots, "the same seed, the same board")
     seen.add(JSON.stringify(slots))
   }
   assert.ok(seen.size > 100, "the order really changes")
+  // no pattern: every place is sometimes a warm-up and sometimes a decorative tile
+  for (let place = 0; place < 8; place++) {
+    const kinds = new Set(Array.from({ length: 200 }, (_, seed) => layoutBoard(seededRandom(seed))[place].kind))
+    assert.equal(kinds.size, 2, "place " + place)
+  }
 })
 
 test("a seeded generator repeats; different seeds reach every task; the pick is even", () => {

@@ -147,7 +147,7 @@ test.describe("static landing — API down", () => {
       await expect(page.locator("button.hc-tile.is-warm.is-solved")).toHaveCount(solvedTitles.length)
     }
     await expect(page.getByRole("button", { name: "Розминки пройдено" })).toBeVisible()
-    await expect(page.locator(".hc-board__head")).toContainText("7 з 43")
+    await expect(page.locator(".hc-board__head")).toContainText("8 з 43")
   })
 
   test("warm-up: the «Try» button never opens the same task twice in a row, and every page load shuffles the tiles", async ({ page }) => {
@@ -165,33 +165,65 @@ test.describe("static landing — API down", () => {
       await expect(page.locator("#warmup-card")).toHaveCount(0)
     }
     expect(seen.size).toBeGreaterThan(2)
-    // a new page load: the tiles take other places (the last column of the board is always decorative)
+    // a new page load: the tiles take other places
     const orders = new Set<string>()
     for (let i = 0; i < 10; i++) {
       await page.reload()
       await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
       const order = await page.locator(".hc-tiles > *").evaluateAll((els) => els.map((el) => (el.matches("button.is-warm") ? "w" : "d")).join(""))
-      expect(order[3]).toBe("d")
-      expect(order[7]).toBe("d")
       orders.add(order + "|" + (await page.locator("button.hc-tile.is-warm").allInnerTexts()).join(","))
     }
     expect(orders.size).toBeGreaterThan(1)
   })
 
-  test("every tile of the board opens a card: the decorative ones have no flag field", async ({ page }) => {
+  test("every tile of the board opens a card: the solved ones have no flag field", async ({ page }) => {
     await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
-    for (const [name, solved] of [["jwt", true], ["rsa", true], ["pcap", true], ["oracle", false]] as const) {
+    for (const [name, solved] of [["jwt", true], ["rsa", true], ["pcap", true], ["oracle", true]] as const) {
       await page.locator(`button.hc-tile[data-tile="${name}"]`).click()
       const card = page.locator("#warmup-card")
       await expect(card).toBeVisible()
       await expect(page.locator("#warmup-flag")).toHaveCount(0)
       await expect(card.locator(".hc-card__body p")).not.toBeEmpty()
       if (solved) await expect(card.locator(".hc-card__ok")).toContainText("Розвʼязано")
-      else await expect(card.locator(".hc-card__msg")).toContainText("закрите")
       await page.keyboard.press("Escape")
       await expect(card).toHaveCount(0)
     }
+  })
+
+  test("board filter: Open / Solved / All follow the solved warm-ups live and work from the keyboard", async ({ page, request }) => {
+    await page.goto("/")
+    await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
+    const tiles = page.locator(".hc-tiles > button")
+    const radio = (n: string) => page.getByRole("radio", { name: n, exact: true })
+    await expect(radio("Усі")).toBeChecked()
+    await expect(tiles).toHaveCount(8)
+    await radio("Відкриті").click()
+    await expect(tiles).toHaveCount(4)
+    await expect(page.locator(".hc-tiles > button.is-solved")).toHaveCount(0)
+    await radio("Розвʼязані").click()
+    await expect(tiles).toHaveCount(4)
+    await expect(page.locator(".hc-tiles > button:not(.is-solved)")).toHaveCount(0)
+    // keyboard: arrows move the choice
+    await radio("Розвʼязані").focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(radio("Усі")).toBeChecked()
+    await page.keyboard.press("ArrowLeft")
+    await expect(radio("Розвʼязані")).toBeChecked()
+    await page.keyboard.press("ArrowLeft")
+    await expect(radio("Відкриті")).toBeChecked()
+    // solving a warm-up moves it from Open to Solved at once
+    await page.locator('button.hc-tile[data-warm="1"]').click()
+    await page.locator("#warmup-flag").fill(await flagOf(request, 1))
+    await page.getByRole("button", { name: "Надіслати" }).click()
+    await expect(page.getByRole("dialog", { name: "Прапор прийнято" })).toBeVisible({ timeout: 5000 })
+    await page.keyboard.press("Escape")
+    await expect(tiles).toHaveCount(3)
+    await radio("Розвʼязані").click()
+    await expect(tiles).toHaveCount(5)
+    await expect(page.locator('.hc-tiles > button[data-warm="1"]')).toHaveClass(/is-solved/)
+    await radio("Усі").click()
+    await expect(tiles).toHaveCount(8)
   })
 
   test("FAQ: how to get the platform links to the source and to the contact mailbox", async ({ page }) => {

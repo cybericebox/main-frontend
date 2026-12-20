@@ -1,11 +1,12 @@
 "use client"
 
 import { functionalAllowed } from "@/lib/consent"
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import { ChevronDown, Network, Tag } from "lucide-react"
 import { Button, buttonClass } from "@/components/ib/Button"
 import { Icon } from "@/components/ib/Icon"
 import { Modal } from "@/components/ib/Modal"
+import { EmptyState } from "@/components/site/EmptyState"
 import { BrandLoading } from "@/components/site/BrandLoading"
 import { useI18n } from "@/i18n/I18nProvider"
 import { layoutBoard, pickWarmupTask, seededRandom, taskKeys, taskOfHash, WARMUP_TASKS, type DecorTile, type Slot, type WarmupTask } from "@/lib/warmup"
@@ -44,23 +45,24 @@ const SSR_URL = eventHost(new Date().getFullYear(), EVENT_DOMAIN)
 
 /* The board mirrors the participant board of the event app (event-frontend ChallengeTile.tsx, BoardFilterBar.tsx):
    a tile = name, difficulty, a lab mark, points; solved = green with the points earned.
-   Eight tiles (two rows): the four warm-ups (real buttons, each opens its own task) among four decorative ones (three
-   solved, one open); their places change at every load (lib/warmup layoutBoard). Tile texts: landing.ch.tiles.<name>
+   Eight tiles (two rows): the four warm-ups (open until solved) among four decorative solved ones; their places change at every load (lib/warmup layoutBoard). Tile texts: landing.ch.tiles.<name>
    for the decorative ones, the title of the task for a warm-up; landing.ch.diff.<diff>. */
 type Diff = "elementary" | "easy" | "medium" | "hard"
-const DECOR: Record<DecorTile, { diff: Diff; points: number; solved?: boolean; lab?: boolean }> = {
-  jwt: { diff: "medium", points: 250, solved: true },
-  rsa: { diff: "medium", points: 300, solved: true },
-  pcap: { diff: "easy", points: 200, solved: true },
+const DECOR: Record<DecorTile, { diff: Diff; points: number; lab?: boolean }> = {
+  jwt: { diff: "medium", points: 250 },
+  rsa: { diff: "medium", points: 300 },
+  pcap: { diff: "easy", points: 200 },
   oracle: { diff: "hard", points: 400, lab: true },
 }
+type Filter = "open" | "solved" | "all"
+const FILTERS: Filter[] = ["open", "solved", "all"]
 const WARM = { diff: "elementary" as Diff, points: 100 }
 /* the board before the browser shuffles it (the static page): one fixed order */
 const FIRST_BOARD: Slot[] = layoutBoard(seededRandom(1))
 /* where the visitor's team stands by the number of solved warm-ups (0: not in the rating), and the points of one warm-up */
 const PLACES = [43, 7, 5, 4, 3]
 const TOTAL = 43
-const SOLVED_BEFORE = 3
+const SOLVED_BEFORE = 4
 
 async function sha256Hex(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))
@@ -118,7 +120,18 @@ export function HeroChallenge() {
   const [fresh, setFresh] = useState(false)
   // seconds from the first opening of a warm-up to the first accepted flag, when that was fast (see FAST_SOLVE_S)
   const [fastSeconds, setFastSeconds] = useState<number | null>(null)
+  const [filter, setFilter] = useState<Filter>("all")
   const count = solved.length
+  // Open: the warm-ups not solved yet; Solved: the decorative ones and the warm-ups the visitor solved. Order is the board's.
+  const visible = board.filter((slot) => (filter === "all" ? true : (slot.kind === "warm" && !solved.includes(slot.task)) === (filter === "open")))
+  const onFilterKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const next = FILTERS[(FILTERS.indexOf(filter) + step + FILTERS.length) % FILTERS.length]
+    setFilter(next)
+    e.currentTarget.querySelector<HTMLElement>(`[data-filter="${next}"]`)?.focus()
+  }
   const done = count > 0
   const allDone = count === WARMUP_TASKS.length
   const cardDone = solved.includes(cardTask)
@@ -295,12 +308,10 @@ export function HeroChallenge() {
         <p className="hc-card__meta">
           <span className="ib-num">{t("landing.ch.pointsFull", { points: decor.points })}</span>
           <span className="hc-tag">{t(`landing.ch.diff.${decor.diff}`)}</span>
-          {decor.solved ? (
-            <span className="hc-tag hc-tag--ok">
-              {CHECK}
-              {t("landing.ch.solved")}
-            </span>
-          ) : null}
+          <span className="hc-tag hc-tag--ok">
+            {CHECK}
+            {t("landing.ch.solved")}
+          </span>
         </p>
         <button type="button" className="ib-icon-btn ib-icon-btn--sm hc-card__close" aria-label={t("common.close")} onClick={() => closeCard()}>
           <Icon name="x" />
@@ -310,15 +321,11 @@ export function HeroChallenge() {
         <p>{t(`landing.ch.desc.${cardDecor}`)}</p>
       </div>
       <div className="hc-card__flag">
-        {decor.solved ? (
-          <p className="hc-card__ok" role="status">
-            {CHECK}
-            <b>{t("landing.ch.solved")}</b>
-            <span className="ib-num">{t("landing.ch.pointsValue", { points: decor.points })}</span>
-          </p>
-        ) : (
-          <p className="hc-card__msg" role="status">{t("landing.ch.locked")}</p>
-        )}
+        <p className="hc-card__ok" role="status">
+          {CHECK}
+          <b>{t("landing.ch.solved")}</b>
+          <span className="ib-num">{t("landing.ch.pointsValue", { points: decor.points })}</span>
+        </p>
       </div>
     </>
   ) : null
@@ -341,15 +348,14 @@ export function HeroChallenge() {
         </button>
       </header>
       <div className="hc-card__body">
+        <p>{tRich(taskKeys(cardTask).text, { source: <code>view-source</code> })}</p>
         {cardDone ? (
           <p>
             {t("landing.ch.solvedText")}
             {/* its own line */}
             <span>{t(allDone ? "landing.ch.solvedAll" : "landing.ch.solvedNext")}</span>
           </p>
-        ) : (
-          <p>{tRich(taskKeys(cardTask).text, { source: <code>view-source</code> })}</p>
-        )}
+        ) : null}
       </div>
       {cardDone ? (
         <div className="hc-card__flag">
@@ -461,14 +467,25 @@ export function HeroChallenge() {
                   })}
                 </span>
               </div>
-              {/* the filter bar of the event board: an illustration, nothing is pressed */}
-              <div className="hc-board__filters" aria-hidden="true">
-                <div className="hc-seg">
-                  <b>{t("landing.ch.filter.open")}</b>
-                  <b>{t("landing.ch.filter.solved")}</b>
-                  <b className="is-on">{t("landing.ch.all")}</b>
+              {/* the status filter of the event board: a one-of-many segmented control (radio group, arrows move) */}
+              <div className="hc-board__filters">
+                <div className="hc-seg" role="radiogroup" aria-label={t("landing.ch.filter.label")} onKeyDown={onFilterKey}>
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      role="radio"
+                      aria-checked={filter === f}
+                      tabIndex={filter === f ? 0 : -1}
+                      data-filter={f}
+                      className={filter === f ? "is-on" : undefined}
+                      onClick={() => setFilter(f)}
+                    >
+                      {t(f === "all" ? "landing.ch.all" : f === "open" ? "landing.ch.filter.open" : "landing.ch.filter.solved")}
+                    </button>
+                  ))}
                 </div>
-                <span className="hc-select">
+                <span className="hc-select" aria-hidden="true">
                   <Tag aria-hidden="true" />
                   <span>
                     <small>{t("landing.ch.group")}</small> {t("landing.ch.allGroups")}
@@ -476,8 +493,11 @@ export function HeroChallenge() {
                   <ChevronDown aria-hidden="true" />
                 </span>
               </div>
-              <div className="hc-tiles">
-                {board.map((slot) => {
+              <div className="hc-tiles" data-filter={filter}>
+                {visible.length === 0 ? (
+                  <EmptyState className="hc-tiles__empty" message={t("landing.ch.emptyOpen")} />
+                ) : null}
+                {visible.map((slot) => {
                   if (slot.kind === "warm") {
                     const isSolved = solved.includes(slot.task)
                     const cls = "hc-tile is-warm" + (isSolved ? " is-solved" : "") + (fresh && lastSolved === slot.task ? " is-just" : "")
@@ -503,7 +523,7 @@ export function HeroChallenge() {
                     )
                   }
                   const x = DECOR[slot.name]
-                  const cls = "hc-tile" + (x.solved ? " is-solved" : "") + (rating.hit === slot.name ? " is-hit" : "")
+                  const cls = "hc-tile is-solved" + (rating.hit === slot.name ? " is-hit" : "")
                   return (
                     <button
                       key={slot.name}
@@ -521,7 +541,7 @@ export function HeroChallenge() {
                       <span className="hc-tile__score">
                         {/* the task has its own infrastructure: the project-wide mark for it is lucide Network */}
                         {x.lab ? <Network className="hc-tile__lab" aria-hidden="true" /> : null}
-                        <span className="hc-tile__pts">{x.solved ? t("landing.ch.pointsValue", { points: x.points }) : x.points}</span>
+                        <span className="hc-tile__pts">{t("landing.ch.pointsValue", { points: x.points })}</span>
                       </span>
                     </button>
                   )
