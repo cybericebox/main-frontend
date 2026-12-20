@@ -21,7 +21,6 @@ import { signOutNow } from "@/lib/signOut"
 import { mediaUrl } from "@/api/client"
 import { feedbackHref } from "@/lib/feedback"
 import { landingLinks } from "./sections"
-import { LangSwitch } from "./LangSwitch"
 import { SiteBanners } from "./SiteBanners"
 
 // Anonymous visitors never need the inbox, its popover, or its HTML sanitizer.
@@ -49,8 +48,7 @@ function avatarEntry(entry: AccountMenuEntry, t: I18n["t"]): AvatarMenuEntry {
 }
 
 export function SiteHeader({ home }: { home: boolean }) {
-  const i18n = useI18n()
-  const { t } = i18n
+  const { t } = useI18n()
   const { status, me } = useApi()
   const up = status === "up"
   const catalog = useCatalogAccess(me)
@@ -65,43 +63,39 @@ export function SiteHeader({ home }: { home: boolean }) {
   )
 
   const actions = (
-    <>
-      {/* the landing exists in two languages; the legal documents in one */}
-      {home ? <LangSwitch i18n={i18n} className="pl-lang--bar" /> : null}
-      <div className="site-nav-slot">
-        {/* No session: "Sign in" is there at once (also while /auth/me is pending or the API is down). With the sign-in
-            hint cookie the generic avatar stands in its place until /auth/me answers (html[data-signed-hint], site.css). */}
-        {!me ? (
-          <>
-            <span className="site-signin">
-              <Button variant="primary" href={signInHref}>
-                {t("common.signIn")}
-              </Button>
-            </span>
-            <span className="site-avatar-hint" aria-hidden="true">
-              <span className="ib-avatar"><Icon name="user" /></span>
-            </span>
-          </>
-        ) : null}
-        {up && me ? (
-          <>
-            <InboxButton />
-            <AvatarMenu
-              name={`${me.FirstName} ${me.LastName}`.trim() || me.Email}
-              email={me.Email}
-              picture={mediaUrl(me.Picture)}
-              initials={initials(me.FirstName, me.LastName, me.Email)}
-              navigation={entries.filter((entry) => entry.kind === "link").map((entry) => avatarEntry(entry, t) as AvatarMenuItem)}
-              items={entries.filter((entry) => entry.kind !== "link").flatMap<AvatarMenuEntry>((entry) => entry.kind === "cookies" ? [{
-                href: feedbackHref(t("feedback.subject", { app: t("feedback.app"), page: pathname })),
-                label: t("feedback.link"),
-                icon: <MessageSquare {...ACCOUNT_MENU_ICON_PROPS} />,
-              }, avatarEntry(entry, t)] : [avatarEntry(entry, t)])}
-            />
-          </>
-        ) : null}
-      </div>
-    </>
+    <div className="site-nav-slot">
+      {/* No session: "Sign in" is there at once (also while /auth/me is pending or the API is down). With the sign-in
+          hint cookie the generic avatar stands in its place until /auth/me answers (html[data-signed-hint], site.css). */}
+      {!me ? (
+        <>
+          <span className="site-signin">
+            <Button variant="primary" href={signInHref}>
+              {t("common.signIn")}
+            </Button>
+          </span>
+          <span className="site-avatar-hint" aria-hidden="true">
+            <span className="ib-avatar"><Icon name="user" /></span>
+          </span>
+        </>
+      ) : null}
+      {up && me ? (
+        <>
+          <InboxButton />
+          <AvatarMenu
+            name={`${me.FirstName} ${me.LastName}`.trim() || me.Email}
+            email={me.Email}
+            picture={mediaUrl(me.Picture)}
+            initials={initials(me.FirstName, me.LastName, me.Email)}
+            navigation={entries.filter((entry) => entry.kind === "link").map((entry) => avatarEntry(entry, t) as AvatarMenuItem)}
+            items={entries.filter((entry) => entry.kind !== "link").flatMap<AvatarMenuEntry>((entry) => entry.kind === "cookies" ? [{
+              href: feedbackHref(t("feedback.subject", { app: t("feedback.app"), page: pathname })),
+              label: t("feedback.link"),
+              icon: <MessageSquare {...ACCOUNT_MENU_ICON_PROPS} />,
+            }, avatarEntry(entry, t)] : [avatarEntry(entry, t)])}
+          />
+        </>
+      ) : null}
+    </div>
   )
 
   return (
@@ -112,7 +106,6 @@ export function SiteHeader({ home }: { home: boolean }) {
         brandHref={home ? "#main" : "/"}
         links={landingLinks(home ? "" : localeHome(DEFAULT_LOCALE), t)}
         actions={actions}
-        panelExtra={home ? <LangSwitch i18n={i18n} className="pl-lang--panel" /> : undefined}
       />
     </>
   )

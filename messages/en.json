@@ -590,8 +590,7 @@
   "landing.formats.now": "available",
   "landing.footer.legalNote": "Legal pages are available in Ukrainian only",
   "landing.lang.label": "Language",
-  "landing.lang.uk": "Ukrainian",
+  "landing.lang.uk": "Українська",
   "landing.lang.en": "English",
-  "landing.lang.ukShort": "UK",
-  "landing.lang.enShort": "EN"
+  "landing.lang.groupLabel": "Мова / Language"
 }

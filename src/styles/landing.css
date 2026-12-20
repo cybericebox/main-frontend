@@ -79,19 +79,14 @@ html{scroll-behavior:smooth}
 .pl-fm__chips li:not(.is-planned){border-color:transparent;background:var(--ib-ok-bg);color:var(--ib-ok)}
 .pl-fm__chips li span{padding:0;background:transparent}
 
-/* language switch (navbar and footer): two links, the current one filled */
-.pl-lang{display:inline-flex;padding:2px;border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);background:var(--ib-paper)}
-/* phones: the bar has no room for it, the menu panel carries it */
-.pl-lang--panel{margin:var(--ib-2) var(--ib-4)}
-@media (max-width:760px){.pl-lang--bar{display:none}}
-.pl-lang a{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:var(--ib-r);font:var(--ib-w-medium) var(--ib-fs-13)/1 var(--ib-font);color:var(--ib-dim);text-decoration:none;
-  transition:background-color var(--ib-dur) var(--ib-ease),color var(--ib-dur) var(--ib-ease)}
-.pl-lang a:hover{color:var(--ib-ink)}
-.pl-lang a[aria-current="true"]{background:var(--ib-action);color:var(--ib-on-action)}
-.ib-mass .pl-lang{border-color:var(--ib-brand-line);background:transparent}
-.ib-mass .pl-lang a{color:var(--ib-on-brand-2)}
+/* language switch (footer): «Українська · English», the current language is the plain marked item, the other a link */
+.pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
+.pl-lang a{color:var(--ib-dim);text-decoration:none}
+.pl-lang a:hover{color:var(--ib-ink);text-decoration:underline}
+.pl-lang__current{color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
+.ib-mass .pl-lang,.ib-mass .pl-lang a{color:var(--ib-on-brand-2)}
 .ib-mass .pl-lang a:hover{color:var(--ib-on-brand)}
-.ib-mass .pl-lang a[aria-current="true"]{background:var(--ib-on-brand);color:var(--ib-brand)}
+.ib-mass .pl-lang__current{color:var(--ib-on-brand)}
 
 /* labs */
 .pl-labs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start}

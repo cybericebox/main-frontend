@@ -175,12 +175,14 @@ test.describe("static landing — API down", () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/$/)
     // the legal documents exist in Ukrainian only: the footer says so
     await expect(page.locator(".ib-footer")).toContainText("Legal pages are available in Ukrainian only")
-    // back to Ukrainian: an ordinary link to «/», no redirect by browser language on either page
-    await page.locator(".ib-navbar").getByRole("link", { name: "Ukrainian" }).click()
+    // the switch lives in the footer only (nothing in the header bar); back to Ukrainian: an ordinary link to «/», no redirect by browser language
+    await expect(page.locator(".ib-navbar .pl-lang")).toHaveCount(0)
+    await expect(page.locator(".ib-footer .pl-lang__current")).toHaveText("English")
+    await page.locator(".ib-footer").getByRole("link", { name: "Українська" }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.locator("html")).toHaveAttribute("lang", "uk")
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Кіберполігон")
-    await page.locator(".ib-navbar").getByRole("link", { name: "English" }).click()
+    await page.locator(".ib-footer").getByRole("link", { name: "English" }).click()
     await expect(page).toHaveURL(/\/en\/$/)
   })
 
@@ -197,9 +199,8 @@ test.describe("static landing — API down", () => {
   test.describe("phone", () => {
     test.use({ viewport: { width: 320, height: 700 } })
     for (const path of ["/", "/en/"]) {
-      test(`${path}: the page never scrolls sideways (the language switch moves into the menu)`, async ({ page }) => {
+      test(`${path}: the page never scrolls sideways`, async ({ page }) => {
         await page.goto(path)
-        await expect(page.locator(".pl-lang--bar")).toBeHidden()
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
       })
     }

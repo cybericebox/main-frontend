@@ -592,6 +592,5 @@
   "landing.lang.label": "Мова",
   "landing.lang.uk": "Українська",
   "landing.lang.en": "English",
-  "landing.lang.ukShort": "UK",
-  "landing.lang.enShort": "EN"
+  "landing.lang.groupLabel": "Мова / Language"
 }

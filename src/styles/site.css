@@ -19,7 +19,7 @@ main:focus{outline:none}
 @keyframes site-loading-pulse{50%{opacity:.45;transform:scale(.94)}}
 @media(prefers-reduced-motion:reduce){.site-loading__logo{animation:none}}
 
-.ib-footer__tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ib-4)}
+.ib-footer__tools{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--ib-4)}
 
 /* navbar actions slot: reserves the "Sign in" width so nothing shifts when the API answers */
 .site-nav-slot{display:flex;align-items:center;justify-content:flex-end;gap:var(--ib-2);min-width:88px;min-height:var(--ib-control-h-lg)}
