@@ -18,7 +18,8 @@ import { Tooltip } from "@/components/ib/Tooltip"
 
 import { apiGet, apiPatch, apiPost } from "@/api/client"
 import { localizedError } from "@/i18n/apiError"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
+import type { I18n } from "@/i18n/t"
 import { NotificationMessageCard } from "./NotificationMessageCard"
 import { NotificationPopIn, popInDuration } from "./NotificationPopIn"
 import {
@@ -61,12 +62,13 @@ function EventLabel({ name }: { name?: string | null }) {
   return <span className="max-w-[60%] shrink-0 truncate rounded bg-soft px-1.5 py-0.5 text-xs font-medium text-dim">{name}</span>
 }
 
-function resolvedLine(item: Message): string {
+function resolvedLine(item: Message, t: I18n["t"]): string {
   const name = resolverName(item)
   return t(resolutionKey(item.Resolution, name !== ""), { name, time: formatInboxTime(item.ResolvedAt ?? "") })
 }
 
 export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}) {
+  const t = useT()
   const eventId = event?.id
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<InboxTab>("all")
@@ -401,7 +403,7 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
                 unread={unreadItem} needsAction={needsAction(item)} compact
                 timestamp={<span className="flex min-w-0 items-center justify-between gap-2">
                   {resolved
-                    ? <Tooltip content={formatInboxTime(item.CreatedAt)} align="start" className="min-w-0">{(describedBy) => <span className="min-w-0 truncate" aria-describedby={describedBy}>{resolvedLine(item)}</span>}</Tooltip>
+                    ? <Tooltip content={formatInboxTime(item.CreatedAt)} align="start" className="min-w-0">{(describedBy) => <span className="min-w-0 truncate" aria-describedby={describedBy}>{resolvedLine(item, t)}</span>}</Tooltip>
                     : <time dateTime={item.CreatedAt} className="min-w-0 truncate">{formatInboxTime(item.CreatedAt)}</time>}
                   {!event && <EventLabel name={item.EventName} />}
                 </span>}

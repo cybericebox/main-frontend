@@ -79,6 +79,11 @@ would break the page with React error #412.
 
 - Every user-visible string goes through `messages/uk.json` and `messages/en.json` and `t("key", { vars })`. Add each
   key to both files.
+- The landing exists in two languages, both prerendered: the default one at `/` (build-time `NEXT_PUBLIC_DEFAULT_LOCALE`,
+  `uk` when unset) and the other under its own prefix (`/en/`). The switch is a plain link, the language never comes from the
+  browser. Server components take the language as a prop (`createI18n(locale)`), client components read it with `useT()` /
+  `useI18n()` from `I18nProvider`. The legal documents and the 404 exist in the default language only. The image bakes the
+  default language at build (`uk`); an `en`-default image needs a build with `NEXT_PUBLIC_DEFAULT_LOCALE=en`.
 - Loading states use the crest loader, never a generic spinner.
 
 ## Container

@@ -7,7 +7,7 @@ import { Button, buttonClass } from "@/components/ib/Button"
 import { Icon } from "@/components/ib/Icon"
 import { Modal } from "@/components/ib/Modal"
 import { BrandLoading } from "@/components/site/BrandLoading"
-import { t, tRich } from "@/i18n/t"
+import { useI18n } from "@/i18n/I18nProvider"
 import { WARMUP_SHA256 } from "@/lib/warmup.generated"
 import { useApi } from "@/lib/useApi"
 import { idUrl } from "@/lib/auth"
@@ -31,7 +31,6 @@ import { STORAGE_WARMUP_SOLVED } from "@/lib/storageKeys"
 // Phones / touch screens: the card sits below the fold and the on-screen keyboard would cover it, so there it
 // opens as a bottom sheet (native modal <dialog>) kept above the keyboard via visualViewport.
 
-export const WARMUP_COMMENT = `<!-- ${t("landing.warmup.trail")} -->`
 const SOLVED_EVENT = "ib:warmup-solved"
 /* A solve this fast means the visitor already knew the flag: only then the dialog names the time (and smiles). */
 const FAST_SOLVE_S = 30
@@ -89,6 +88,7 @@ function RollStat({ from, to, active }: { from: number; to: number; active: bool
 }
 
 export function HeroChallenge() {
+  const { t, tRich } = useI18n()
   const [url, setUrl] = useState(SSR_URL)
   const [value, setValue] = useState("")
   const [error, setError] = useState("")
@@ -325,6 +325,7 @@ export function HeroChallenge() {
   return (
     <>
       <div className="pl-main">
+        <p className="pl-tag">{t("landing.hero.tagline")}</p>
         <h1 id="hero-h">{tRich("landing.hero.headline", { contests: <span className="pl-nowrap">{t("landing.hero.contests")}</span> })}</h1>
         <p className="pl-sub">
           {t("landing.hero.subhead")}
@@ -539,6 +540,7 @@ export function HeroChallenge() {
 
 /* one team of the demo rating: it keeps its DOM place and travels to its rank (--hc-i) */
 function RatingRow({ team, rank, points, note }: { team: string; rank: number; points: number; note: string }) {
+  const { t } = useI18n()
   const shown = useRoll(points)
   return (
     <div className={"hc-rk__row" + (note ? " is-new" : "")} data-team={team} data-rank={rank} style={{ "--hc-i": rank } as CSSProperties}>

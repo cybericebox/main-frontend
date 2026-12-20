@@ -6,7 +6,7 @@ import { Button } from "@/components/ib/Button"
 import { Wordmark } from "@/components/ib/Wordmark"
 import { FeedbackLink } from "@/components/FeedbackLink"
 import { feedbackHref } from "@/lib/feedback"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/error-page.css"
 import "@/styles/ds/components/link.css"
 
@@ -36,6 +36,7 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
   code?: number
   mode?: "page" | "block"
 }) {
+  const t = useT()
   const Heading = mode === "page" ? "h1" : "h2"
   const column = (
     <>
@@ -74,6 +75,7 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
 }
 
 export function NotFoundPage({ mode }: { mode?: "page" | "block" }) {
+  const t = useT()
   return (
     <ErrorPage
       status={404}
@@ -94,6 +96,7 @@ export function NotFoundPage({ mode }: { mode?: "page" | "block" }) {
 // "Report details": the feedback mailto prefilled with the page URL, time, the (trimmed) error message and the build version.
 // Built after mount: the URL and time exist only in the browser.
 function ReportLink({ error }: { error?: unknown }) {
+  const t = useT()
   const [href, setHref] = useState<string | null>(null)
   useEffect(() => {
     const message = (error instanceof Error ? error.message : "").slice(0, 200)
@@ -104,11 +107,12 @@ function ReportLink({ error }: { error?: unknown }) {
         t("error.page.reportBody", { url: window.location.href, time: new Date().toISOString(), message, app, version: process.env.NEXT_PUBLIC_APP_VERSION ?? "" }),
       ),
     )
-  }, [error])
+  }, [error, t])
   return <a className="ib-link" href={href ?? feedbackHref(t("error.page.reportSubject", { app: t("feedback.app") }))}>{t("error.page.report")}</a>
 }
 
 export function ServerErrorPage({ onRetry, error, mode }: { onRetry: () => void; error?: unknown; mode?: "page" | "block" }) {
+  const t = useT()
   return (
     <ErrorPage
       status={500}

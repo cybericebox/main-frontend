@@ -30,7 +30,7 @@ test.describe("static landing — API down", () => {
   test("renders every section and no API-driven controls", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Кіберполігон")
-    for (const id of ["labs", "faq"]) {
+    for (const id of ["formats", "labs", "faq"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(1)
     }
     // the probe settles to "down": "Sign in" is there at once (also with the API down), no avatar in the navbar
@@ -153,7 +153,7 @@ test.describe("static landing — API down", () => {
     await page.goto("/privacy")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Політика конфіденційності")
     await expect(page.locator("#s1")).toHaveCount(1)
-    await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/#labs")
+    await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/#formats")
   })
 
   test("FAQ keeps one answer open", async ({ page }) => {
@@ -165,6 +165,29 @@ test.describe("static landing — API down", () => {
     await expect(page.locator("#faq details").nth(2)).toHaveAttribute("open", "")
   })
 
+  test("English landing at /en/: its own language, hreflang, a switch that is a plain link", async ({ page }) => {
+    await page.goto("/en/")
+    await expect(page.locator("html")).toHaveAttribute("lang", "en")
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("A cyber range")
+    for (const id of ["formats", "labs", "faq"]) await expect(page.locator(`#${id}`)).toHaveCount(1)
+    await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", /\/$/)
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/$/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/$/)
+    // the legal documents exist in Ukrainian only: the footer says so
+    await expect(page.locator(".ib-footer")).toContainText("Legal pages are available in Ukrainian only")
+    // back to Ukrainian: an ordinary link to «/», no redirect by browser language on either page
+    await page.locator(".ib-navbar").getByRole("link", { name: "Ukrainian" }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator("html")).toHaveAttribute("lang", "uk")
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Кіберполігон")
+    await page.locator(".ib-navbar").getByRole("link", { name: "English" }).click()
+    await expect(page).toHaveURL(/\/en\/$/)
+  })
+
+  test("an unknown language path is a 404", async ({ request }) => {
+    expect((await request.get("/de/")).status()).toBe(404)
+  })
+
   test("legal TOC marks the section being read", async ({ page }) => {
     await page.goto("/privacy")
     await page.evaluate(() => window.scrollTo({ top: document.getElementById("s4")!.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" }))
@@ -173,6 +196,13 @@ test.describe("static landing — API down", () => {
 
   test.describe("phone", () => {
     test.use({ viewport: { width: 320, height: 700 } })
+    for (const path of ["/", "/en/"]) {
+      test(`${path}: the page never scrolls sideways (the language switch moves into the menu)`, async ({ page }) => {
+        await page.goto(path)
+        await expect(page.locator(".pl-lang--bar")).toBeHidden()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+      })
+    }
     test("the lab scheme never scrolls sideways", async ({ page }) => {
       await page.goto("/")
       const canvas = page.locator(".ib-topo__canvas")

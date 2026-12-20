@@ -3,7 +3,7 @@ import { ExternalLink, Mail } from "lucide-react"
 import { ThemeSwitch } from "./ThemeSwitch"
 import { Tooltip } from "./Tooltip"
 import type { NavLink } from "./Navbar"
-import { t, tSegments } from "@/i18n/t"
+import { createI18n, type Locale } from "@/i18n/t"
 import { PARTNER_ICE_NURE_URL, PARTNER_NURE_URL } from "@/lib/links"
 import "@/styles/ds/components/footer.css"
 
@@ -13,7 +13,8 @@ import "@/styles/ds/components/footer.css"
 const YEAR = new Date().getFullYear()
 
 // `extra` ends the legal list, one item each ("Cookie settings" opens the consent panel; "Send feedback").
-export function Footer({ email, sourceUrl, legal, extra }: { email: string; sourceUrl: string; legal: NavLink[]; extra?: ReactNode[] }) {
+export function Footer({ locale, email, sourceUrl, legal, extra, langSwitch }: { locale: Locale; email: string; sourceUrl: string; legal: NavLink[]; extra?: ReactNode[]; langSwitch?: ReactNode }) {
+  const { t, tSegments } = createI18n(locale)
   return (
     <footer className="ib-footer ib-footer--mass ib-mass">
       <div className="ib-footer__inner">
@@ -77,7 +78,10 @@ export function Footer({ email, sourceUrl, legal, extra }: { email: string; sour
               ))}
             </ul>
           </div>
-          <ThemeSwitch />
+          <div className="ib-footer__tools">
+            {langSwitch}
+            <ThemeSwitch />
+          </div>
         </div>
       </div>
     </footer>

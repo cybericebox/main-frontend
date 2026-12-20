@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import { LabDemo } from "./LabDemo"
 import { FEATURES, type Feature } from "./labScene"
 
@@ -11,6 +11,7 @@ import { FEATURES, type Feature } from "./labScene"
 // - keyboard: while the row has visible focus (not the focus a mouse click or a re-activated window leaves behind);
 // - touch, where there is no hover: a tap holds the row, a second tap or a tap anywhere else releases it.
 export function Labs() {
+  const t = useT()
   const listRef = useRef<HTMLDivElement>(null)
   const [held, setHeld] = useState<Feature | null>(null)
   const [over, setOver] = useState<Feature | null>(null)

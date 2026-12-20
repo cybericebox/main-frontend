@@ -1,4 +1,5 @@
 import type React from "react"
+import type { Viewport } from "next"
 import "@/app/globals.css"
 import "@/styles/site.css"
 // The error boundary (app/error.tsx → ErrorPage) is a segment of every route: left to itself, its stylesheet is only
@@ -7,7 +8,6 @@ import "@/styles/ds/components/error-page.css"
 import "@/styles/ds/components/link.css"
 import "@/styles/wordmark.css"
 import "@/components/feedback-link.css"
-import type { Metadata, Viewport } from "next"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { ApiProvider } from "@/components/ApiProvider"
@@ -18,26 +18,25 @@ import { CHUNK_RECOVERY_BOOT_SCRIPT } from "@/lib/chunkRecovery"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
 import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
-import { pageMetadata } from "@/lib/metadata"
 import { API_ENABLED } from "@/lib/links"
-import { t } from "@/i18n/t"
-
-export const metadata: Metadata = pageMetadata({ title: t("meta.home.title"), description: t("meta.home.description") })
+import { I18nProvider } from "@/i18n/I18nProvider"
+import { createI18n, type Locale } from "@/i18n/t"
 
 // Browser chrome follows the navbar surface (--ib-surface per theme).
-export const viewport: Viewport = {
+export const VIEWPORT: Viewport = {
     themeColor: [
         { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
         { media: "(prefers-color-scheme: dark)", color: "#413F4E" },
     ],
 }
 
-// Root layout — HTML shell, theme boot, API probe (optional: the landing renders without the API). Navbar/Footer come
-// from the route-group layouts ((main) landing, (legal) documents).
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+// The HTML shell shared by both root layouts (app/(site): the default language; app/[lang]: the other one): theme boot,
+// API probe (optional: the landing renders without the API). Navbar/Footer come from the layouts below the root.
+export function RootShell({ locale, children }: Readonly<{ locale: Locale; children: React.ReactNode }>) {
+    const { t } = createI18n(locale)
     return (
         // data-theme is set by the boot script before hydration — hence suppressHydrationWarning.
-        <html lang="uk" className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" data-api-enabled={API_ENABLED} suppressHydrationWarning>
+        <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" data-api-enabled={API_ENABLED} suppressHydrationWarning>
             <head>
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
                 <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_BOOT_SCRIPT }} />
@@ -53,10 +52,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <ChunkRecovery />
                 {/* first in the tab order: jumps over the navbar to <main id="main"> */}
                 <a className="ib-skip" href="#main">{t("a11y.skip")}</a>
-                <ApiProvider>{children}</ApiProvider>
-                <SignedOutNotice />
-                {/* the consent panel is always mounted ("Cookie settings"); GA loads only when configured */}
-                <Analytics gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
+                <I18nProvider locale={locale}>
+                    <ApiProvider>{children}</ApiProvider>
+                    <SignedOutNotice />
+                    {/* the consent panel is always mounted ("Cookie settings"); GA loads only when configured */}
+                    <Analytics gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
+                </I18nProvider>
                 {/* keeps ds tooltips inside the viewport on narrow screens */}
                 <TooltipClamp />
             </body>

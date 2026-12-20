@@ -61,7 +61,7 @@ test("500 page shows catalog texts, retry and back; 404 shows home and back", ()
 })
 
 test("error and global-error use the error page, retry the segment and log only in dev", () => {
-  for (const file of ["src/app/error.tsx", "src/app/global-error.tsx"]) {
+  for (const file of ["src/components/site/RouteError.tsx", "src/app/global-error.tsx"]) {
     const code = source(file)
     assert.match(code, /^"use client"/, `${file} must be a client component`)
     assert.match(code, /<ServerErrorPage onRetry=\{\(\) => installChunkRecovery\(window\)\.retry\(error, retry\)\} error=\{error\} \/>/)
@@ -73,7 +73,9 @@ test("error and global-error use the error page, retry the segment and log only 
   assert.match(global, /<html /)
   assert.match(global, /readThemeChoice\(\)/)
   assert.deepEqual(tKeys("src/app/global-error.tsx"), ["error.page.title"])
-  assert.match(source("src/app/not-found.tsx"), /<NotFoundPage \/>/)
+  // both root layouts re-export the segment boundary; the 404 of the whole site is global-not-found
+  for (const file of ["src/app/(site)/error.tsx", "src/app/[lang]/error.tsx"]) assert.match(source(file), /export default RouteError/)
+  assert.match(source("src/app/global-not-found.tsx"), /<NotFoundPage \/>/)
 })
 
 test("only the 500 page offers 'Report details': URL, time, message trimmed to 200, version", () => {

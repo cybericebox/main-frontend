@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react"
 import { ChevronDown, Check } from "lucide-react"
 import { THEME_OPTIONS, useThemeChoice } from "./ThemeSwitch"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/avatar.css"
 import "@/styles/ds/components/dropdown-menu.css"
 import "@/styles/account-menu.css"
@@ -30,6 +30,7 @@ export function AvatarMenu({
   navigation: AvatarMenuItem[]
   items: AvatarMenuEntry[]
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [themeExpanded, setThemeExpanded] = useState(false)
   const [themeChoice, selectTheme] = useThemeChoice()

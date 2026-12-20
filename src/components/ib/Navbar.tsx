@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react"
 import Image from "next/image"
 import { Icon } from "./Icon"
 import { Wordmark } from "./Wordmark"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/navbar.css"
 
 // a section is current once its top has passed this line (below the sticky bar)
@@ -28,6 +28,7 @@ export function Navbar({
   actions?: ReactNode
   panelExtra?: ReactNode
 }) {
+  const t = useT()
   const rootRef = useRef<HTMLElement>(null)
   const baseId = useId()
   const moreId = `${baseId}-more`
@@ -211,7 +212,7 @@ export function Navbar({
       document.removeEventListener("keydown", onDocKey)
       document.removeEventListener("click", onDocClick)
     }
-  }, [])
+  }, [t])
 
   return (
     <header ref={rootRef} className="ib-navbar ib-navbar--platform">

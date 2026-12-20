@@ -72,6 +72,8 @@ jobs:
           # "false" while the platform is switched off: this static copy then sends no request to the API (unset = it does)
           NEXT_PUBLIC_API_ENABLED: ${{ vars.NEXT_PUBLIC_API_ENABLED }}
           NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID }}
+          # the language served at «/» (uk or en; unset = uk); the other one is served under its own prefix (/en/)
+          NEXT_PUBLIC_DEFAULT_LOCALE: ${{ vars.NEXT_PUBLIC_DEFAULT_LOCALE }}
           # warm-up flag (secret NEXT_PUBLIC_WARMUP_FLAG, format ICE{…})
           NEXT_PUBLIC_WARMUP_FLAG: ${{ secrets.NEXT_PUBLIC_WARMUP_FLAG }}
       - name: Configure Pages

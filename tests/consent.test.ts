@@ -228,7 +228,7 @@ test("the settings link and the consent panel do not depend on GA being configur
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8")
   assert.doesNotMatch(read("../src/components/site/SiteFooter.tsx"), /GOOGLE_ANALYTICS/)
   assert.match(read("../src/components/site/CookieSettingsLink.tsx"), /<a href=\{href\}[^>]*onClick=\{interceptSettingsLink\}/)
-  assert.doesNotMatch(read("../src/app/layout.tsx"), /GOOGLE_ANALYTICS_ID &&/)
+  assert.doesNotMatch(read("../src/components/site/RootShell.tsx"), /GOOGLE_ANALYTICS_ID &&/)
 })
 
 test("saveConsent fails without NEXT_PUBLIC_DOMAIN", () => {

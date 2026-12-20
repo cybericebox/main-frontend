@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Monitor, Moon, Sun } from "lucide-react"
 import { Tooltip } from "./Tooltip"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import { readThemeChoice, setThemeChoice, subscribeThemeChoice, watchSystemTheme, type ThemeChoice } from "@/lib/theme"
 import "@/styles/theme-switch.css"
 
@@ -29,6 +29,7 @@ export function useThemeChoice() {
 }
 
 export function ThemeSwitch({ className }: { className?: string }) {
+  const t = useT()
   const [choice, pick] = useThemeChoice()
 
   // WAI-ARIA radio group: one tab stop (the checked radio), arrows move and select.
