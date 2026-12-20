@@ -230,8 +230,8 @@ test.describe("static landing — API down", () => {
     await page.goto("/")
     await page.locator("#faq summary").nth(1).click()
     const answer = page.locator("#faq details").nth(1)
-    await expect(answer.getByRole("link", { name: "розгорнути самостійно" })).toHaveAttribute("href", /github\.com/)
-    await expect(answer.getByRole("link", { name: "напишіть нам" })).toHaveAttribute("href", /^mailto:/)
+    await expect(answer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", /github\.com/)
+    await expect(answer.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:/)
   })
 
   test("warm-up card: opens from the tile, Esc closes and returns focus", async ({ page }) => {

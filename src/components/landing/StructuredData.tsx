@@ -6,8 +6,8 @@
 // client component the JSON is built from the bundle (substituted like every other file) and the payload holds only a
 // reference to it. scripts/rsc-placeholders.mjs fails the image build when a placeholder lands in such a row again.
 import { useI18n } from "@/i18n/I18nProvider"
-import { localeHome, type I18n } from "@/i18n/t"
-import { MAIN_HOST, SOURCE_URL } from "@/lib/links"
+import { has, localeHome, type I18n } from "@/i18n/t"
+import { CONTACT_EMAIL, MAIN_HOST, SOURCE_URL } from "@/lib/links"
 import { FAQ_COUNT } from "./Faq"
 
 // schema.org data of the landing, read by search engines and AI answer engines: who we are, what the platform
@@ -55,7 +55,7 @@ function graphOf({ t, locale }: I18n) {
         mainEntity: Array.from({ length: FAQ_COUNT }, (_, i) => ({
           "@type": "Question",
           name: t(`landing.faq.q${i + 1}`),
-          acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${i + 1}`, { hl: t(`landing.faq.a${i + 1}hl`), l1: t(`landing.faq.a${i + 1}l1`), l2: t(`landing.faq.a${i + 1}l2`) }) },
+          acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${i + 1}`, { hl: has(`landing.faq.a${i + 1}hl`) ? t(`landing.faq.a${i + 1}hl`) : "", l1: has(`landing.faq.a${i + 1}l1`) ? t(`landing.faq.a${i + 1}l1`) : "", l2: has(`landing.faq.a${i + 1}l2`) ? t(`landing.faq.a${i + 1}l2`) : "", mail: CONTACT_EMAIL }) },
         })),
       },
     ],

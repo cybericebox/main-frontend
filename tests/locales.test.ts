@@ -45,8 +45,8 @@ test("the FAQ has a question, an answer and its highlighted phrase in both catal
   for (const lang of ["uk", "en"]) {
     const c = catalog(lang)
     for (let i = 1; i <= count; i++) {
-      for (const k of [`q${i}`, `a${i}`, `a${i}hl`]) assert.ok(c[`landing.faq.${k}`], `${lang}: landing.faq.${k}`)
-      assert.match(c[`landing.faq.a${i}`], /\{hl\}/, `${lang}: the answer ${i} holds the {hl} phrase`)
+      for (const k of [`q${i}`, `a${i}`]) assert.ok(c[`landing.faq.${k}`], `${lang}: landing.faq.${k}`)
+      if (c[`landing.faq.a${i}`].includes("{hl}")) assert.ok(c[`landing.faq.a${i}hl`], `${lang}: the highlighted phrase of answer ${i}`)
       for (const link of ["l1", "l2"]) if (c[`landing.faq.a${i}`].includes(`{${link}}`)) assert.ok(c[`landing.faq.a${i}${link}`], `${lang}: landing.faq.a${i}${link}`)
     }
     assert.equal(c[`landing.faq.q${count + 1}`], undefined, `${lang}: a question beyond FAQ_COUNT`)
