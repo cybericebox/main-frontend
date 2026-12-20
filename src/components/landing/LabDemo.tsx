@@ -293,6 +293,11 @@ export function LabDemo({ lit }: { lit: Feature | null }) {
   const lines = scene.lines.slice(-TERM_ROWS)
   return (
     <figure ref={figRef} className={"ib-topo ld" + (lit ? " is-focus" : "")} data-mode={mode}>
+      {/* what the two tabs below are, in a line each */}
+      <div className="ld-modes">
+        <p>{t("landing.labs.modeLineCtf")}</p>
+        <p>{t("landing.labs.modeLineLearn")}</p>
+      </div>
       <figcaption className="ib-topo__head ld-head">
         <b>{LAB}</b>
         <span className="ib-num">{LAB_CIDR}</span>

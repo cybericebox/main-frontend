@@ -26,14 +26,16 @@ test("typography: no dangling short words (nbsp)", () => {
 })
 
 
-// The warm-up picks one task of its pool at random when it is opened: the tests pin the pick by fixing Math.random.
+// The four warm-ups of the pool: four tiles on the board (their places change at every load), each its own task.
 const TASKS = [
-  { n: 1, random: 0.01, title: "Пройди крізь ICE", comment: "<!-- розминка: robots.txt -->" },
-  { n: 2, random: 0.3, title: "Відповідальне розкриття", comment: "<!-- розминка: security.txt -->" },
-  { n: 3, random: 0.6, title: "Закодовано, не зашифровано", comment: "<!-- розминка: атрибути data-* -->" },
-  { n: 4, random: 0.99, title: "Стилі теж код", comment: "<!-- розминка: стилі (CSS) -->" },
+  { n: 1, title: "Пройди крізь ICE", comment: "<!-- розминка: robots.txt -->" },
+  { n: 2, title: "Звіт про вразливість", comment: "<!-- розминка: security.txt -->" },
+  { n: 3, title: "Лише закодовано", comment: "<!-- розминка: атрибути data-* -->" },
+  { n: 4, title: "Стилі теж код", comment: "<!-- розминка: стилі (CSS) -->" },
 ] as const
-const pinTask = (page: import("@playwright/test").Page, random: number) => page.addInitScript((r) => { Math.random = () => r }, random)
+const tileOf = (page: import("@playwright/test").Page, title: string) => page.locator("button.hc-tile.is-warm", { hasText: title })
+const flagOf = async (request: import("@playwright/test").APIRequestContext, n: number) =>
+  Buffer.from((await (await request.get(`/.well-known/ice/warmup${n === 1 ? "" : "-" + n}.txt`)).text()).trim(), "base64").toString("utf8")
 
 test.describe("static landing — API down", () => {
   test("renders every section and no API-driven controls", async ({ page }) => {
@@ -55,7 +57,6 @@ test.describe("static landing — API down", () => {
   })
 
   for (const task of TASKS) test(`warm-up task ${task.n}: follow the hint chain to the flag, which is accepted`, async ({ page, request }) => {
-    await pinTask(page, task.random)
     // HTML comment → the trail of the task → /.well-known/ice/… (base64). The plaintext is never in the page.
     const html = await (await request.get("/")).text()
     for (const t of TASKS) expect(html).toContain(t.comment)
@@ -76,12 +77,12 @@ test.describe("static landing — API down", () => {
 
     await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 }) // hydrated + probe settled
-    // the card opens from the left button; focus lands in the flag field
-    const tryBtn = page.getByRole("button", { name: "Спробувати розминку" })
-    await tryBtn.click()
+    // four warm-up tiles on the board; the tile of this task opens its card, focus lands in the flag field
+    await expect(page.locator("button.hc-tile.is-warm")).toHaveCount(4)
+    const tile = tileOf(page, task.title)
+    await tile.click()
     const card = page.getByRole("dialog", { name: task.title })
     await expect(card).toBeVisible()
-    await expect(page.locator(".hc-tile.is-warm")).toContainText(task.title) // the tile takes the title of the picked task
     const input = page.locator("#warmup-flag")
     await expect(input).toBeFocused()
     await input.fill("ICE{nope}")
@@ -89,14 +90,15 @@ test.describe("static landing — API down", () => {
     await expect(page.locator("#warmup-error")).toContainText("Прапор не прийнято") // the error sits under the field
     // the flag of another task of the pool is told apart from a wrong one
     const other = TASKS.find((x) => x.n !== task.n)!
-    const otherFlag = Buffer.from((await (await request.get(`/.well-known/ice/warmup${other.n === 1 ? "" : "-" + other.n}.txt`)).text()).trim(), "base64").toString("utf8")
-    await input.fill(otherFlag)
+    await input.fill(await flagOf(request, other.n))
     await page.getByRole("button", { name: "Надіслати" }).click()
     await expect(page.locator("#warmup-error")).toContainText("прапор іншої розминки")
 
     await input.fill(FLAG)
     await page.getByRole("button", { name: "Надіслати" }).click()
-    await expect(page.locator(".hc-tile.is-warm")).toHaveClass(/is-solved/)
+    await expect(tile).toHaveClass(/is-solved/)
+    // solved on its own: the other three stay open
+    await expect(page.locator("button.hc-tile.is-warm.is-solved")).toHaveCount(1)
     const dialog = page.getByRole("dialog", { name: "Прапор прийнято" })
     await expect(dialog).toBeVisible({ timeout: 5000 }) // opens after a short pause; the card closes
     await expect(card).toHaveCount(0)
@@ -107,10 +109,10 @@ test.describe("static landing — API down", () => {
     await expect(dialog.getByText("Закрити", { exact: true })).toBeVisible() // text button; the icon close shares the name
     await page.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
-    await expect(page.getByRole("button", { name: "Розминку пройдено" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Спробувати розминку" })).toBeVisible() // three are left
 
     // solved: the card opens read-only, the result stands where the form was
-    await page.getByRole("button", { name: "Розминку пройдено" }).click()
+    await tile.click()
     await expect(page.locator("#warmup-flag")).toHaveCount(0)
     await expect(page.locator(".hc-card__ok")).toContainText("+100")
     await expect(page.locator("#warmup-msg")).toContainText("7 місце в демо-рейтингу")
@@ -119,11 +121,36 @@ test.describe("static landing — API down", () => {
     // (With consent it survives the reload; the consent cookie cannot be set on the bare IP of this run.)
     await page.reload()
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
-    await expect(page.locator(".hc-tile.is-warm")).not.toHaveClass(/is-solved/)
+    await expect(page.locator("button.hc-tile.is-warm.is-solved")).toHaveCount(0)
     await expect(page.getByRole("button", { name: "Спробувати розминку" })).toBeVisible()
   })
 
-  test("warm-up: every opening of an unsolved warm-up picks another task, and every page load starts a new pick", async ({ page }) => {
+  test("warm-up: the tasks are solved independently, «Try» opens an unsolved one, all solved is told", async ({ page, request }) => {
+    await page.goto("/")
+    await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
+    const solvedTitles: string[] = []
+    for (const task of [TASKS[1], TASKS[3], TASKS[0], TASKS[2]]) {
+      // «Try» opens one of the tasks that are not solved yet (the first round: whichever; then not a solved one)
+      if (solvedTitles.length) {
+        await page.getByRole("button", { name: "Спробувати розминку" }).click()
+        const opened = (await page.locator("#warmup-title").innerText()).trim()
+        expect(solvedTitles).not.toContain(opened)
+        await page.keyboard.press("Escape")
+      }
+      await tileOf(page, task.title).click()
+      await page.locator("#warmup-flag").fill(await flagOf(request, task.n))
+      await page.getByRole("button", { name: "Надіслати" }).click()
+      await expect(tileOf(page, task.title)).toHaveClass(/is-solved/)
+      await expect(page.getByRole("dialog", { name: "Прапор прийнято" })).toBeVisible({ timeout: 5000 })
+      await page.keyboard.press("Escape")
+      solvedTitles.push(task.title)
+      await expect(page.locator("button.hc-tile.is-warm.is-solved")).toHaveCount(solvedTitles.length)
+    }
+    await expect(page.getByRole("button", { name: "Розминки пройдено" })).toBeVisible()
+    await expect(page.locator(".hc-board__head")).toContainText("7 з 43")
+  })
+
+  test("warm-up: the «Try» button never opens the same task twice in a row, and every page load shuffles the tiles", async ({ page }) => {
     await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
     const seen = new Set<string>()
@@ -138,32 +165,33 @@ test.describe("static landing — API down", () => {
       await expect(page.locator("#warmup-card")).toHaveCount(0)
     }
     expect(seen.size).toBeGreaterThan(2)
-    // a new page load: not always the same task
-    const first = new Set<string>()
+    // a new page load: the tiles take other places (the last column of the board is always decorative)
+    const orders = new Set<string>()
     for (let i = 0; i < 10; i++) {
       await page.reload()
       await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
-      await page.getByRole("button", { name: "Спробувати розминку" }).click()
-      first.add((await page.locator("#warmup-title").innerText()).trim())
+      const order = await page.locator(".hc-tiles > *").evaluateAll((els) => els.map((el) => (el.matches("button.is-warm") ? "w" : "d")).join(""))
+      expect(order[3]).toBe("d")
+      expect(order[7]).toBe("d")
+      orders.add(order + "|" + (await page.locator("button.hc-tile.is-warm").allInnerTexts()).join(","))
     }
-    expect(first.size).toBeGreaterThan(1)
+    expect(orders.size).toBeGreaterThan(1)
   })
 
   test("warm-up card: opens from the tile, Esc closes and returns focus", async ({ page }) => {
-    await pinTask(page, 0.01)
     await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
-    const tile = page.locator("button.hc-tile.is-warm")
+    const tile = page.locator("button.hc-tile.is-warm").first()
     await tile.focus()
     await page.keyboard.press("Enter")
-    const card = page.getByRole("dialog", { name: "Пройди крізь ICE" })
+    const card = page.locator("#warmup-card")
     await expect(card).toBeVisible()
     await expect(card).toHaveAttribute("aria-modal", "false")
     await expect(page.locator("#warmup-flag")).toBeFocused()
     await page.keyboard.press("Escape")
     await expect(card).toHaveCount(0)
     await expect(tile).toBeFocused()
-    // × closes too (a new opening picks another task, so the card is found by its id, not by the first title)
+    // × closes too
     await tile.click()
     await page.locator("#warmup-card").getByRole("button", { name: "Закрити" }).click()
     await expect(page.locator("#warmup-card")).toHaveCount(0)
@@ -173,12 +201,11 @@ test.describe("static landing — API down", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
     test("warm-up opens as a bottom sheet in view; Esc closes and returns focus", async ({ page }) => {
-      await pinTask(page, 0.01)
       await page.goto("/")
       await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
       const tryBtn = page.getByRole("button", { name: "Спробувати розминку" })
       await tryBtn.tap()
-      const sheet = page.getByRole("dialog", { name: "Пройди крізь ICE" })
+      const sheet = page.locator("#warmup-card")
       await expect(sheet).toBeVisible()
       await expect(sheet).toHaveClass(/hc-card--sheet/)
       await expect(page.locator("#warmup-flag")).toBeFocused()

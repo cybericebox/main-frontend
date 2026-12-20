@@ -8,7 +8,7 @@ import { Icon } from "@/components/ib/Icon"
 import { Modal } from "@/components/ib/Modal"
 import { BrandLoading } from "@/components/site/BrandLoading"
 import { useI18n } from "@/i18n/I18nProvider"
-import { pickWarmupTask, taskKeys, taskOfHash, WARMUP_TASKS, type WarmupTask } from "@/lib/warmup"
+import { layoutBoard, pickWarmupTask, seededRandom, taskKeys, taskOfHash, WARMUP_TASKS, type DecorTile, type Slot, type WarmupTask } from "@/lib/warmup"
 import { useApi } from "@/lib/useApi"
 import { idUrl } from "@/lib/auth"
 import { EVENT_DOMAIN, SIGN_IN_URI } from "@/lib/links"
@@ -44,22 +44,21 @@ const SSR_URL = eventHost(new Date().getFullYear(), EVENT_DOMAIN)
 
 /* The board mirrors the participant board of the event app (event-frontend ChallengeTile.tsx, BoardFilterBar.tsx):
    a tile = name, difficulty, a lab mark, points; solved = green with the points earned.
-   Tile texts: landing.ch.tiles.<name>, landing.ch.diff.<diff>. */
-type Tile = { name: string; diff: "elementary" | "easy" | "medium" | "hard"; points: number; solved?: boolean; lab?: boolean; warm?: boolean }
-/* 8 tiles (2 rows); the warm-up tile (`warm`) is a real button and takes the warm-up texts; ≤640px shows the first 4 */
-const TILES: Tile[] = [
-  { name: "jwt", diff: "medium", points: 250, solved: true },
-  { name: "warm", diff: "elementary", points: 100, warm: true }, // 2nd: never cut off when the window bleeds off the right edge
-  { name: "idor", diff: "easy", points: 150, lab: true },
-  { name: "rsa", diff: "medium", points: 300, solved: true },
-  { name: "fmt", diff: "hard", points: 350 },
-  { name: "pcap", diff: "easy", points: 200, solved: true },
-  { name: "oracle", diff: "hard", points: 400 },
-  { name: "rop", diff: "hard", points: 450, lab: true },
-]
-const WARM = TILES.find((x) => x.warm)!
-/* where a +100 team lands in the demo ranking, and its result */
-const RANK = { place: 7, points: WARM.points }
+   Eight tiles (two rows): the four warm-ups (real buttons, each opens its own task) among four decorative ones (three
+   solved, one open); their places change at every load (lib/warmup layoutBoard). Tile texts: landing.ch.tiles.<name>
+   for the decorative ones, the title of the task for a warm-up; landing.ch.diff.<diff>. */
+type Diff = "elementary" | "easy" | "medium" | "hard"
+const DECOR: Record<DecorTile, { diff: Diff; points: number; solved?: boolean; lab?: boolean }> = {
+  jwt: { diff: "medium", points: 250, solved: true },
+  rsa: { diff: "medium", points: 300, solved: true },
+  pcap: { diff: "easy", points: 200, solved: true },
+  oracle: { diff: "hard", points: 400, lab: true },
+}
+const WARM = { diff: "elementary" as Diff, points: 100 }
+/* the board before the browser shuffles it (the static page): one fixed order */
+const FIRST_BOARD: Slot[] = layoutBoard(seededRandom(1))
+/* where the visitor's team stands by the number of solved warm-ups (0: not in the rating), and the points of one warm-up */
+const PLACES = [43, 7, 5, 4, 3]
 const TOTAL = 43
 const SOLVED_BEFORE = 3
 
@@ -80,7 +79,7 @@ const WINK = "\u{1F609}"
 const SMILE = "\u{1F642}"
 const smiling = (text: string, face: string) => `${text} ${face}`
 
-const tilePoints = (tile: string) => TILES.find((x) => x.name === tile)?.points ?? 0
+const tilePoints = (tile: string) => DECOR[tile as DecorTile]?.points ?? 0
 
 /* a result number that counts up while its dialog is open */
 function RollStat({ from, to, active }: { from: number; to: number; active: boolean }) {
@@ -92,7 +91,6 @@ export function HeroChallenge() {
   const [url, setUrl] = useState(SSR_URL)
   const [value, setValue] = useState("")
   const [error, setError] = useState("")
-  const [done, setDone] = useState(false)
   const [checking, setChecking] = useState(false)
   const [card, setCard] = useState(false)
   const [modal, setModal] = useState(false)
@@ -101,31 +99,41 @@ export function HeroChallenge() {
   const tryRef = useRef<HTMLButtonElement>(null)
   const cardRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const doneRef = useRef(false)
-  // the task of the pool this visit got (picked when the warm-up is first opened; restored with a solved state)
-  const taskRef = useRef<WarmupTask | null>(null)
-  const [task, setTask] = useState<WarmupTask | null>(null)
+  // The four warm-ups are separate tasks, each solved on its own (lib/warmup). Solved ones in the order they were solved.
+  const [solved, setSolved] = useState<WarmupTask[]>([])
+  const solvedRef = useRef<WarmupTask[]>([])
+  // the task whose card is open (or was open last) and the one the «Try» button opened before it
+  const [cardTask, setCardTask] = useState<WarmupTask>(1)
+  const cardTaskRef = useRef<WarmupTask>(1)
+  const lastOpenedRef = useRef<WarmupTask | null>(null)
+  const [lastSolved, setLastSolved] = useState<WarmupTask | null>(null)
+  // the places of the tiles: a fixed order in the static page, a new one in every browser load
+  const [board, setBoard] = useState<Slot[]>(FIRST_BOARD)
   const hcRef = useRef<HTMLDivElement>(null)
   const rating = useDemoRating(hcRef, tilePoints)
   // solved in this visit (not restored from the session): only then the reward plays
   const [fresh, setFresh] = useState(false)
-  // seconds from the first opening of the warm-up to the accepted flag, when that was fast (see FAST_SOLVE_S)
+  // seconds from the first opening of a warm-up to the first accepted flag, when that was fast (see FAST_SOLVE_S)
   const [fastSeconds, setFastSeconds] = useState<number | null>(null)
-  const ownPlace = useRoll(done ? RANK.place : TOTAL, fresh, 900)
-  const ownPoints = useRoll(done ? RANK.points : 0, fresh, 900)
-  useEffect(() => {
-    doneRef.current = done
-  }, [done])
-  /* the window shows this year's event on the visitor's host; solved state survives a reload */
+  const count = solved.length
+  const done = count > 0
+  const allDone = count === WARMUP_TASKS.length
+  const cardDone = solved.includes(cardTask)
+  const ownPlace = useRoll(PLACES[count], fresh, 900)
+  const ownPoints = useRoll(count * WARM.points, fresh, 900)
+  /* the window shows this year's event on the visitor's host; solved state survives a reload; the tiles take their places */
   useEffect(() => {
     setUrl(eventHost(new Date().getFullYear(), EVENT_DOMAIN))
+    setBoard(layoutBoard())
     try {
-      const kept = Number(sessionStorage.getItem(STORAGE_WARMUP_SOLVED))
-      const keptTask = WARMUP_TASKS.find((n) => n === kept)
-      if (keptTask) {
-        taskRef.current = keptTask
-        setTask(keptTask)
-        setDone(true)
+      const kept = (sessionStorage.getItem(STORAGE_WARMUP_SOLVED) ?? "")
+        .split(",")
+        .map(Number)
+        .filter((n): n is WarmupTask => WARMUP_TASKS.some((task) => task === n))
+      const unique = [...new Set(kept)]
+      if (unique.length) {
+        solvedRef.current = unique
+        setSolved(unique)
       }
     } catch {
       // storage blocked — start fresh
@@ -140,10 +148,10 @@ export function HeroChallenge() {
   }, [])
 
   /* Easter eggs for those who look in the developer tools instead of the page code. They appear the first time
-     the warm-up is opened, never on page load: a line in the console and a request named flag.txt in Network
+     a warm-up is opened, never on page load: a line in the console and a request named flag.txt in Network
      (public/flag.txt says it is not the flag). */
   const teasedRef = useRef(false)
-  const startedRef = useRef(0) // when the warm-up was first opened on this page
+  const startedRef = useRef(0) // when a warm-up was first opened on this page
   const tease = () => {
     if (teasedRef.current) return
     teasedRef.current = true
@@ -151,13 +159,22 @@ export function HeroChallenge() {
     console.info(smiling(t("landing.console.hint"), WINK))
     void fetch("/flag.txt", { priority: "low" }).catch(() => {})
   }
-  const openCard = (from: HTMLElement) => {
+  const openCard = (from: HTMLElement, task: WarmupTask) => {
     openerRef.current = from
-    // an unsolved warm-up picks a task of the pool at every opening, never the one it just had; a solved one stays
-    if (!doneRef.current) taskRef.current = pickWarmupTask(Math.random, taskRef.current)
-    setTask(taskRef.current)
+    if (task !== cardTaskRef.current || !card) {
+      setValue("")
+      setError("")
+    }
+    cardTaskRef.current = task
+    lastOpenedRef.current = task
+    setCardTask(task)
     setCard(true)
     tease()
+  }
+  /* the «Try» button: a random one of the unsolved warm-ups, not the one it opened last; all solved: the last solved one */
+  const openRandom = (from: HTMLElement) => {
+    const next = pickWarmupTask(Math.random, lastOpenedRef.current, solvedRef.current) ?? solvedRef.current[solvedRef.current.length - 1] ?? 1
+    openCard(from, next)
   }
   const closeCard = (restore = true) => {
     setCard(false)
@@ -171,7 +188,7 @@ export function HeroChallenge() {
     const el = cardRef.current
     if (el instanceof HTMLDialogElement && !el.open) el.showModal()
     // the card overlays the window: nothing moves, and focusing must not scroll the page either
-    if (doneRef.current) cardRef.current?.focus({ preventScroll: true })
+    if (solvedRef.current.includes(cardTaskRef.current)) cardRef.current?.focus({ preventScroll: true })
     else inputRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
@@ -181,7 +198,7 @@ export function HeroChallenge() {
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [card])
+  }, [card, cardTask])
 
   /* sheet: sit on top of the on-screen keyboard (the visual viewport shrinks, the layout one may not) */
   useEffect(() => {
@@ -207,7 +224,8 @@ export function HeroChallenge() {
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (checking || done) return
+    const task = cardTaskRef.current
+    if (checking || solvedRef.current.includes(task)) return
     const v = value.trim()
     if (!v) return setError(t("landing.warmup.empty"))
     // the flag of the lab demo one screen down (labScene.FLAG, the one place it is defined): copied, not solved
@@ -216,25 +234,29 @@ export function HeroChallenge() {
       return setError(t("landing.warmup.demoFlag"))
     }
     setChecking(true)
-    const solvedTask = await sha256Hex(v)
+    const found = await sha256Hex(v)
       .then((h) => taskOfHash(h))
       .catch(() => undefined) // no WebCrypto (insecure context) — cannot verify
     setChecking(false)
-    if (!solvedTask) return setError(t("landing.warmup.wrong"))
-    // the flag of another task of the pool: right shape, wrong task
-    if (solvedTask !== taskRef.current) return setError(t("landing.warmup.otherTask"))
+    if (!found) return setError(t("landing.warmup.wrong"))
+    // the flag of another warm-up: right shape, wrong task
+    if (found !== task) return setError(t("landing.warmup.otherTask"))
     setError("")
     // the time is kept in memory only (never in storage): it needs no consent and ends with the page
-    const started = startedRef.current
-    const seconds = Math.max(1, Math.round((Date.now() - started) / 1000))
-    if (started > 0 && seconds <= FAST_SOLVE_S) setFastSeconds(seconds)
+    const first = solvedRef.current.length === 0
+    const seconds = Math.max(1, Math.round((Date.now() - startedRef.current) / 1000))
+    if (first && startedRef.current > 0 && seconds <= FAST_SOLVE_S) setFastSeconds(seconds)
+    else setFastSeconds(null)
+    const next = [...solvedRef.current, task]
+    solvedRef.current = next
+    setSolved(next)
+    setLastSolved(task)
     setFresh(true)
-    setDone(true)
     const hc = hcRef.current
-    if (hc) void fly(hc, hc.querySelector(".hc-tile.is-warm"), hc.querySelector(".hc-rk__row--own .hc-rk__pts"), t("landing.ch.pointsValue", { points: RANK.points }), true)
+    if (hc) void fly(hc, hc.querySelector(`.hc-tile[data-warm="${task}"]`), hc.querySelector(".hc-rk__row--own .hc-rk__pts"), t("landing.ch.pointsValue", { points: WARM.points }), true)
     try {
       // functional storage: the solved state is kept only with functional consent
-      if (functionalAllowed()) sessionStorage.setItem(STORAGE_WARMUP_SOLVED, String(solvedTask))
+      if (functionalAllowed()) sessionStorage.setItem(STORAGE_WARMUP_SOLVED, next.join(","))
     } catch {
       // storage blocked — the solved state just won't survive a reload
     }
@@ -257,11 +279,11 @@ export function HeroChallenge() {
   const cardInner = (
     <>
       <header className="hc-card__head">
-        <h2 id="warmup-title">{t(taskKeys(task ?? 1).title)}</h2>
+        <h2 id="warmup-title">{t(taskKeys(cardTask).title)}</h2>
         <p className="hc-card__meta">
-          <span className="ib-num">{t("landing.ch.pointsFull", { points: RANK.points })}</span>
+          <span className="ib-num">{t("landing.ch.pointsFull", { points: WARM.points })}</span>
           <span className="hc-tag">{t(`landing.ch.diff.${WARM.diff}`)}</span>
-          {done ? (
+          {cardDone ? (
             <span className="hc-tag hc-tag--ok">
               {CHECK}
               {t("landing.ch.solved")}
@@ -273,25 +295,25 @@ export function HeroChallenge() {
         </button>
       </header>
       <div className="hc-card__body">
-        {done ? (
+        {cardDone ? (
           <p>
             {t("landing.ch.solvedText")}
             {/* its own line */}
-            <span>{t("landing.ch.solvedNext")}</span>
+            <span>{t(allDone ? "landing.ch.solvedAll" : "landing.ch.solvedNext")}</span>
           </p>
         ) : (
-          <p>{tRich(taskKeys(task ?? 1).text, { source: <code>view-source</code> })}</p>
+          <p>{tRich(taskKeys(cardTask).text, { source: <code>view-source</code> })}</p>
         )}
       </div>
-      {done ? (
+      {cardDone ? (
         <div className="hc-card__flag">
           <p className="hc-card__ok" role="status">
             {CHECK}
             <b>{t("landing.ch.solved")}</b>
-            <span className="ib-num">{t("landing.ch.pointsValue", { points: RANK.points })}</span>
+            <span className="ib-num">{t("landing.ch.pointsValue", { points: WARM.points })}</span>
           </p>
           <p id="warmup-msg" className="hc-card__msg">
-            {t("landing.ch.solvedPlace", { place: RANK.place, beaten: TOTAL - RANK.place })}
+            {t("landing.ch.solvedPlace", { place: PLACES[count], beaten: TOTAL - PLACES[count] })}
           </p>
         </div>
       ) : (
@@ -347,15 +369,15 @@ export function HeroChallenge() {
           <button
             ref={tryRef}
             type="button"
-            className={buttonClass({ variant: "primary", className: done ? "is-done" : undefined })}
+            className={buttonClass({ variant: "primary", className: allDone ? "is-done" : undefined })}
             aria-expanded={card}
             aria-controls={card ? "warmup-card" : undefined}
-            onClick={(e) => (card ? closeCard(false) : openCard(e.currentTarget))}
+            onClick={(e) => (card ? closeCard(false) : openRandom(e.currentTarget))}
           >
-            {/* solved: the button speaks the language of a solved tile — green, a check, the points earned */}
-            {done ? CHECK : null}
-            {done ? t("landing.ch.tryDone") : t("landing.ch.try")}
-            {done ? <span className="ib-num">{t("landing.ch.pointsValue", { points: RANK.points })}</span> : null}
+            {/* all solved: the button speaks the language of a solved tile — green, a check, the points earned */}
+            {allDone ? CHECK : null}
+            {allDone ? t("landing.ch.tryDoneAll") : t("landing.ch.try")}
+            {allDone ? <span className="ib-num">{t("landing.ch.pointsValue", { points: count * WARM.points })}</span> : null}
           </button>
           <Button href="#labs">{t("landing.nav.labs")}</Button>
         </div>
@@ -363,7 +385,7 @@ export function HeroChallenge() {
 
       <div className="pl-side">
         <div ref={hcRef} className={"hc" + (done ? " is-solved" : "") + (card ? " is-open" : "")}>
-          {/* the event app: an illustration, except the "Warm-up" tile, which opens the card */}
+          {/* the event app: an illustration, except the warm-up tiles, which open their cards */}
           <div
             className="hc-win"
             onClick={(e) => {
@@ -384,8 +406,8 @@ export function HeroChallenge() {
                   {tRich("landing.ch.solvedOf", {
                     count: tRich("landing.ch.count", {
                       solved: (
-                        <span key={done ? "solved" : "open"} className={"ib-num" + (fresh ? " hc-roll" : "")}>
-                          {SOLVED_BEFORE + (done ? 1 : 0)}
+                        <span key={count} className={"ib-num" + (fresh ? " hc-roll" : "")}>
+                          {SOLVED_BEFORE + count}
                         </span>
                       ),
                       total: <span className="ib-num">{TOTAL}</span>,
@@ -409,43 +431,50 @@ export function HeroChallenge() {
                 </span>
               </div>
               <div className="hc-tiles">
-                {TILES.map((x) => {
-                  const solved = x.solved || (x.warm && done)
-                  const cls = "hc-tile" + (solved ? " is-solved" : "") + (x.warm ? " is-warm" : "") + (!x.warm && rating.hit === x.name ? " is-hit" : "") + (x.warm && fresh ? " is-just" : "")
-                  const inner = (
-                    <>
+                {board.map((slot) => {
+                  if (slot.kind === "warm") {
+                    const isSolved = solved.includes(slot.task)
+                    const cls = "hc-tile is-warm" + (isSolved ? " is-solved" : "") + (fresh && lastSolved === slot.task ? " is-just" : "")
+                    return (
+                      <button
+                        key={`warm${slot.task}`}
+                        type="button"
+                        className={cls}
+                        data-tile="warm"
+                        data-warm={slot.task}
+                        aria-expanded={card && cardTask === slot.task}
+                        aria-controls={card && cardTask === slot.task ? "warmup-card" : undefined}
+                        onClick={(e) => (card && cardTaskRef.current === slot.task ? undefined : openCard(e.currentTarget, slot.task))}
+                      >
+                        <span className="hc-tile__main">
+                          <span className="hc-tile__name">{t(taskKeys(slot.task).title)}</span>
+                          <span className="hc-tile__diff">{t(`landing.ch.diff.${WARM.diff}`)}</span>
+                        </span>
+                        <span className="hc-tile__score">
+                          <span className="hc-tile__pts">{isSolved ? t("landing.ch.pointsValue", { points: WARM.points }) : WARM.points}</span>
+                        </span>
+                      </button>
+                    )
+                  }
+                  const x = DECOR[slot.name]
+                  const cls = "hc-tile" + (x.solved ? " is-solved" : "") + (rating.hit === slot.name ? " is-hit" : "")
+                  return (
+                    <div key={slot.name} className={cls} data-tile={slot.name} aria-hidden="true">
                       <span className="hc-tile__main">
-                        <span className="hc-tile__name">{x.warm ? (task ? t(taskKeys(task).title) : t("landing.ch.tileWarm")) : t(`landing.ch.tiles.${x.name}`)}</span>
+                        <span className="hc-tile__name">{t(`landing.ch.tiles.${slot.name}`)}</span>
                         <span className="hc-tile__diff">{t(`landing.ch.diff.${x.diff}`)}</span>
                       </span>
                       <span className="hc-tile__score">
                         {/* the task has its own infrastructure: the project-wide mark for it is lucide Network */}
                         {x.lab ? <Network className="hc-tile__lab" aria-hidden="true" /> : null}
-                        <span className="hc-tile__pts">{solved ? t("landing.ch.pointsValue", { points: x.points }) : x.points}</span>
+                        <span className="hc-tile__pts">{x.solved ? t("landing.ch.pointsValue", { points: x.points }) : x.points}</span>
                       </span>
-                    </>
-                  )
-                  return x.warm ? (
-                    <button
-                      key="warm"
-                      type="button"
-                      className={cls}
-                      data-tile={x.name}
-                      aria-expanded={card}
-                      aria-controls={card ? "warmup-card" : undefined}
-                      onClick={(e) => (card ? undefined : openCard(e.currentTarget))}
-                    >
-                      {inner}
-                    </button>
-                  ) : (
-                    <div key={x.name} className={cls} data-tile={x.name} aria-hidden="true">
-                      {inner}
                     </div>
                   )
                 })}
               </div>
               {/* other teams: a decorative demo rating, never touches the warm-up state or the counter;
-                  the last row is the visitor's own team, which comes alive once the warm-up is solved */}
+                  the last row is the visitor's own team, which comes alive once a warm-up is solved */}
               <div className="hc-rk" aria-hidden="true">
                 <p className="hc-rk__cap">{t("landing.ch.rating")}</p>
                 <div className="hc-rk__list">
@@ -465,7 +494,7 @@ export function HeroChallenge() {
                   <div className={"hc-rk__row hc-rk__row--own" + (done ? " is-in" : "") + (fresh && done ? " is-new" : "")}>
                     <span className="hc-rk__place ib-num">{done ? ownPlace : t("landing.ch.noPlace")}</span>
                     <b>{t("landing.ch.ownTeam")}</b>
-                    <span className="hc-rk__note">{fresh && done ? t("landing.ch.ratingNote", { points: RANK.points, task: t(taskKeys(task ?? 1).title) }) : ""}</span>
+                    <span className="hc-rk__note">{fresh && done && lastSolved ? t("landing.ch.ratingNote", { points: WARM.points, task: t(taskKeys(lastSolved).title) }) : ""}</span>
                     <span className="hc-rk__pts ib-num">{ownPoints}</span>
                   </div>
                 </div>
@@ -473,7 +502,7 @@ export function HeroChallenge() {
             </div>
           </div>
 
-          {/* the opened warm-up challenge: a non-blocking dialog over the board (desktop) */}
+          {/* the opened warm-up: a non-blocking dialog over the board (desktop) */}
           {card && !compact ? (
             <section ref={cardRef} className="hc-card" id="warmup-card" role="dialog" aria-modal="false" aria-labelledby="warmup-title" tabIndex={-1}>
               {cardInner}
@@ -509,10 +538,10 @@ export function HeroChallenge() {
           <>
             {fastSeconds === null ? t("landing.warmup.modalText") : t("landing.warmup.modalFast", { seconds: fastSeconds })}
             {/* its own line */}
-            <span>{t("landing.ch.solvedNext")}</span>
+            <span>{t(allDone ? "landing.ch.solvedAll" : "landing.ch.solvedNext")}</span>
           </>
         }
-        // the card is closed by now — focus goes back to "Warm-up done"
+        // the card is closed by now — focus goes back to the «Try» button
         returnFocus={() => tryRef.current}
         actions={
           <>
@@ -532,15 +561,15 @@ export function HeroChallenge() {
           <dl className="pl-stats">
             <div>
               <dt>{t("landing.warmup.statPlace")}</dt>
-              <RollStat from={TOTAL} to={RANK.place} active={modal} />
+              <RollStat from={TOTAL} to={PLACES[count]} active={modal} />
             </div>
             <div>
               <dt>{t("landing.warmup.statBeaten")}</dt>
-              <RollStat from={0} to={TOTAL - RANK.place} active={modal} />
+              <RollStat from={0} to={TOTAL - PLACES[count]} active={modal} />
             </div>
             <div>
               <dt>{t("landing.warmup.statPoints")}</dt>
-              <RollStat from={0} to={RANK.points} active={modal} />
+              <RollStat from={0} to={count * WARM.points} active={modal} />
             </div>
           </dl>
         </div>

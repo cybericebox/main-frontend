@@ -104,6 +104,10 @@ html{scroll-behavior:smooth}
 #faq .ib-accordion{border-top:0}
 #faq .ib-accordion__item:last-child{border-bottom:0}
 #faq .ib-accordion__item:first-child .ib-accordion__q{padding-top:var(--ib-3)}
+/* a laptop-height screen: tighter question rows, so the open first answer and the list end above the bottom edge when navigated to */
+@media (max-height:820px){
+  #faq .ib-accordion__q{padding-top:var(--ib-3);padding-bottom:var(--ib-3)}
+}
 /* an answer: running text, its key phrase in ink */
 #faq .ib-accordion__a b{font-weight:var(--ib-w-semibold);color:var(--ib-ink)}
 

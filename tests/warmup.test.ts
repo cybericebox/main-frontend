@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const libPath = "@/lib/warmup"
-const { WARMUP_TASKS, pickWarmupTask, seededRandom, taskKeys, taskOfHash, TRAIL_3_PATH } = (await import(libPath)) as typeof import("../src/lib/warmup")
+const { DECOR_TILES, WARMUP_TASKS, layoutBoard, pickWarmupTask, seededRandom, taskKeys, taskOfHash, TRAIL_3_PATH } = (await import(libPath)) as typeof import("../src/lib/warmup")
 const flagsPath = "../scripts/warmup-flags.mjs"
 const flags = (await import(flagsPath)) as { WORDS: string[]; TASKS: number[]; deriveFlag: (base: string, n: number) => string; sha256Hex: (s: string) => string; hintFile: (n: number) => string }
 const generatedPath = "@/lib/warmup.generated"
@@ -15,7 +15,7 @@ const { WARMUP_SHA256S } = (await import(generatedPath)) as { WARMUP_SHA256S: re
 const ROOT = join(import.meta.dirname, "..")
 const catalog = (lang: string) => JSON.parse(readFileSync(join(ROOT, `messages/${lang}.json`), "utf8")) as Record<string, string>
 
-test("the pick follows the random function and always lands inside the pool", () => {
+test("the «Try» pick follows the random function and always lands inside the pool", () => {
   assert.equal(pickWarmupTask(() => 0), 1)
   assert.equal(pickWarmupTask(() => 0.26), 2)
   assert.equal(pickWarmupTask(() => 0.51), 3)
@@ -24,16 +24,34 @@ test("the pick follows the random function and always lands inside the pool", ()
   assert.equal(pickWarmupTask(() => 1), 4, "a generator that returns 1 still gives a task")
 })
 
-test("the previous task is left out: two openings never repeat, and every other task can follow", () => {
+test("only an unsolved task is picked, and not the previous one when anything else is left", () => {
+  assert.equal(pickWarmupTask(() => 0, null, [1]), 2)
+  assert.equal(pickWarmupTask(() => 0.99, null, [1, 4]), 3)
   for (const previous of WARMUP_TASKS) {
     const followers = new Set<number>()
-    for (let i = 0; i < 100; i++) followers.add(pickWarmupTask(seededRandom(i), previous))
+    for (let i = 0; i < 100; i++) followers.add(pickWarmupTask(seededRandom(i), previous, [])!)
     assert.ok(!followers.has(previous), `no repeat of ${previous}`)
     assert.equal(followers.size, WARMUP_TASKS.length - 1)
   }
-  assert.equal(pickWarmupTask(() => 0, null), 1)
-  assert.equal(pickWarmupTask(() => 0, 1), 2, "task 1 is left out, the first of the rest comes")
-  assert.equal(pickWarmupTask(() => 0.999, 4), 3)
+  // one left: it comes, even when it is the previous one
+  assert.equal(pickWarmupTask(() => 0.5, 3, [1, 2, 4]), 3)
+  assert.equal(pickWarmupTask(() => 0.5, null, [1, 2, 3, 4]), null, "all solved: nothing to open")
+})
+
+test("the board: all four warm-ups and the four decorative tiles, the last column decorative, a new order every time", () => {
+  const seen = new Set<string>()
+  for (let seed = 0; seed < 200; seed++) {
+    const slots = layoutBoard(seededRandom(seed))
+    assert.equal(slots.length, 8)
+    assert.deepEqual(slots.filter((s) => s.kind === "warm").map((s) => (s as { task: number }).task).sort(), [...WARMUP_TASKS])
+    assert.deepEqual(slots.filter((s) => s.kind === "decor").map((s) => (s as { name: string }).name).sort(), [...DECOR_TILES].sort())
+    assert.equal(slots[3].kind, "decor")
+    assert.equal(slots[7].kind, "decor")
+    assert.ok(slots.slice(0, 3).filter((s) => s.kind === "warm").length >= 2, "a phone's first four tiles hold something to tap")
+    assert.deepEqual(layoutBoard(seededRandom(seed)), slots, "the same seed, the same board")
+    seen.add(JSON.stringify(slots))
+  }
+  assert.ok(seen.size > 100, "the order really changes")
 })
 
 test("a seeded generator repeats; different seeds reach every task; the pick is even", () => {
@@ -46,7 +64,7 @@ test("a seeded generator repeats; different seeds reach every task; the pick is 
   const rng = seededRandom(2026)
   const counts = new Map<number, number>()
   for (let i = 0; i < 3000; i++) {
-    const task = pickWarmupTask(rng)
+    const task = pickWarmupTask(rng)!
     counts.set(task, (counts.get(task) ?? 0) + 1)
   }
   for (const task of WARMUP_TASKS) assert.ok((counts.get(task) ?? 0) > 600, `task ${task} comes up often enough`)
@@ -111,7 +129,7 @@ test("every task has its title, hint and trail comment in both catalogs", () => 
       assert.ok(c[title], `${lang}: ${title}`)
       assert.match(c[text], /\{source\}/, `${lang}: ${text} names the view-source command`)
     }
-    for (const key of ["landing.warmup.trail", "landing.warmup.trail2", "landing.warmup.trail3", "landing.warmup.otherTask", "landing.ch.tileWarm"]) assert.ok(c[key], `${lang}: ${key}`)
+    for (const key of ["landing.warmup.trail", "landing.warmup.trail2", "landing.warmup.trail3", "landing.warmup.otherTask", "landing.ch.tryDoneAll", "landing.ch.solvedAll"]) assert.ok(c[key], `${lang}: ${key}`)
   }
 })
 

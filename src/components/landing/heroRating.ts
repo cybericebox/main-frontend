@@ -22,12 +22,12 @@ export type TeamId = (typeof TEAMS)[number]["id"]
 /* tasks: landing.ch.tiles.<tile> (tile names of the board) */
 export const FEED_EVENTS = [
   { team: "bravo", tile: "rsa" },
-  { team: "alpha", tile: "idor" },
+  { team: "alpha", tile: "jwt" },
   { team: "charlie", tile: "jwt" },
   { team: "delta", tile: "pcap" },
   { team: "alpha", tile: "oracle" },
-  { team: "bravo", tile: "fmt" },
-  { team: "charlie", tile: "rop" },
+  { team: "bravo", tile: "oracle" },
+  { team: "charlie", tile: "pcap" },
 ] as const
 
 export type FeedEvent = (typeof FEED_EVENTS)[number]

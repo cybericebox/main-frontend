@@ -20,12 +20,14 @@ export function taskKeys(task: WarmupTask): { title: string; text: string } {
 }
 
 /**
- * One task of the pool: `random` is any function returning [0, 1) (Math.random by default; a seeded one in tests).
- * `previous` is left out of the draw when there is anything else to pick, so two openings never repeat a task.
+ * The task the «Try» button opens: a random one of the unsolved ones (`random` is any function returning [0, 1): Math.random
+ * by default, a seeded one in tests). `previous` is left out when anything else is left, so two openings in a row differ.
+ * null when every task is solved.
  */
-export function pickWarmupTask(random: () => number = Math.random, previous?: WarmupTask | null): WarmupTask {
-  const pool = WARMUP_TASKS.length > 1 ? WARMUP_TASKS.filter((task) => task !== previous) : WARMUP_TASKS
-  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]
+export function pickWarmupTask(random: () => number = Math.random, previous?: WarmupTask | null, solved: readonly WarmupTask[] = []): WarmupTask | null {
+  const open = WARMUP_TASKS.filter((task) => !solved.includes(task))
+  const pool = open.length > 1 ? open.filter((task) => task !== previous) : open
+  return pool.length === 0 ? null : pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]
 }
 
 /** A small seedable generator (mulberry32): the same seed, the same sequence. */
@@ -44,4 +46,38 @@ export function seededRandom(seed: number): () => number {
 export function taskOfHash(hash: string): WarmupTask | undefined {
   const i = WARMUP_SHA256S.indexOf(hash)
   return i < 0 ? undefined : WARMUP_TASKS[i]
+}
+
+/** The decorative tiles of the board: the first three are solved, the last one is an open task nobody can open. */
+export const DECOR_TILES = ["jwt", "rsa", "pcap", "oracle"] as const
+export type DecorTile = (typeof DECOR_TILES)[number]
+export type Slot = { kind: "warm"; task: WarmupTask } | { kind: "decor"; name: DecorTile }
+
+/** Fisher-Yates with the given random function. */
+function shuffle<T>(items: readonly T[], random: () => number): T[] {
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.floor(random() * (i + 1)))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+/**
+ * The eight places of the board (two rows of four): the four warm-ups and the four decorative tiles, in a new order at
+ * every call. The last column (places 3 and 7) is decorative — the window bleeds off the right edge, so a tile there can be
+ * cut — and the first three places hold at least two warm-ups, so the first four tiles (all a phone shows) have something to tap.
+ */
+export function layoutBoard(random: () => number = Math.random): Slot[] {
+  const free = [0, 1, 2, 4, 5, 6]
+  let warm: number[] = []
+  for (let attempt = 0; attempt < 200; attempt++) {
+    warm = shuffle(free, random).slice(0, WARMUP_TASKS.length)
+    if (warm.filter((place) => place < 3).length >= 2) break
+  }
+  const tasks = shuffle(WARMUP_TASKS, random)
+  const decor = shuffle(DECOR_TILES, random)
+  let nextWarm = 0
+  let nextDecor = 0
+  return Array.from({ length: 8 }, (_, place): Slot => (warm.includes(place) ? { kind: "warm", task: tasks[nextWarm++] } : { kind: "decor", name: decor[nextDecor++] }))
 }
