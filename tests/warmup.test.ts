@@ -1,14 +1,14 @@
 // The warm-up pool: one task of a few is picked at random per visit; each has its own flag, texts and trail.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { execSync } from "node:child_process"
+import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const libPath = "@/lib/warmup"
 const { WARMUP_TASKS, pickWarmupTask, seededRandom, taskKeys, taskOfHash, TRAIL_3_PATH } = (await import(libPath)) as typeof import("../src/lib/warmup")
 const flagsPath = "../scripts/warmup-flags.mjs"
-const flags = (await import(flagsPath)) as { TASKS: number[]; deriveFlag: (base: string, n: number) => string; sha256Hex: (s: string) => string; hintFile: (n: number) => string }
+const flags = (await import(flagsPath)) as { WORDS: string[]; TASKS: number[]; deriveFlag: (base: string, n: number) => string; sha256Hex: (s: string) => string; hintFile: (n: number) => string }
 const generatedPath = "@/lib/warmup.generated"
 const { WARMUP_SHA256S } = (await import(generatedPath)) as { WARMUP_SHA256S: readonly string[] }
 
@@ -59,32 +59,48 @@ test("every task has its own flag hash, found by taskOfHash", () => {
   assert.equal(taskOfHash("0".repeat(64)), undefined)
 })
 
-test("flags: task 1 is the base flag, the others derive from it in the ICE{…} format and differ", () => {
-  const base = "ICE{base_flag}"
+test("flags: all derive from the seed, read as words plus a hex suffix, differ per task and per seed", () => {
+  const seed = "test_seed"
   assert.deepEqual(flags.TASKS, [...WARMUP_TASKS])
-  const all = flags.TASKS.map((n) => flags.deriveFlag(base, n))
-  assert.equal(all[0], base)
-  for (const f of all) assert.match(f, /^ICE\{[^}]+\}$/)
+  const all = flags.TASKS.map((n) => flags.deriveFlag(seed, n))
+  for (const f of all) assert.match(f, /^ICE\{[a-z]+_[a-z]+_[a-z]+_[0-9a-f]{4}\}$/)
   assert.equal(new Set(all).size, all.length)
-  assert.notEqual(flags.deriveFlag("ICE{other}", 2), all[1], "another base, another derived flag")
+  assert.deepEqual(all, flags.TASKS.map((n) => flags.deriveFlag(seed, n)), "deterministic")
+  assert.notEqual(flags.deriveFlag("other_seed", 1), all[0], "another seed, other flags")
+  assert.notEqual(all[0], seed, "no task's flag is the seed itself")
   assert.equal(flags.hintFile(1), "warmup.txt")
-  assert.equal(flags.hintFile(3), "warmup-3.txt")
+  assert.equal(flags.hintFile(4), "warmup-4.txt")
 })
 
-test("the container entrypoint derives the same flags as the build script", () => {
-  const base = "ICE{base_flag}"
-  for (const n of [2, 3]) {
-    let shell: string
-    try {
-      shell = execSync(`printf '%s|%s' '${base}' ${n} | sha256sum | cut -c1-16`, { encoding: "utf8" }).trim()
-    } catch {
-      return // no sha256sum here (the script itself needs it only in the image)
+test("the wordlist: 256 different lowercase ASCII words, a byte picks one", () => {
+  assert.equal(flags.WORDS.length, 256)
+  assert.equal(new Set(flags.WORDS).size, 256)
+  for (const w of flags.WORDS) assert.match(w, /^[a-z]{3,12}$/)
+  // the first byte of the hash picks the first word
+  const h = flags.sha256Hex("s|1")
+  assert.ok(flags.deriveFlag("s", 1).startsWith(`ICE{${flags.WORDS[parseInt(h.slice(0, 2), 16)]}_`))
+})
+
+test("the container derives the same flags as the build script (deploy/warmup-flag.sh)", () => {
+  const words = join(ROOT, "scripts/warmup-words.txt")
+  const lib = join(ROOT, "deploy/warmup-flag.sh")
+  for (const seed of ["image_test", "a seed with spaces", "0123456789abcdef0123456789abcdef"]) {
+    for (const n of flags.TASKS) {
+      let shell: string
+      try {
+        shell = execFileSync("sh", ["-c", '. "$1"; warmup_flag "$2" "$3"', "sh", lib, seed, String(n)], { encoding: "utf8", env: { ...process.env, WARMUP_WORDS: words } })
+      } catch {
+        return // no sh / sha256sum / awk here (the image has them)
+      }
+      assert.equal(shell, flags.deriveFlag(seed, n), `seed "${seed}", task ${n}`)
     }
-    assert.equal(`ICE{${shell}}`, flags.deriveFlag(base, n))
   }
   const script = readFileSync(join(ROOT, "deploy/docker-entrypoint.sh"), "utf8")
-  assert.match(script, /printf '%s\|%s' "\$WARMUP_FLAG" "\$n" \| sha256sum \| cut -c1-16/)
+  assert.match(script, /\. \/usr\/local\/lib\/warmup-flag\.sh/)
+  assert.match(script, /warmup_flag "\$WARMUP_SEED" "\$n"/)
+  assert.match(script, /for n in 1 2 3 4; do/)
   assert.match(script, /__WARMUP_SHA256_\$\{n\}__/)
+  assert.match(readFileSync(join(ROOT, "deploy/Dockerfile"), "utf8"), /COPY scripts\/warmup-words\.txt \/usr\/local\/share\/warmup-words\.txt/)
 })
 
 test("every task has its title, hint and trail comment in both catalogs", () => {

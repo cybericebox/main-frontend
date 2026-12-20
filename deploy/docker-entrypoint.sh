@@ -38,25 +38,23 @@ done > "$script"
 # Next lowercases the host of the Open Graph image URLs (new URL), so that placeholder reaches the files in lower case.
 printf 's|__next_public_domain__|%s|g\n' "$(printf '%s' "$NEXT_PUBLIC_DOMAIN" | sed -e 's/[\\&|]/\\&/g')" >> "$script"
 
-# Warm-up flags: same artifacts scripts/warmup.mjs writes at build time for static hosting — the SHA-256 of each
-# flag of the pool in place of its baked placeholder (more expressions in the script above) and a base64 hint file
-# at the end of each trail. WARMUP_FLAG is the flag of task 1; task n > 1 is ICE{first 16 hex of sha256("<flag>|<n>")}
-# (scripts/warmup-flags.mjs, the same rule).
-if [ -z "${WARMUP_FLAG:-}" ]; then
-  echo "[warmup] WARMUP_FLAG is not set — the warm-up challenge stays disabled." >&2
-elif ! printf '%s' "$WARMUP_FLAG" | grep -Eq '^ICE\{[^}]+\}$'; then
-  echo "[warmup] WARMUP_FLAG must match ICE{…} (no closing brace inside)." >&2
-  exit 1
-else
-  mkdir -p "$ROOT/.well-known/ice"
-  for n in 1 2 3 4; do
-    if [ "$n" = 1 ]; then flag=$WARMUP_FLAG; mark='__WARMUP_SHA256__'; file=warmup.txt
-    else flag="ICE{$(printf '%s|%s' "$WARMUP_FLAG" "$n" | sha256sum | cut -c1-16)}"; mark="__WARMUP_SHA256_${n}__"; file="warmup-$n.txt"
-    fi
-    printf 's|%s|%s|g\n' "$mark" "$(printf '%s' "$flag" | sha256sum | cut -d' ' -f1)" >> "$script"
-    printf '%s' "$flag" | base64 > "$ROOT/.well-known/ice/$file"
-  done
+# Warm-up flags: same artifacts scripts/warmup.mjs writes at build time for static hosting — the SHA-256 of the flag of
+# each task of the pool in place of its baked placeholder (more expressions in the script above) and a base64 hint file at
+# the end of each trail. All flags derive from WARMUP_SEED (deploy/warmup-flag.sh, the rule of scripts/warmup-flags.mjs).
+# No seed: a random one, so every start without a seed gets new flags — and replicas of one deployment would disagree,
+# so set the seed in a deployment with more than one replica.
+. /usr/local/lib/warmup-flag.sh
+if [ -z "${WARMUP_SEED:-}" ]; then
+  WARMUP_SEED=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+  echo "[warmup] WARMUP_SEED is not set — a random seed for this start (replicas would get different flags)." >&2
 fi
+mkdir -p "$ROOT/.well-known/ice"
+for n in 1 2 3 4; do
+  if [ "$n" = 1 ]; then mark='__WARMUP_SHA256__'; file=warmup.txt; else mark="__WARMUP_SHA256_${n}__"; file="warmup-$n.txt"; fi
+  flag=$(warmup_flag "$WARMUP_SEED" "$n")
+  printf 's|%s|%s|g\n' "$mark" "$(printf '%s' "$flag" | sha256sum | cut -d' ' -f1)" >> "$script"
+  printf '%s' "$flag" | base64 > "$ROOT/.well-known/ice/$file"
+done
 
 grep -rlIiE '__NEXT_PUBLIC_[A-Z0-9_]+__|__WARMUP_SHA256(_[0-9]+)?__' "$ROOT" | xargs -r -n 1 -P "$(nproc)" sed -i -f "$script"
 

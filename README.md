@@ -36,7 +36,7 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-`npm run dev` and `npm run build` run `scripts/warmup.mjs` first. A dev fallback is used for the warm-up flag.
+`npm run dev` and `npm run build` run `scripts/warmup.mjs` first. It derives the flags of the landing warm-up (a pool of four tasks) from one seed, `WARMUP_SEED` (env or `.env.local`): each flag is `ICE{word_word_word_xxxx}`, words from `scripts/warmup-words.txt` picked by bytes of `sha256("<seed>|<n>")`, the same rule in `deploy/warmup-flag.sh` for the image. Without a seed a random one is used for the build (a dev run prints it); the image takes `WARMUP_SEED` at start.
 
 ## Configure
 

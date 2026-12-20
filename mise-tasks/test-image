@@ -20,7 +20,7 @@ if [[ -z "${IMAGE:-}" ]]; then
 fi
 
 # Values of other lengths than their placeholders, as a real deploy has.
-ENVS=(-e NEXT_PUBLIC_DOMAIN=test.example.com -e "WARMUP_FLAG=ICE{image_test}")
+ENVS=(-e NEXT_PUBLIC_DOMAIN=test.example.com -e "WARMUP_SEED=image_test")
 for name in SUPPORT CONTACT PRIVACY SECURITY; do ENVS+=(-e "NEXT_PUBLIC_${name}_EMAIL=$(tr '[:upper:]' '[:lower:]' <<<"$name")@test.example.com"); done
 docker run -d --name "$NAME" -p 127.0.0.1::8080 "${ENVS[@]}" "$TAG" >/dev/null
 for _ in $(seq 1 40); do

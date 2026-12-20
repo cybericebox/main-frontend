@@ -3,7 +3,7 @@
  *
  * 1. "static landing" — runs against the static export with the API down
  *    (the landing must be fully usable without the backend):
- *      npm run test:e2e:static   (builds with a test NEXT_PUBLIC_WARMUP_FLAG, then E2E_STATIC=1 playwright test)
+ *      npm run test:e2e:static   (builds with a test WARMUP_SEED, then E2E_STATIC=1 playwright test)
  *    (playwright.config.ts serves out/ on :4173 when E2E_STATIC is set)
  *
  * 2. "with API" — REQUIRES the local dev-env (daemon routing apex + api/id
@@ -219,7 +219,7 @@ test.describe("static landing — API down", () => {
   test("English landing at /en/: its own language, hreflang, a switch that is a plain link", async ({ page }) => {
     await page.goto("/en/")
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("A cyber range")
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Cyber range for training")
     for (const id of ["labs", "faq"]) await expect(page.locator(`#${id}`)).toHaveCount(1)
     await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", /\/$/)
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/$/)

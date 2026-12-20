@@ -29,8 +29,8 @@ jobs:
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
     env:
-      # only the warm-up script reads it; a placeholder is enough for the checks
-      NEXT_PUBLIC_WARMUP_FLAG: 'ICE{ci_check}'
+      # only the warm-up script reads it; any value is enough for the checks
+      WARMUP_SEED: 'ci_check'
     steps:
       - name: Check repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

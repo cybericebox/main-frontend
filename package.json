@@ -17,7 +17,7 @@
     "check:ds": "node scripts/sync-ds.mjs --check",
     "sync:errors": "node scripts/sync-error-catalog.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:static": "NEXT_PUBLIC_WARMUP_FLAG='ICE{e2e_warmup}' npm run build && E2E_STATIC=1 playwright test",
+    "test:e2e:static": "WARMUP_SEED='e2e_warmup' npm run build && E2E_STATIC=1 playwright test",
     "pretypecheck": "node scripts/warmup.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/alias-loader.mjs --test 'tests/**/*.test.ts'"
