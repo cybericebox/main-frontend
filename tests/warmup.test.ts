@@ -17,10 +17,23 @@ const catalog = (lang: string) => JSON.parse(readFileSync(join(ROOT, `messages/$
 
 test("the pick follows the random function and always lands inside the pool", () => {
   assert.equal(pickWarmupTask(() => 0), 1)
-  assert.equal(pickWarmupTask(() => 0.34), 2)
-  assert.equal(pickWarmupTask(() => 0.67), 3)
-  assert.equal(pickWarmupTask(() => 0.999999), 3)
-  assert.equal(pickWarmupTask(() => 1), 3, "a generator that returns 1 still gives a task")
+  assert.equal(pickWarmupTask(() => 0.26), 2)
+  assert.equal(pickWarmupTask(() => 0.51), 3)
+  assert.equal(pickWarmupTask(() => 0.76), 4)
+  assert.equal(pickWarmupTask(() => 0.999999), 4)
+  assert.equal(pickWarmupTask(() => 1), 4, "a generator that returns 1 still gives a task")
+})
+
+test("the previous task is left out: two openings never repeat, and every other task can follow", () => {
+  for (const previous of WARMUP_TASKS) {
+    const followers = new Set<number>()
+    for (let i = 0; i < 100; i++) followers.add(pickWarmupTask(seededRandom(i), previous))
+    assert.ok(!followers.has(previous), `no repeat of ${previous}`)
+    assert.equal(followers.size, WARMUP_TASKS.length - 1)
+  }
+  assert.equal(pickWarmupTask(() => 0, null), 1)
+  assert.equal(pickWarmupTask(() => 0, 1), 2, "task 1 is left out, the first of the rest comes")
+  assert.equal(pickWarmupTask(() => 0.999, 4), 3)
 })
 
 test("a seeded generator repeats; different seeds reach every task; the pick is even", () => {
@@ -36,7 +49,7 @@ test("a seeded generator repeats; different seeds reach every task; the pick is 
     const task = pickWarmupTask(rng)
     counts.set(task, (counts.get(task) ?? 0) + 1)
   }
-  for (const task of WARMUP_TASKS) assert.ok((counts.get(task) ?? 0) > 700, `task ${task} comes up often enough`)
+  for (const task of WARMUP_TASKS) assert.ok((counts.get(task) ?? 0) > 600, `task ${task} comes up often enough`)
 })
 
 test("every task has its own flag hash, found by taskOfHash", () => {
@@ -86,7 +99,8 @@ test("every task has its title, hint and trail comment in both catalogs", () => 
   }
 })
 
-test("the trails: the hero carries the data attribute of task 3, security.txt points to task 2", () => {
+test("the trails: the hero carries the data attribute of task 3, security.txt points to task 2, the stylesheet to task 4", () => {
+  assert.match(readFileSync(join(ROOT, "src/styles/landing.css"), "utf8"), new RegExp(`--ice-warmup:"/.well-known/ice/${flags.hintFile(4)}"`))
   const comment = readFileSync(join(ROOT, "src/components/landing/warmupComment.ts"), "utf8")
   assert.match(comment, /btoa\(TRAIL_3_PATH\)/)
   assert.equal(Buffer.from(btoa(TRAIL_3_PATH), "base64").toString(), TRAIL_3_PATH)

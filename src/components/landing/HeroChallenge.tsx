@@ -153,8 +153,8 @@ export function HeroChallenge() {
   }
   const openCard = (from: HTMLElement) => {
     openerRef.current = from
-    // one task of the pool per visit, picked at the first opening
-    taskRef.current ??= pickWarmupTask()
+    // an unsolved warm-up picks a task of the pool at every opening, never the one it just had; a solved one stays
+    if (!doneRef.current) taskRef.current = pickWarmupTask(Math.random, taskRef.current)
     setTask(taskRef.current)
     setCard(true)
     tease()

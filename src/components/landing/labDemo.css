@@ -99,3 +99,18 @@
   .ld [data-k],.ld .ld-mark,.ld-check path,.ld-prog i::after,.ld-hint,.ld-rk__row,.ld-out>div{transition:none}
   .ld-ln.is-caret::after,.ld .ld-node.is-ping .ib-topo__node{animation:none}
 }
+
+/* The card never outgrows the screen: navigated to from the menu, the section starts just under the header and the card
+   has to end above the bottom edge. The scheme scales down with the height of the window (it keeps its proportions and
+   its place in the middle); on a laptop-height screen the terminal, the head and the outcome are tightened as well. */
+@media (min-width:981px){
+  .ld .ib-topo__wide{max-height:calc(100svh - 530px)}
+}
+@media (min-width:981px) and (max-height:820px){
+  .ld .ib-topo__wide{max-height:calc(100svh - 450px)}
+  .ld-head{padding-top:var(--ib-2);padding-bottom:var(--ib-2)}
+  .ld-term{--ld-rows:3;padding:8px var(--ib-5)}
+  .ld-ln:nth-last-child(n+4){display:none}   /* three rows: the oldest of the four lines is dropped */
+  .ld-rk{--ld-h:22px;margin-top:var(--ib-2)}
+  .ld-out>div{padding-top:var(--ib-3);padding-bottom:var(--ib-3)}
+}

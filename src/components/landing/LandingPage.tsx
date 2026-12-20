@@ -1,5 +1,4 @@
 import { Hero } from "./Hero"
-import { Formats } from "./Formats"
 import { Labs } from "./Labs"
 import { Faq } from "./Faq"
 import { StructuredData } from "./StructuredData"
@@ -12,7 +11,6 @@ export function LandingPage({ locale }: { locale: Locale }) {
   return (
     <>
       <Hero locale={locale} />
-      <Formats locale={locale} />
       <Labs />
       <Faq locale={locale} />
       <StructuredData />

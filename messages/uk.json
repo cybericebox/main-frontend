@@ -535,7 +535,6 @@
   "landing.ch.group": "Група",
   "landing.labs.featHint": "Наведіть або торкніться рядка, щоб побачити цю частину на схемі.",
   "landing.labs.tip.you": "Ваш компʼютер: підключається до лабораторії через VPN",
-  "landing.nav.formats": "Режими",
   "landing.lang.label": "Мова",
   "landing.lang.uk": "Українська",
   "landing.lang.en": "English",
@@ -564,11 +563,6 @@
   "landing.faq.q8": "Як почати?",
   "landing.faq.a8": "Почніть із {hl}, а на захід зареєструйтеся за посиланням від організатора.",
   "landing.faq.a8hl": "розминки на цій сторінці",
-  "landing.formats.title": "Змагання і навчання",
-  "landing.formats.c1.title": "Змагання",
-  "landing.formats.c1.body": "Заходи для команд і окремих учасників, рейтинг наживо.",
-  "landing.formats.c2.title": "Навчання",
-  "landing.formats.c2.body": "Заняття із завданнями по кроках: кожен крок перевіряється автоматично, є підказки.",
   "landing.ch.tileWarm": "Розминка",
   "landing.ch.title2": "Відповідальне розкриття",
   "landing.ch.text2": "Є стандартний файл, у якому сказано, як повідомити про вразливість. Почніть з {source} — далі підкаже сама сторінка.",
@@ -576,5 +570,8 @@
   "landing.ch.text3": "Не все сховане зашифроване: дещо лише закодоване. Почніть з {source} — далі підкаже сама сторінка.",
   "landing.warmup.trail2": "розминка: security.txt",
   "landing.warmup.trail3": "розминка: атрибути data-*",
-  "landing.warmup.otherTask": "Це прапор іншої розминки. Для цієї шукайте за підказкою."
+  "landing.warmup.otherTask": "Це прапор іншої розминки. Для цієї шукайте за підказкою.",
+  "landing.ch.title4": "Стилі теж код",
+  "landing.ch.text4": "Стилі сторінки теж можуть щось приховувати. Почніть з {source} — далі підкаже сама сторінка.",
+  "landing.warmup.trail4": "розминка: стилі (CSS)"
 }

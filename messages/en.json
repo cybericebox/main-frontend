@@ -535,7 +535,6 @@
   "landing.ch.group": "Group",
   "landing.labs.featHint": "Hover or tap a row to see that part on the diagram.",
   "landing.labs.tip.you": "Your computer: connects to the lab over the VPN",
-  "landing.nav.formats": "Modes",
   "landing.lang.label": "Language",
   "landing.lang.uk": "Українська",
   "landing.lang.en": "English",
@@ -564,11 +563,6 @@
   "landing.faq.q8": "How do I start?",
   "landing.faq.a8": "Start with {hl}, then register for an event via the organizer's link.",
   "landing.faq.a8hl": "the warm-up on this page",
-  "landing.formats.title": "Competitions and training",
-  "landing.formats.c1.title": "Competition",
-  "landing.formats.c1.body": "Events for teams and solo players, with a live scoreboard.",
-  "landing.formats.c2.title": "Training",
-  "landing.formats.c2.body": "Classes with step-by-step challenges: every step is checked automatically, with hints.",
   "landing.ch.tileWarm": "Warm-up",
   "landing.ch.title2": "Responsible disclosure",
   "landing.ch.text2": "There is a standard file that says how to report a vulnerability. Start with {source} — the page will guide you from there.",
@@ -576,5 +570,8 @@
   "landing.ch.text3": "Not everything hidden is encrypted: some of it is only encoded. Start with {source} — the page will guide you from there.",
   "landing.warmup.trail2": "warm-up: security.txt",
   "landing.warmup.trail3": "warm-up: data-* attributes",
-  "landing.warmup.otherTask": "That is the flag of another warm-up. Look for this one by its hint."
+  "landing.warmup.otherTask": "That is the flag of another warm-up. Look for this one by its hint.",
+  "landing.ch.title4": "Styles are code too",
+  "landing.ch.text4": "The styles of a page can hide things too. Start with {source} — the page will guide you from there.",
+  "landing.warmup.trail4": "warm-up: styles (CSS)"
 }

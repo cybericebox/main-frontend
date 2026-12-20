@@ -5,7 +5,6 @@ import type { NavLink } from "@/components/ib/Navbar"
 // pages), so the same links jump within the page or navigate home first.
 export function landingLinks(base: string, t: I18n["t"]): NavLink[] {
   return [
-    { href: `${base}#formats`, label: t("landing.nav.formats") },
     { href: `${base}#labs`, label: t("landing.nav.labs") },
     { href: `${base}#faq`, label: t("landing.nav.faq") },
   ]

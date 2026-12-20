@@ -49,7 +49,7 @@ elif ! printf '%s' "$WARMUP_FLAG" | grep -Eq '^ICE\{[^}]+\}$'; then
   exit 1
 else
   mkdir -p "$ROOT/.well-known/ice"
-  for n in 1 2 3; do
+  for n in 1 2 3 4; do
     if [ "$n" = 1 ]; then flag=$WARMUP_FLAG; mark='__WARMUP_SHA256__'; file=warmup.txt
     else flag="ICE{$(printf '%s|%s' "$WARMUP_FLAG" "$n" | sha256sum | cut -c1-16)}"; mark="__WARMUP_SHA256_${n}__"; file="warmup-$n.txt"
     fi

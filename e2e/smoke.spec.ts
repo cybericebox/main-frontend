@@ -29,8 +29,9 @@ test("typography: no dangling short words (nbsp)", () => {
 // The warm-up picks one task of its pool at random when it is opened: the tests pin the pick by fixing Math.random.
 const TASKS = [
   { n: 1, random: 0.01, title: "Пройди крізь ICE", comment: "<!-- розминка: robots.txt -->" },
-  { n: 2, random: 0.5, title: "Відповідальне розкриття", comment: "<!-- розминка: security.txt -->" },
-  { n: 3, random: 0.99, title: "Закодовано, не зашифровано", comment: "<!-- розминка: атрибути data-* -->" },
+  { n: 2, random: 0.3, title: "Відповідальне розкриття", comment: "<!-- розминка: security.txt -->" },
+  { n: 3, random: 0.6, title: "Закодовано, не зашифровано", comment: "<!-- розминка: атрибути data-* -->" },
+  { n: 4, random: 0.99, title: "Стилі теж код", comment: "<!-- розминка: стилі (CSS) -->" },
 ] as const
 const pinTask = (page: import("@playwright/test").Page, random: number) => page.addInitScript((r) => { Math.random = () => r }, random)
 
@@ -38,7 +39,7 @@ test.describe("static landing — API down", () => {
   test("renders every section and no API-driven controls", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Кіберполігон")
-    for (const id of ["formats", "labs", "faq"]) {
+    for (const id of ["labs", "faq"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(1)
     }
     // the probe settles to "down": "Sign in" is there at once (also with the API down), no avatar in the navbar
@@ -61,9 +62,13 @@ test.describe("static landing — API down", () => {
     // the only flag-shaped text in the page is the demo flag of the lab card (labScene.FLAG): the form knows it and teases
     expect(html).toContain(DEMO_FLAG)
     expect(html.replaceAll(DEMO_FLAG, "")).not.toMatch(/ICE\{(?!…)[^}]+\}/)
-    // the trails: 1 robots.txt, 2 security.txt (a "# Warm-up: /.well-known/ice/…" line), 3 the data-warmup attribute (base64 of the path)
+    // the trails: 1 robots.txt, 2 security.txt (a "# Warm-up: /.well-known/ice/…" line), 3 the data-warmup attribute (base64 of the path), 4 a custom property of the stylesheet
     let hintPath: string | undefined
     if (task.n === 3) hintPath = Buffer.from(html.match(/data-warmup="([^"]+)"/)?.[1] ?? "", "base64").toString()
+    else if (task.n === 4) {
+      // the path sits in a custom property of the landing stylesheet
+      for (const href of html.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)) hintPath ??= (await (await request.get(href[1])).text()).match(/--ice-warmup:\s*"([^"]+)"/)?.[1]
+    }
     else hintPath = (await (await request.get(task.n === 1 ? "/robots.txt" : "/.well-known/security.txt")).text()).match(/# Warm-up: (\/\.well-known\/ice\/\S+)/)?.[1]
     expect(hintPath).toBeTruthy()
     const FLAG = Buffer.from((await (await request.get(hintPath!)).text()).trim(), "base64").toString("utf8")
@@ -118,6 +123,32 @@ test.describe("static landing — API down", () => {
     await expect(page.getByRole("button", { name: "Спробувати розминку" })).toBeVisible()
   })
 
+  test("warm-up: every opening of an unsolved warm-up picks another task, and every page load starts a new pick", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
+    const seen = new Set<string>()
+    let last = ""
+    for (let i = 0; i < 6; i++) {
+      await page.getByRole("button", { name: "Спробувати розминку" }).click()
+      const title = (await page.locator("#warmup-title").innerText()).trim()
+      expect(title).not.toBe(last)
+      seen.add(title)
+      last = title
+      await page.keyboard.press("Escape")
+      await expect(page.locator("#warmup-card")).toHaveCount(0)
+    }
+    expect(seen.size).toBeGreaterThan(2)
+    // a new page load: not always the same task
+    const first = new Set<string>()
+    for (let i = 0; i < 10; i++) {
+      await page.reload()
+      await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
+      await page.getByRole("button", { name: "Спробувати розминку" }).click()
+      first.add((await page.locator("#warmup-title").innerText()).trim())
+    }
+    expect(first.size).toBeGreaterThan(1)
+  })
+
   test("warm-up card: opens from the tile, Esc closes and returns focus", async ({ page }) => {
     await pinTask(page, 0.01)
     await page.goto("/")
@@ -132,10 +163,10 @@ test.describe("static landing — API down", () => {
     await page.keyboard.press("Escape")
     await expect(card).toHaveCount(0)
     await expect(tile).toBeFocused()
-    // × closes too
+    // × closes too (a new opening picks another task, so the card is found by its id, not by the first title)
     await tile.click()
-    await card.getByRole("button", { name: "Закрити" }).click()
-    await expect(card).toHaveCount(0)
+    await page.locator("#warmup-card").getByRole("button", { name: "Закрити" }).click()
+    await expect(page.locator("#warmup-card")).toHaveCount(0)
   })
 
   test.describe("phone", () => {
@@ -173,7 +204,7 @@ test.describe("static landing — API down", () => {
     await page.goto("/privacy")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Політика конфіденційності")
     await expect(page.locator("#s1")).toHaveCount(1)
-    await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/#formats")
+    await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/#labs")
   })
 
   test("FAQ keeps one answer open", async ({ page }) => {
@@ -189,7 +220,7 @@ test.describe("static landing — API down", () => {
     await page.goto("/en/")
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
     await expect(page.getByRole("heading", { level: 1 })).toContainText("A cyber range")
-    for (const id of ["formats", "labs", "faq"]) await expect(page.locator(`#${id}`)).toHaveCount(1)
+    for (const id of ["labs", "faq"]) await expect(page.locator(`#${id}`)).toHaveCount(1)
     await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", /\/$/)
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/$/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/$/)
@@ -213,7 +244,7 @@ test.describe("static landing — API down", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1)
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/en/${doc}/$`))
       await expect(page.locator('link[rel="alternate"][hreflang="uk"]')).toHaveAttribute("href", new RegExp(`/${doc}/$`))
-      await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/en/#formats")
+      await expect(page.locator(".ib-navbar__tabs a").first()).toHaveAttribute("href", "/en/#labs")
       // the same page in the other language
       await expect(page.locator(".ib-footer").getByRole("link", { name: "Українська" })).toHaveAttribute("href", `/${doc}/`)
     }

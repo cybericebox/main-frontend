@@ -4,7 +4,7 @@
 // scripts/warmup.mjs and the tests; src/ never imports it.
 import { createHash } from "node:crypto"
 
-export const TASKS = [1, 2, 3]
+export const TASKS = [1, 2, 3, 4]
 
 export function deriveFlag(base, n) {
   if (n === 1) return base

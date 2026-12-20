@@ -5,6 +5,8 @@
 /* hero: left = headline, subhead, buttons; right = the event app window (HeroChallenge).
    Background (tokens only): a radial brand pool from the top-right corner (page tone → brand; stronger in
    dark); the quiet waves (.ib-waves-quiet) sit on top; the bottom fades into the next section (--pl-tone). */
+/* the fourth warm-up trail ends here: a path in a custom property of the stylesheet (lib/warmup) */
+:root{--ice-warmup:"/.well-known/ice/warmup-4.txt"}
 .pl-hero{--pl-left:calc(560px + var(--pl-gut));--pl-fade:140px;
   display:grid;grid-template-columns:var(--pl-left) minmax(0,1fr);min-height:max(560px,min(calc(100svh - 64px),820px));overflow:clip   /* clip, not hidden: focus or find-in-page can never scroll the bled-off window into view */;
   background:var(--pl-pool);
@@ -49,27 +51,22 @@ dialog:has(.pl-won) .ib-modal__desc span{display:block}
 .pl-stats dd{margin:auto 0 0;font-size:28px;line-height:1.1;font-weight:var(--ib-w-semibold);color:var(--ib-ink)}
 
 /* sections */
-.pl-sec{padding:80px 0}
+.pl-sec{--pl-pad:80px;padding:var(--pl-pad) 0;
+  /* a navigated section stops with its content just under the header, not with its padding: no empty band above it */
+  scroll-margin-top:calc(var(--pl-pad) * -1 + var(--ib-4))}
 /* rhythm: hero → tone (Labs) → paper (FAQ); no borders between sections.
    Anchor links travel instead of jumping (the stop below the sticky bar is html scroll-padding-top, ds base).
    --pl-tone: page-level tone (ds dark has --ib-hero = --ib-paper, so dark uses surface). The theme boot
    script always resolves «system» to data-theme="light|dark" on <html>, so these two cover every case. */
 :root,[data-theme="light"]{--pl-tone:var(--ib-hero)}
 [data-theme="dark"]{--pl-tone:var(--ib-surface)}
-#formats,#labs{background:var(--pl-tone)}
-#formats{padding-bottom:0}   /* Formats and Labs share one tone: one band, one gap between them */
+#labs{background:var(--pl-tone)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* dark: Formats and Labs tone = surface, so lift the cards one step */
 [data-theme="dark"] #labs .ib-topo{background:var(--ib-raised)}
 .pl-sec h2{font-size:var(--ib-fs-48);line-height:1.04;letter-spacing:-.035em}
 .pl-lead{margin-top:var(--ib-5);font-size:18px;color:var(--ib-dim);max-width:46ch}
-
-/* modes: a label and a line each, like the Labs features (same two-column grid as Labs and FAQ) */
-.pl-modes{margin:0;border-top:1px solid var(--ib-line)}
-.pl-modes>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--ib-4);padding:var(--ib-4) var(--ib-2);border-bottom:1px solid var(--ib-line)}
-.pl-modes dt{font:var(--ib-w-medium) var(--ib-fs-14)/1.6 var(--ib-mono);color:var(--ib-action)}
-.pl-modes dd{margin:0;font-size:var(--ib-fs-15);color:var(--ib-body)}
 
 /* language switch (footer): «Українська · English», the current language is the plain marked item, the other a link */
 .pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
@@ -130,9 +127,8 @@ html{scroll-behavior:smooth}
   .pl-sub{font-size:var(--ib-fs-16);margin-top:20px}
   .pl-actions{margin-top:28px}
   .pl-actions .ib-btn{flex:1}
-  .pl-sec{padding:56px 0}
+  .pl-sec{--pl-pad:56px}
   .pl-sec h2{font-size:36px}
   .pl-lead{font-size:var(--ib-fs-16)}
   .pl-feat button{grid-template-columns:112px minmax(0,1fr)}
-  .pl-modes>div{grid-template-columns:112px minmax(0,1fr)}
 }
