@@ -178,6 +178,30 @@ test.describe("static landing — API down", () => {
     expect(orders.size).toBeGreaterThan(1)
   })
 
+  test("every tile of the board opens a card: the decorative ones have no flag field", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
+    for (const [name, solved] of [["jwt", true], ["rsa", true], ["pcap", true], ["oracle", false]] as const) {
+      await page.locator(`button.hc-tile[data-tile="${name}"]`).click()
+      const card = page.locator("#warmup-card")
+      await expect(card).toBeVisible()
+      await expect(page.locator("#warmup-flag")).toHaveCount(0)
+      await expect(card.locator(".hc-card__body p")).not.toBeEmpty()
+      if (solved) await expect(card.locator(".hc-card__ok")).toContainText("Розвʼязано")
+      else await expect(card.locator(".hc-card__msg")).toContainText("закрите")
+      await page.keyboard.press("Escape")
+      await expect(card).toHaveCount(0)
+    }
+  })
+
+  test("FAQ: how to get the platform links to the source and to the contact mailbox", async ({ page }) => {
+    await page.goto("/")
+    await page.locator("#faq summary").nth(1).click()
+    const answer = page.locator("#faq details").nth(1)
+    await expect(answer.getByRole("link", { name: "розгорнути самостійно" })).toHaveAttribute("href", /github\.com/)
+    await expect(answer.getByRole("link", { name: "напишіть нам" })).toHaveAttribute("href", /^mailto:/)
+  })
+
   test("warm-up card: opens from the tile, Esc closes and returns focus", async ({ page }) => {
     await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })

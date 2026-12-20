@@ -107,6 +107,9 @@ export function HeroChallenge() {
   const cardTaskRef = useRef<WarmupTask>(1)
   const lastOpenedRef = useRef<WarmupTask | null>(null)
   const [lastSolved, setLastSolved] = useState<WarmupTask | null>(null)
+  // a decorative tile's card (solved or locked, no flag to enter) instead of a warm-up's
+  const [cardDecor, setCardDecor] = useState<DecorTile | null>(null)
+  const cardDecorRef = useRef<DecorTile | null>(null)
   // the places of the tiles: a fixed order in the static page, a new one in every browser load
   const [board, setBoard] = useState<Slot[]>(FIRST_BOARD)
   const hcRef = useRef<HTMLDivElement>(null)
@@ -166,10 +169,18 @@ export function HeroChallenge() {
       setError("")
     }
     cardTaskRef.current = task
+    cardDecorRef.current = null
     lastOpenedRef.current = task
     setCardTask(task)
+    setCardDecor(null)
     setCard(true)
     tease()
+  }
+  const openDecor = (from: HTMLElement, name: DecorTile) => {
+    openerRef.current = from
+    cardDecorRef.current = name
+    setCardDecor(name)
+    setCard(true)
   }
   /* the «Try» button: a random one of the unsolved warm-ups, not the one it opened last; all solved: the last solved one */
   const openRandom = (from: HTMLElement) => {
@@ -188,7 +199,7 @@ export function HeroChallenge() {
     const el = cardRef.current
     if (el instanceof HTMLDialogElement && !el.open) el.showModal()
     // the card overlays the window: nothing moves, and focusing must not scroll the page either
-    if (solvedRef.current.includes(cardTaskRef.current)) cardRef.current?.focus({ preventScroll: true })
+    if (cardDecorRef.current || solvedRef.current.includes(cardTaskRef.current)) cardRef.current?.focus({ preventScroll: true })
     else inputRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
@@ -198,7 +209,7 @@ export function HeroChallenge() {
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [card, cardTask])
+  }, [card, cardTask, cardDecor])
 
   /* sheet: sit on top of the on-screen keyboard (the visual viewport shrinks, the layout one may not) */
   useEffect(() => {
@@ -276,7 +287,42 @@ export function HeroChallenge() {
 
   // The card mirrors the challenge dialog of the event app (event-frontend ChallengeModal.tsx): title, a meta line
   // (points, difficulty, state), the task, then the answer block on paper. Solved: the green result takes its place.
-  const cardInner = (
+  const decor = cardDecor ? DECOR[cardDecor] : null
+  const decorInner = cardDecor && decor ? (
+    <>
+      <header className="hc-card__head">
+        <h2 id="warmup-title">{t(`landing.ch.tiles.${cardDecor}`)}</h2>
+        <p className="hc-card__meta">
+          <span className="ib-num">{t("landing.ch.pointsFull", { points: decor.points })}</span>
+          <span className="hc-tag">{t(`landing.ch.diff.${decor.diff}`)}</span>
+          {decor.solved ? (
+            <span className="hc-tag hc-tag--ok">
+              {CHECK}
+              {t("landing.ch.solved")}
+            </span>
+          ) : null}
+        </p>
+        <button type="button" className="ib-icon-btn ib-icon-btn--sm hc-card__close" aria-label={t("common.close")} onClick={() => closeCard()}>
+          <Icon name="x" />
+        </button>
+      </header>
+      <div className="hc-card__body">
+        <p>{t(`landing.ch.desc.${cardDecor}`)}</p>
+      </div>
+      <div className="hc-card__flag">
+        {decor.solved ? (
+          <p className="hc-card__ok" role="status">
+            {CHECK}
+            <b>{t("landing.ch.solved")}</b>
+            <span className="ib-num">{t("landing.ch.pointsValue", { points: decor.points })}</span>
+          </p>
+        ) : (
+          <p className="hc-card__msg" role="status">{t("landing.ch.locked")}</p>
+        )}
+      </div>
+    </>
+  ) : null
+  const cardInner = decorInner ?? (
     <>
       <header className="hc-card__head">
         <h2 id="warmup-title">{t(taskKeys(cardTask).title)}</h2>
@@ -389,7 +435,7 @@ export function HeroChallenge() {
           <div
             className="hc-win"
             onClick={(e) => {
-              if (card && !(e.target as Element).closest(".hc-tile.is-warm")) closeCard()
+              if (card && !(e.target as Element).closest(".hc-tile")) closeCard()
             }}
           >
             <div className="hc-win__bar" aria-hidden="true">
@@ -442,9 +488,9 @@ export function HeroChallenge() {
                         className={cls}
                         data-tile="warm"
                         data-warm={slot.task}
-                        aria-expanded={card && cardTask === slot.task}
-                        aria-controls={card && cardTask === slot.task ? "warmup-card" : undefined}
-                        onClick={(e) => (card && cardTaskRef.current === slot.task ? undefined : openCard(e.currentTarget, slot.task))}
+                        aria-expanded={card && !cardDecor && cardTask === slot.task}
+                        aria-controls={card && !cardDecor && cardTask === slot.task ? "warmup-card" : undefined}
+                        onClick={(e) => (card && !cardDecorRef.current && cardTaskRef.current === slot.task ? undefined : openCard(e.currentTarget, slot.task))}
                       >
                         <span className="hc-tile__main">
                           <span className="hc-tile__name">{t(taskKeys(slot.task).title)}</span>
@@ -459,7 +505,15 @@ export function HeroChallenge() {
                   const x = DECOR[slot.name]
                   const cls = "hc-tile" + (x.solved ? " is-solved" : "") + (rating.hit === slot.name ? " is-hit" : "")
                   return (
-                    <div key={slot.name} className={cls} data-tile={slot.name} aria-hidden="true">
+                    <button
+                      key={slot.name}
+                      type="button"
+                      className={cls}
+                      data-tile={slot.name}
+                      aria-expanded={card && cardDecor === slot.name}
+                      aria-controls={card && cardDecor === slot.name ? "warmup-card" : undefined}
+                      onClick={(e) => (card && cardDecorRef.current === slot.name ? undefined : openDecor(e.currentTarget, slot.name))}
+                    >
                       <span className="hc-tile__main">
                         <span className="hc-tile__name">{t(`landing.ch.tiles.${slot.name}`)}</span>
                         <span className="hc-tile__diff">{t(`landing.ch.diff.${x.diff}`)}</span>
@@ -469,7 +523,7 @@ export function HeroChallenge() {
                         {x.lab ? <Network className="hc-tile__lab" aria-hidden="true" /> : null}
                         <span className="hc-tile__pts">{x.solved ? t("landing.ch.pointsValue", { points: x.points }) : x.points}</span>
                       </span>
-                    </div>
+                    </button>
                   )
                 })}
               </div>

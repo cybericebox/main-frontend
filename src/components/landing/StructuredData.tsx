@@ -55,7 +55,7 @@ function graphOf({ t, locale }: I18n) {
         mainEntity: Array.from({ length: FAQ_COUNT }, (_, i) => ({
           "@type": "Question",
           name: t(`landing.faq.q${i + 1}`),
-          acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${i + 1}`, { hl: t(`landing.faq.a${i + 1}hl`) }) },
+          acceptedAnswer: { "@type": "Answer", text: t(`landing.faq.a${i + 1}`, { hl: t(`landing.faq.a${i + 1}hl`), l1: t(`landing.faq.a${i + 1}l1`), l2: t(`landing.faq.a${i + 1}l2`) }) },
         })),
       },
     ],
