@@ -153,22 +153,30 @@ button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3
 /* stacked: the window sits in the page gutter (no bleed); the card is centred over it */
 /* the window bleeds off the right edge: fade it out instead of clipping mid-word (the card keeps 48px clear of the fade).
    The mask sits on the window, not on .hc: a mask clips to its box, and the open card hangs below the window. */
-@media (min-width:981px) and (max-width:1359px){
+@media (min-width:981px) and (max-width:1367px){
   .hc-win{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+}
+/* wide screens: the board ends where the page column ends (the right edge of the navbar's content, the «Увійти» button):
+   hero column + 8px + 752px = the gutter plus the 1320px column. No bleed, no fade. */
+@media (min-width:1368px){
+  .hc-win{width:752px;margin-left:8px}
+  .hc-tile{padding:9px 10px}
+  .hc-tile__name{font-size:13px;overflow-wrap:break-word}
 }
 @media (max-width:980px){
   .hc-win{width:100%;margin:0}
   .hc-card{left:50%;width:min(520px,calc(100% - 24px));transform:translateX(-50%)}
 }
-/* phone: a short window — 2 columns × 2 rows, a three-team rating, the status filter only
+/* phone: 2 columns × 4 rows (all eight tiles), a three-team rating, the status filter only
    (the card opens as a bottom sheet there) */
 @media (max-width:640px){
-  .hc{--hc-rows-top:142px;--hc-tile-h:88px;--hc-rk-rows:3}
+  .hc{--hc-rows-top:142px;--hc-tile-h:88px;--hc-rows:4;--hc-rk-rows:3}
   .hc-win{height:auto}
-  .hc-select,.hc-tile:nth-child(n+5){display:none}
+  .hc-select{display:none}
   .hc-rk__row[data-rank="3"]{opacity:0}
   .hc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hc-tile{grid-template-columns:minmax(0,1fr) 56px;gap:6px;padding:8px 9px}
+  .hc-tile__name{font-size:13px;overflow-wrap:break-word}
   .hc-tile__pts{font-size:22px}
   .hc-tile.is-solved .hc-tile__pts{font-size:20px}
   .hc-board{padding:16px 14px 18px}

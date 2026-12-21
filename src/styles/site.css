@@ -44,7 +44,10 @@ main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
 
 /* platform navbar sizes (owner artifact); navbar/footer inner use the page gutter */
 /* the crest lines up with the page column: gutter minus the card's inset and border */
-.ib-navbar.ib-navbar--platform .ib-navbar__bar{max-width:none;height:72px;padding:0 calc(var(--pl-gut) - var(--nav-in) - 1px)}
+/* the card is as wide as the content column plus 24px of inner padding on each side; narrower than that it is inset 16/12px.
+   The crest and the action then stand on the column edges (a minimum of 20px inside the card). */
+.ib-navbar.ib-navbar--platform{--nav-side:max(var(--nav-in), calc(var(--pl-gut) - 25px));left:var(--nav-side);right:var(--nav-side)}
+.ib-navbar.ib-navbar--platform .ib-navbar__bar{max-width:none;height:72px;padding:0 max(20px, calc(var(--pl-gut) - var(--nav-side) - 1px))}
 @media (max-width:640px){.ib-navbar.ib-navbar--platform .ib-navbar__bar{height:60px;padding:0 var(--ib-4)}}
 @media (max-width:640px){:root{--nav-space:calc(var(--nav-in) + 62px)}}
 .ib-footer .ib-footer__inner{max-width:none;padding:0 var(--pl-gut)}

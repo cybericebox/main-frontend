@@ -147,7 +147,7 @@ test.describe("static landing — API down", () => {
       await expect(page.locator("button.hc-tile.is-warm.is-solved")).toHaveCount(solvedTitles.length)
     }
     await expect(page.getByRole("button", { name: "Розминки пройдено" })).toBeVisible()
-    await expect(page.locator(".hc-board__head")).toContainText("8 з 43")
+    await expect(page.locator(".hc-board__head")).toContainText("8 з 8")
   })
 
   test("warm-up: the «Try» button never opens the same task twice in a row, and every page load shuffles the tiles", async ({ page }) => {

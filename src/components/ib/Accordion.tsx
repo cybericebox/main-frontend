@@ -26,6 +26,8 @@ export function Accordion({
             <Icon name="plus" className="ib-accordion__icon" />
           </summary>
           <div className="ib-accordion__a">
+            {/* the paragraphs of a fixed message never reorder, so the position is a stable key */}
+            {/* eslint-disable-next-line @eslint-react/no-array-index-key */}
             {it.paras ? it.paras.map((p, n) => <p key={n}>{p}</p>) : <p>{it.a}</p>}
           </div>
         </details>

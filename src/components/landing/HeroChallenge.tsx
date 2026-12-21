@@ -62,6 +62,8 @@ const FIRST_BOARD: Slot[] = layoutBoard(seededRandom(1))
 /* where the visitor's team stands by the number of solved warm-ups (0: not in the rating), and the points of one warm-up */
 const PLACES = [43, 7, 5, 4, 3]
 const TOTAL = 43
+/* the counter above the board counts the tiles of the board itself: the decorative solved ones plus the solved warm-ups, of all eight */
+const BOARD_TILES = 8
 const SOLVED_BEFORE = 4
 
 async function sha256Hex(s: string): Promise<string> {
@@ -462,7 +464,7 @@ export function HeroChallenge() {
                           {SOLVED_BEFORE + count}
                         </span>
                       ),
-                      total: <span className="ib-num">{TOTAL}</span>,
+                      total: <span className="ib-num">{BOARD_TILES}</span>,
                     }),
                   })}
                 </span>
