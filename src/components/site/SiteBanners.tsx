@@ -41,11 +41,27 @@ export function SiteBannerList({ banners, onDismiss }: { banners: SiteBanner[]; 
   const t = useT()
   const titleId = useId()
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const stackRef = useRef<HTMLDivElement>(null)
+  const shown = banners.length > 0
+  // The stack stays pinned to the top, and the floating navbar sits below it: its height goes to --site-banner-h.
+  useEffect(() => {
+    const root = document.documentElement
+    const el = stackRef.current
+    if (!shown || !el) return
+    const put = () => root.style.setProperty("--site-banner-h", el.offsetHeight + "px")
+    put()
+    const observer = new ResizeObserver(put)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty("--site-banner-h")
+    }
+  }, [shown])
   if (banners.length === 0) return null
   const [primary, ...others] = banners
   const plural = new Intl.PluralRules("uk").select(others.length)
   return (
-    <div role="status" aria-label={t("siteBanner.label")} className="ib-site-banners">
+    <div ref={stackRef} role="status" aria-label={t("siteBanner.label")} className="ib-site-banners">
       <Popover.Root modal={false}>
         <BannerRow banner={primary} onDismiss={onDismiss}>
           {others.length > 0 ? (

@@ -26,22 +26,32 @@ main:focus{outline:none}
 /* the platform is switched off for this copy of the site (NEXT_PUBLIC_API_ENABLED=false): nothing will ever arrive, so no room is kept */
 [data-api-enabled="false"] .site-nav-slot{display:none}
 
-/* platform navbar is always a SOLID bar over any hero (no transparency / blur), both themes */
-.ib-navbar.ib-navbar--platform{background:var(--ib-surface);border-bottom:1px solid var(--ib-line);backdrop-filter:none}
+/* platform navbar: a solid floating card (no transparency, blur or shadow), both themes. Fixed and out of the flow, 16px
+   (phone 12px) from the top and sides, over the page: the hero background runs under and around it. --nav-space is where
+   the page content starts below it: inset + bar (72, phone 60) + borders. */
+:root{--nav-in:16px;--nav-space:calc(var(--nav-in) + 74px)}
+@media (max-width:640px){:root{--nav-in:12px}}
+.ib-navbar.ib-navbar--platform{position:fixed;top:calc(var(--site-banner-h, 0px) + var(--nav-in));left:var(--nav-in);right:var(--nav-in);background:var(--ib-surface);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);backdrop-filter:none}
+/* anchors stop below the floating card, with a little air */
+html{scroll-padding-top:calc(var(--site-banner-h, 0px) + var(--nav-space) + var(--ib-2))}
+/* pages without a hero (legal documents) start below the card; the landing's hero takes the space itself (landing.css) */
+main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
 
 /* platform navbar: brand left; section links pushed right, next to the action ("Sign in" / profile) */
 .ib-navbar.ib-navbar--platform .ib-navbar__nav{justify-content:flex-end}
-.ib-navbar.ib-navbar--platform .ib-navbar__tabs{gap:4px}
+.ib-navbar.ib-navbar--platform .ib-navbar__tabs{gap:8px}
 .ib-navbar.ib-navbar--platform .ib-navbar__bar{gap:var(--ib-4)}
 
 /* platform navbar sizes (owner artifact); navbar/footer inner use the page gutter */
-.ib-navbar.ib-navbar--platform .ib-navbar__bar{max-width:none;padding:0 var(--pl-gut)}
+/* the crest lines up with the page column: gutter minus the card's inset and border */
+.ib-navbar.ib-navbar--platform .ib-navbar__bar{max-width:none;height:72px;padding:0 calc(var(--pl-gut) - var(--nav-in) - 1px)}
+@media (max-width:640px){.ib-navbar.ib-navbar--platform .ib-navbar__bar{height:60px;padding:0 var(--ib-4)}}
+@media (max-width:640px){:root{--nav-space:calc(var(--nav-in) + 62px)}}
 .ib-footer .ib-footer__inner{max-width:none;padding:0 var(--pl-gut)}
-.ib-navbar.ib-navbar--platform .ib-navbar__crest{width:34px;height:34px}
+.ib-navbar.ib-navbar--platform .ib-navbar__crest{width:36px;height:36px}
 .ib-navbar.ib-navbar--platform .ib-navbar__name{font-size:var(--ib-fs-16);font-weight:650;letter-spacing:-.015em}
-.ib-navbar.ib-navbar--platform .ib-navbar__link{padding:7px 12px;border-radius:7px;font-size:var(--ib-fs-14);font-weight:var(--ib-w-medium);color:var(--ib-dim)}
-.ib-navbar.ib-navbar--platform .ib-navbar__link:hover{color:var(--ib-ink)}
-[data-theme="dark"] .ib-navbar.ib-navbar--platform .ib-navbar__link{color:var(--ib-body)}   /* dim (~6:1) reads too faint on dark surface */
+.ib-navbar.ib-navbar--platform .ib-navbar__link{padding:8px 14px;border-radius:7px;font-size:var(--ib-fs-15);font-weight:var(--ib-w-medium);color:var(--ib-ink)}
+.ib-navbar.ib-navbar--platform .ib-navbar__link:hover{color:var(--ib-action)}
 
 /* touch: 44px targets for the logo link and the menu button */
 @media (pointer:coarse){
@@ -69,9 +79,9 @@ main:focus{outline:none}
 
 /* Phone menu: always an overlay under the header (never pushes the page), with a scrim below it; one behaviour at the top and when scrolled */
 @container ib-navbar (max-width:760px){
-  .ib-navbar__panel{position:absolute;top:calc(100% + 1px);left:0;right:0;max-height:calc(100dvh - 100% - 1px);border-top:0;overflow-y:auto;overscroll-behavior:contain;background:var(--ib-surface);border-bottom:1px solid var(--ib-line)}
+  .ib-navbar__panel{position:absolute;top:calc(100% + 9px);left:0;right:0;max-height:calc(100dvh - 100% - var(--nav-in) - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--ib-surface);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg)}
 }
-.ib-navbar.is-open::after{content:"";position:absolute;top:calc(100% + 1px);left:0;right:0;height:100vh;z-index:-1;background:color-mix(in srgb,var(--ib-ink) 40%,transparent)}
+.ib-navbar.is-open::after{content:"";position:absolute;top:calc(100% + var(--nav-in));left:calc(var(--nav-in) * -1);right:calc(var(--nav-in) * -1);height:100vh;z-index:-1;background:color-mix(in srgb,var(--ib-ink) 40%,transparent)}
 
 /* sign-in hint: the generic avatar stands in for "Sign in" until /auth/me answers (html[data-signed-hint] comes from the boot script) */
 .site-avatar-hint{display:none;padding:4px}

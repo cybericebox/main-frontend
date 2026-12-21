@@ -8,7 +8,7 @@
 /* the fourth warm-up trail ends here: a path in a custom property of the stylesheet (lib/warmup) */
 :root{--ice-warmup:"/.well-known/ice/warmup-4.txt"}
 .pl-hero{--pl-left:calc(560px + var(--pl-gut));--pl-fade:140px;
-  display:grid;grid-template-columns:var(--pl-left) minmax(0,1fr);min-height:max(560px,min(calc(100svh - 64px),820px));overflow:clip   /* clip, not hidden: focus or find-in-page can never scroll the bled-off window into view */;
+  display:grid;grid-template-columns:var(--pl-left) minmax(0,1fr);padding-top:var(--nav-space);min-height:max(620px,min(100svh,900px));overflow:clip   /* clip, not hidden: focus or find-in-page can never scroll the bled-off window into view */;
   background:var(--pl-pool);
   --pl-pool:radial-gradient(ellipse 72% 125% at 100% 0%,var(--ib-brand) 0%,var(--ib-brand) 48%,color-mix(in srgb,var(--ib-brand) 70%,var(--ib-hero)) 60%,color-mix(in srgb,var(--ib-brand) 35%,var(--ib-hero)) 72%,color-mix(in srgb,var(--ib-brand) 10%,var(--ib-hero)) 84%,var(--ib-hero) 100%)}
 [data-theme="dark"] .pl-hero{--pl-pool:radial-gradient(ellipse 70% 90% at 100% 0%,color-mix(in srgb,var(--ib-brand),#FFFFFF 10%) 0%,var(--ib-brand) 70%)}   /* dark: solid brand + lighter brand glow, no grey mixing */
