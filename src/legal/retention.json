@@ -54,6 +54,31 @@
     "unit": "years",
     "kind": "for"
   },
+  "UnfinishedParticipantAfterEnd": {
+    "value": 30,
+    "unit": "days",
+    "kind": "plus"
+  },
+  "ClientAddresses": {
+    "value": 90,
+    "unit": "days",
+    "kind": "upTo"
+  },
+  "FairPlayTexts": {
+    "value": 30,
+    "unit": "days",
+    "kind": "for"
+  },
+  "FairPlayReadAfterDecision": {
+    "value": 7,
+    "unit": "days",
+    "kind": "for"
+  },
+  "SensitiveAnswers": {
+    "value": 30,
+    "unit": "days",
+    "kind": "for"
+  },
   "Analytics": {
     "value": 14,
     "unit": "months",
