@@ -52,3 +52,9 @@
 .ib-menu.account-menu .account-menu__identity { padding: 6px 8px; }
 .ib-menu.account-menu .ib-menu__sep { flex: none; margin: 4px -4px; }
 .ib-menu.account-menu .ib-account-theme-option { padding-left: 8px; }
+.ib-menu.account-menu .ib-menu__label { padding: 6px 8px 2px; }
+.ib-menu.account-menu [role="menuitemradio"] { padding-left: 8px; padding-right: 8px; }
+/* one of many: the chosen item has a filled dot in a reserved left column, so item texts start on one line */
+.account-menu__dot { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; }
+.account-menu__dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: transparent; }
+[aria-checked="true"] > .account-menu__dot::before { background: var(--ib-action); }

@@ -4,8 +4,9 @@ import { useEffect } from "react"
 import { installChunkRecovery } from "@/lib/chunkRecovery"
 import { ServerErrorPage } from "@/components/site/ErrorPage"
 
-// Segment error boundary: replaces Next's built-in «This page couldn't load» fallback.
-export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+// Segment error boundary: replaces Next's built-in «This page couldn't load» fallback (app/(site)/error.tsx and
+// app/[lang]/error.tsx are one-line re-exports of it).
+export default function RouteError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     installChunkRecovery(window).recover(error)
     // details stay out of the UI; developers see them in the console

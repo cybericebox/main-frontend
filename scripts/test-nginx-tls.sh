@@ -71,7 +71,7 @@ mkdir bad; cp server.crt bad/tls.crt; cp server2.key bad/tls.key; chmod -R a+rX 
 # The only runtime values the image requires (the listener env is defaulted in the image).
 ENVS=(-e "NEXT_PUBLIC_DOMAIN=test.example.com")
 for name in SUPPORT CONTACT PRIVACY SECURITY; do ENVS+=(-e "NEXT_PUBLIC_${name}_EMAIL=$(echo "$name" | tr A-Z a-z)@test.example.com"); done
-ENVS+=(-e "WARMUP_FLAG=ICE{test}")
+ENVS+=(-e "WARMUP_SEED=test")
 cd "$SRC"
 
 HARDEN=(--read-only --cap-drop=ALL --security-opt no-new-privileges --user 101:101

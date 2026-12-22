@@ -11,7 +11,7 @@
  * THEME_BOOT_SCRIPT runs inline in <head> before first paint (no light flash).
  */
 
-import { hosts } from "@/lib/hosts"
+import { pageCookieDomain } from "@/lib/hosts"
 
 export type ThemeChoice = "light" | "dark" | "system"
 
@@ -33,14 +33,12 @@ function matchChoice(name: string): ThemeChoice | undefined {
   return document.cookie.match(new RegExp(`(?:^|; )${name}=(light|dark|system)`))?.[1] as ThemeChoice | undefined
 }
 
-// Cookie Domain attribute shared by all frontends: the base domain.
-function cookieDomain(): string {
-  return hosts().cookieDomain
-}
 
 function writeCookie(value: string, maxAge: number): void {
   const secure = location.protocol === "https:" ? "; Secure" : ""
-  document.cookie = `${THEME_COOKIE}=${value}; path=/; domain=.${cookieDomain()}; SameSite=Lax${secure}; max-age=${maxAge}`
+  // the Domain attribute shared by all frontends is the base domain; off the platform's own hosts (localhost) the cookie is host-only
+  const domain = pageCookieDomain()
+  document.cookie = `${THEME_COOKIE}=${value}; path=/;${domain ? ` domain=.${domain};` : ""} SameSite=Lax${secure}; max-age=${maxAge}`
 }
 
 export function readThemeChoice(): ThemeChoice {

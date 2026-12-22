@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from "react"
 import type { LucideProps } from "lucide-react"
 import { AlertTriangle, Bell, CalendarDays, CheckCircle2, CircleHelp, Info, Mail, ShieldCheck, Trophy, UserRound, XCircle } from "lucide-react"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import { keepBrand } from "@/i18n/brand"
 
 const icons: Record<string, ComponentType<LucideProps>> = {
@@ -31,6 +31,7 @@ export function NotificationMessageCard({ icon = "bell", tone = "neutral", accen
   actions?: ReactNode
   compact?: boolean
 }) {
+  const t = useT()
   const accent = notificationAccent(tone, accentColor)
   const Icon = icons[icon] ?? Bell
   return <div className="flex min-w-0 items-start gap-3 text-left">

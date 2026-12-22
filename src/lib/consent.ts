@@ -18,7 +18,7 @@
  * made on any app applies to all.
  */
 
-import { hosts } from "@/lib/hosts"
+import { hosts, pageCookieDomain } from "@/lib/hosts"
 import { FUNCTIONAL_STORAGE } from "@/lib/storageKeys"
 
 export type ConsentPrefs = { analytics: boolean; functional: boolean }
@@ -174,7 +174,7 @@ if (typeof window !== "undefined") {
 
 /** Persist the choice on the parent domain and apply it to a running gtag. */
 export function saveConsent(prefs: ConsentPrefs): void {
-  const domain = hosts().cookieDomain
+  const domain = pageCookieDomain()
   document.cookie = consentCookie(prefs, { domain, secure: location.protocol === "https:" })
   ;(window as GtagWindow).gtag?.("consent", "update", consentUpdate(prefs))
   if (!prefs.analytics) clearAnalyticsCookies(domain)

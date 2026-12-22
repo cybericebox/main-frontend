@@ -26,8 +26,9 @@
 /* filter bar of the event board (segmented status + group select): an illustration, nothing is pressed */
 .hc-board__filters{display:flex;align-items:center;gap:8px;height:36px;min-width:0}
 .hc-seg{display:inline-flex;flex:none;gap:2px;padding:3px;border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);background:var(--ib-paper)}
-.hc-seg b{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--ib-r);font-size:var(--ib-fs-13);font-weight:var(--ib-w-medium);color:var(--ib-dim);white-space:nowrap}
-.hc-seg b.is-on{background:var(--ib-raised);border-color:var(--ib-line);color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
+.hc-seg button{display:inline-flex;cursor:pointer;font-family:inherit;background:transparent;align-items:center;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--ib-r);font-size:var(--ib-fs-13);font-weight:var(--ib-w-medium);color:var(--ib-dim);white-space:nowrap}
+.hc-seg button:focus-visible{outline:2px solid var(--ib-action);outline-offset:2px}
+.hc-seg button.is-on{background:var(--ib-raised);border-color:var(--ib-line);color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
 .hc-select{display:flex;align-items:center;gap:8px;flex:none;height:36px;min-width:180px;padding:0 10px;border:1px solid var(--ib-line);border-radius:var(--ib-r);background:var(--ib-raised);font-size:var(--ib-fs-13);color:var(--ib-ink)}
 .hc-select>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hc-select small{font-size:inherit;color:var(--ib-faint)}
@@ -35,7 +36,7 @@
 
 /* tile: name + difficulty on the left, points behind a hairline on the right, a lab mark in the corner.
    Open = brand mass, solved = green with the points earned. */
-.hc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hc-tile-gap)}
+.hc-tiles{position:relative;min-height:calc(var(--hc-rows) * var(--hc-tile-h) + (var(--hc-rows) - 1) * var(--hc-tile-gap));align-content:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hc-tile-gap)}
 .hc-tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:stretch;gap:8px;min-width:0;width:100%;height:var(--hc-tile-h);padding:9px 11px;
   border:1px solid var(--ib-brand);border-radius:var(--ib-r-lg);background:var(--ib-brand);color:var(--ib-on-brand);font:inherit;text-align:left;
   transition:background-color .3s var(--ib-ease),border-color .3s var(--ib-ease),color .3s var(--ib-ease)}
@@ -57,8 +58,7 @@
 .hc-tile.is-solved.is-hit{background:color-mix(in srgb,var(--ib-ok-bg),var(--ib-ok) 16%);border-color:var(--ib-ok)}
 /* the "Warm-up" tile is a real button: it opens the card. A ring sets it apart from the illustration around it. */
 button.hc-tile{cursor:pointer}
-.hc-tile.is-warm{outline:2px solid var(--ib-action);outline-offset:2px}
-.hc-tile.is-warm.is-solved{outline-color:var(--ib-ok)}
+.hc-tiles__empty{grid-column:1/-1;align-self:center}
 button.hc-tile:hover{border-color:var(--ib-control)}
 button.hc-tile.is-solved:hover{border-color:var(--ib-ok)}
 button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3px}
@@ -153,22 +153,30 @@ button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3
 /* stacked: the window sits in the page gutter (no bleed); the card is centred over it */
 /* the window bleeds off the right edge: fade it out instead of clipping mid-word (the card keeps 48px clear of the fade).
    The mask sits on the window, not on .hc: a mask clips to its box, and the open card hangs below the window. */
-@media (min-width:981px) and (max-width:1359px){
+@media (min-width:981px) and (max-width:1367px){
   .hc-win{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+}
+/* wide screens: the board ends where the page column ends (the right edge of the navbar's content, the «Увійти» button):
+   hero column + 8px + 752px = the gutter plus the 1320px column. No bleed, no fade. */
+@media (min-width:1368px){
+  .hc-win{width:752px;margin-left:8px}
+  .hc-tile{padding:9px 10px}
+  .hc-tile__name{font-size:13px;overflow-wrap:break-word}
 }
 @media (max-width:980px){
   .hc-win{width:100%;margin:0}
   .hc-card{left:50%;width:min(520px,calc(100% - 24px));transform:translateX(-50%)}
 }
-/* phone: a short window — 2 columns × 2 rows, a three-team rating, the status filter only
+/* phone: 2 columns × 4 rows (all eight tiles), a three-team rating, the status filter only
    (the card opens as a bottom sheet there) */
 @media (max-width:640px){
-  .hc{--hc-rows-top:142px;--hc-tile-h:88px;--hc-rk-rows:3}
+  .hc{--hc-rows-top:142px;--hc-tile-h:88px;--hc-rows:4;--hc-rk-rows:3}
   .hc-win{height:auto}
-  .hc-select,.hc-tile:nth-child(n+5){display:none}
+  .hc-select{display:none}
   .hc-rk__row[data-rank="3"]{opacity:0}
   .hc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hc-tile{grid-template-columns:minmax(0,1fr) 56px;gap:6px;padding:8px 9px}
+  .hc-tile__name{font-size:13px;overflow-wrap:break-word}
   .hc-tile__pts{font-size:22px}
   .hc-tile.is-solved .hc-tile__pts{font-size:20px}
   .hc-board{padding:16px 14px 18px}

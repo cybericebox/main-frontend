@@ -57,11 +57,11 @@ spec:
                 configMapKeyRef:
                   name: main-frontend-config
                   key: GOOGLE_ANALYTICS_ID
-            - name: WARMUP_FLAG
+            - name: WARMUP_SEED
               valueFrom:
                 secretKeyRef:
                   name: main-frontend-secret
-                  key: WARMUP_FLAG
+                  key: WARMUP_SEED
                   optional: true
           ports:
             - containerPort: 8080

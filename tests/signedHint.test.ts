@@ -16,7 +16,7 @@ function fakeBrowser(cookie: string) {
     documentElement: { removeAttribute: (k: string) => { attrs.delete(k) } },
   }
   Object.defineProperty(g.document, "cookie", { get: () => cookie, set: (s: string) => { writes.push(s) }, configurable: true })
-  g.location = { protocol: "https:" }
+  g.location = { protocol: "https:", hostname: "hint.example.test" }
   return { writes, attrs }
 }
 

@@ -14,6 +14,9 @@ if (!DOMAIN) throw new Error("NEXT_PUBLIC_DOMAIN is required")
 if (DOMAIN !== "__NEXT_PUBLIC_DOMAIN__" && (DOMAIN.length > 253 || !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/.test(DOMAIN))) {
   throw new Error(`NEXT_PUBLIC_DOMAIN must be a bare lowercase host name (no scheme, port or path), got: ${DOMAIN}`)
 }
+// The language served at «/»: a build-time choice (the other language is served under its own prefix, /en/ for uk).
+const DEFAULT_LOCALE = process.env.NEXT_PUBLIC_DEFAULT_LOCALE
+if (DEFAULT_LOCALE && !["uk", "en"].includes(DEFAULT_LOCALE)) throw new Error(`NEXT_PUBLIC_DEFAULT_LOCALE must be uk or en, got: ${DEFAULT_LOCALE}`)
 const PLATFORM_HOSTS = [DOMAIN, `api.${DOMAIN}`, `id.${DOMAIN}`, `admin.${DOMAIN}`, `exercises.${DOMAIN}`]
 
 // The mailboxes are explicit per-site values besides the domain; a missing one fails the build / dev start.
@@ -65,6 +68,8 @@ const nextConfig: NextConfig = {
   ...(process.env.NODE_ENV === "development"
     ? { headers: async () => [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: devContentSecurityPolicy() }] }] }
     : {}),
+  // two root layouts (the default language and /<lang>/) have no common layout to build the 404 from: app/global-not-found.tsx
+  experimental: { globalNotFound: true },
   output: process.env.NODE_ENV === 'production' ? 'export' : undefined,
   images: {
     unoptimized: true,

@@ -36,7 +36,7 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-`npm run dev` and `npm run build` run `scripts/warmup.mjs` first. A dev fallback is used for the warm-up flag.
+`npm run dev` and `npm run build` run `scripts/warmup.mjs` first. It derives the flags of the landing warm-up (a pool of four tasks) from one seed, `WARMUP_SEED` (env or `.env.local`): each flag is `ICE{word_word_word_xxxx}`, words from `scripts/warmup-words.txt` picked by bytes of `sha256("<seed>|<n>")`, the same rule in `deploy/warmup-flag.sh` for the image. Without a seed a random one is used for the build (a dev run prints it); the image takes `WARMUP_SEED` at start.
 
 ## Configure
 
@@ -79,6 +79,11 @@ would break the page with React error #412.
 
 - Every user-visible string goes through `messages/uk.json` and `messages/en.json` and `t("key", { vars })`. Add each
   key to both files.
+- The landing exists in two languages, both prerendered: the default one at `/` (build-time `NEXT_PUBLIC_DEFAULT_LOCALE`,
+  `uk` when unset) and the other under its own prefix (`/en/`). The switch is a plain link, the language never comes from the
+  browser. Server components take the language as a prop (`createI18n(locale)`), client components read it with `useT()` /
+  `useI18n()` from `I18nProvider`. The legal documents and the 404 exist in the default language only. The image bakes the
+  default language at build (`uk`); an `en`-default image needs a build with `NEXT_PUBLIC_DEFAULT_LOCALE=en`.
 - Loading states use the crest loader, never a generic spinner.
 
 ## Container

@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { pathToFileURL } from "node:url"
 
-export const PLACEHOLDER = /__NEXT_PUBLIC_[A-Z0-9_]+__|__WARMUP_SHA256__/i
+export const PLACEHOLDER = /__NEXT_PUBLIC_[A-Z0-9_]+__|__WARMUP_SHA256(_[0-9]+)?__/i
 
 // The Flight payload of an exported page: the strings of its self.__next_f.push([1, "..."]) scripts, joined.
 export function payloadOfHtml(html) {

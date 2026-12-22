@@ -5,7 +5,7 @@
  * `data-signed-hint` attribute on <html> picks one before first paint (SIGNED_HINT_BOOT_SCRIPT, see site.css).
  */
 
-import { hosts } from "@/lib/hosts"
+import { pageCookieDomain } from "@/lib/hosts"
 import { COOKIE_SIGNED_IN } from "@/lib/storageKeys"
 
 // Keep in sync with hasSignedHint below.
@@ -25,5 +25,6 @@ export function clearSignedHint(): void {
   if (typeof document === "undefined") return
   hideSignedHint()
   const secure = location.protocol === "https:" ? "; Secure" : ""
-  document.cookie = `${COOKIE_SIGNED_IN}=; path=/; domain=.${hosts().cookieDomain}; SameSite=Lax${secure}; max-age=0`
+  const domain = pageCookieDomain()
+  document.cookie = `${COOKIE_SIGNED_IN}=; path=/;${domain ? ` domain=.${domain};` : ""} SameSite=Lax${secure}; max-age=0`
 }

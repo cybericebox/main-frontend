@@ -65,7 +65,7 @@ description = "npm run test:e2e: playwright test"
 run = "heavy -- npm run test:e2e"
 
 [tasks."test:e2e:static"]
-description = "npm run test:e2e:static: NEXT_PUBLIC_WARMUP_FLAG='ICE{e2e_warmup}' npm run build && E2E_STATIC=1 playwright test"
+description = "npm run test:e2e:static: WARMUP_SEED='e2e_warmup' npm run build && E2E_STATIC=1 playwright test"
 run = "heavy -- npm run test:e2e:static"
 
 [tasks.typecheck]

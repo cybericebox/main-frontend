@@ -5,8 +5,10 @@
 /* hero: left = headline, subhead, buttons; right = the event app window (HeroChallenge).
    Background (tokens only): a radial brand pool from the top-right corner (page tone → brand; stronger in
    dark); the quiet waves (.ib-waves-quiet) sit on top; the bottom fades into the next section (--pl-tone). */
+/* the fourth warm-up trail ends here: a path in a custom property of the stylesheet (lib/warmup) */
+:root{--ice-warmup:"/.well-known/ice/warmup-4.txt"}
 .pl-hero{--pl-left:calc(560px + var(--pl-gut));--pl-fade:140px;
-  display:grid;grid-template-columns:var(--pl-left) minmax(0,1fr);min-height:max(560px,min(calc(100svh - 64px),820px));overflow:clip   /* clip, not hidden: focus or find-in-page can never scroll the bled-off window into view */;
+  display:grid;grid-template-columns:var(--pl-left) minmax(0,1fr);padding-top:var(--nav-space);min-height:max(620px,min(100svh,900px));overflow:clip   /* clip, not hidden: focus or find-in-page can never scroll the bled-off window into view */;
   background:var(--pl-pool);
   --pl-pool:radial-gradient(ellipse 72% 125% at 100% 0%,var(--ib-brand) 0%,var(--ib-brand) 48%,color-mix(in srgb,var(--ib-brand) 70%,var(--ib-hero)) 60%,color-mix(in srgb,var(--ib-brand) 35%,var(--ib-hero)) 72%,color-mix(in srgb,var(--ib-brand) 10%,var(--ib-hero)) 84%,var(--ib-hero) 100%)}
 [data-theme="dark"] .pl-hero{--pl-pool:radial-gradient(ellipse 70% 90% at 100% 0%,color-mix(in srgb,var(--ib-brand),#FFFFFF 10%) 0%,var(--ib-brand) 70%)}   /* dark: solid brand + lighter brand glow, no grey mixing */
@@ -22,7 +24,7 @@
 /* both columns centre on the same axis above the fade; the text column never reaches the window —
    h1 scales with the column (container units), 32px air on the right */
 .pl-main{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:40px 32px var(--pl-fade) var(--pl-gut)}
-.pl-main h1{font-size:min(70px,12.4cqi);line-height:1.04;letter-spacing:-.04em;font-weight:650}   /* .pl-nowrap keeps the Ukrainian "CTF competitions" phrase on one line (7.8em) */
+.pl-main h1{text-wrap:balance;font-size:min(70px,12.4cqi);line-height:1.04;letter-spacing:-.04em;font-weight:650}   /* .pl-nowrap keeps the Ukrainian "CTF competitions" phrase on one line (7.8em) */
 .pl-nowrap{white-space:nowrap}
 .pl-sub{margin-top:26px;font-size:19px;line-height:1.5;color:var(--ib-body);max-width:34ch}   /* ≥ 7:1 on the page tone and on the dark pool */
 .pl-sub span{display:block}
@@ -49,7 +51,9 @@ dialog:has(.pl-won) .ib-modal__desc span{display:block}
 .pl-stats dd{margin:auto 0 0;font-size:28px;line-height:1.1;font-weight:var(--ib-w-semibold);color:var(--ib-ink)}
 
 /* sections */
-.pl-sec{padding:80px 0}
+.pl-sec{--pl-pad:80px;padding:var(--pl-pad) 0;
+  /* a navigated section stops with its content just under the header, not with its padding: no empty band above it */
+  scroll-margin-top:calc(var(--pl-pad) * -1 + var(--ib-4))}
 /* rhythm: hero → tone (Labs) → paper (FAQ); no borders between sections.
    Anchor links travel instead of jumping (the stop below the sticky bar is html scroll-padding-top, ds base).
    --pl-tone: page-level tone (ds dark has --ib-hero = --ib-paper, so dark uses surface). The theme boot
@@ -59,10 +63,19 @@ dialog:has(.pl-won) .ib-modal__desc span{display:block}
 #labs{background:var(--pl-tone)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* dark: Labs tone = surface, so lift the topology card one step */
+/* dark: Formats and Labs tone = surface, so lift the cards one step */
 [data-theme="dark"] #labs .ib-topo{background:var(--ib-raised)}
 .pl-sec h2{font-size:var(--ib-fs-48);line-height:1.04;letter-spacing:-.035em}
 .pl-lead{margin-top:var(--ib-5);font-size:18px;color:var(--ib-dim);max-width:46ch}
+
+/* language switch (footer): «Українська · English», the current language is the plain marked item, the other a link */
+.pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
+.pl-lang a{color:var(--ib-dim);text-decoration:none}
+.pl-lang a:hover{color:var(--ib-ink);text-decoration:underline}
+.pl-lang__current{color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
+.ib-mass .pl-lang,.ib-mass .pl-lang a{color:var(--ib-on-brand-2)}
+.ib-mass .pl-lang a:hover{color:var(--ib-on-brand)}
+.ib-mass .pl-lang__current{color:var(--ib-on-brand)}
 
 /* labs */
 .pl-labs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start}
@@ -91,8 +104,15 @@ html{scroll-behavior:smooth}
 #faq .ib-accordion{border-top:0}
 #faq .ib-accordion__item:last-child{border-bottom:0}
 #faq .ib-accordion__item:first-child .ib-accordion__q{padding-top:var(--ib-3)}
+/* a laptop-height screen: tighter question rows, so the open first answer and the list end above the bottom edge when navigated to */
+@media (max-height:820px){
+  #faq .ib-accordion__q{padding-top:var(--ib-3);padding-bottom:var(--ib-3)}
+}
 /* an answer: running text, its key phrase in ink */
 #faq .ib-accordion__a b{font-weight:var(--ib-w-semibold);color:var(--ib-ink)}
+/* paragraphs of an answer: balanced line ends, and a link phrase never breaks across lines */
+#faq .ib-accordion__a p{text-wrap:pretty}
+#faq .ib-accordion__a a{white-space:nowrap}
 
 /* responsive */
 @media (max-width:1180px){
@@ -114,7 +134,7 @@ html{scroll-behavior:smooth}
   .pl-sub{font-size:var(--ib-fs-16);margin-top:20px}
   .pl-actions{margin-top:28px}
   .pl-actions .ib-btn{flex:1}
-  .pl-sec{padding:56px 0}
+  .pl-sec{--pl-pad:56px}
   .pl-sec h2{font-size:36px}
   .pl-lead{font-size:var(--ib-fs-16)}
   .pl-feat button{grid-template-columns:112px minmax(0,1fr)}

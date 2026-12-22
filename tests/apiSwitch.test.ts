@@ -8,7 +8,7 @@ const read = (p: string) => readFileSync(p, "utf8")
 
 test("the switch is read from <html data-api-enabled>, never from a build-time constant", () => {
   assert.match(read("src/lib/links.ts"), /export const API_ENABLED = process\.env\.NEXT_PUBLIC_API_ENABLED \|\| "true"/)
-  assert.match(read("src/app/layout.tsx"), /data-api-enabled=\{API_ENABLED\}/)
+  assert.match(read("src/components/site/RootShell.tsx"), /data-api-enabled=\{API_ENABLED\}/)
   assert.match(read("src/lib/useApi.ts"), /document\.documentElement\.dataset\.apiEnabled !== "false"/)
 })
 

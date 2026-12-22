@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
 import { BrandLoading } from "@/components/site/BrandLoading"
-import { t, tRich } from "@/i18n/t"
+import { useI18n } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/topology.css"
 import "./labDemo.css"
 import { reducedMotion, useRoll } from "./heroRating"
@@ -23,7 +23,6 @@ const PACKET_MS = 800
 const TERM_ROWS = 4
 const CLOCK_START = 2 * 3600 + 14 * 60 + 37
 
-const text = (label: Label) => (typeof label === "string" ? label : t(label.key, label.vars))
 const clock = (left: number) => [left / 3600, (left / 60) % 60, left % 60].map((v) => String(Math.floor(v)).padStart(2, "0")).join(":")
 
 const CHECK = (
@@ -33,6 +32,8 @@ const CHECK = (
 )
 
 function SchemeSvg({ spec, scene, lit }: { spec: Scheme; scene: Scene; lit: string[] | null }) {
+  const { t } = useI18n()
+  const text = (label: Label) => (typeof label === "string" ? label : t(label.key, label.vars))
   const on = (key: string, cls = "") => (cls + (lit?.includes(key) ? " is-lit" : "")).trim() || undefined
   return (
     <svg className={`ib-topo__${spec.id}`} viewBox={`0 0 ${spec.w} ${spec.h}`} role="img" aria-label={t("landing.labs.topoAria")}>
@@ -96,6 +97,7 @@ function SchemeSvg({ spec, scene, lit }: { spec: Scheme; scene: Scene; lit: stri
 
 /* "Competition": the flag, its price and a slice of the rating where the team climbs */
 function CtfOutcome({ scene, left }: { scene: Scene; left: number }) {
+  const { t, tRich } = useI18n()
   const rows = slice(scene.won)
   const place = useRoll(rows.find((r) => r.id === "own")!.place, scene.wonNow, 900)
   const points = useRoll(rows.find((r) => r.id === "own")!.points, scene.wonNow, 800)
@@ -135,6 +137,7 @@ function CtfOutcome({ scene, left }: { scene: Scene; left: number }) {
 
 /* "Training": the steps the checker ticks, the progress and a hint */
 function LearnOutcome({ scene }: { scene: Scene }) {
+  const { t } = useI18n()
   return (
     <div className="ld-out__learn">
       <ul className="ld-steps">
@@ -155,6 +158,8 @@ function LearnOutcome({ scene }: { scene: Scene }) {
 }
 
 export function LabDemo({ lit }: { lit: Feature | null }) {
+  const { t } = useI18n()
+  const text = (label: Label) => (typeof label === "string" ? label : t(label.key, label.vars))
   const figRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
   const pinnedRef = useRef(false)
@@ -288,6 +293,11 @@ export function LabDemo({ lit }: { lit: Feature | null }) {
   const lines = scene.lines.slice(-TERM_ROWS)
   return (
     <figure ref={figRef} className={"ib-topo ld" + (lit ? " is-focus" : "")} data-mode={mode}>
+      {/* what the two tabs below are, in a line each */}
+      <div className="ld-modes">
+        <p>{t("landing.labs.modeLineCtf")}</p>
+        <p>{t("landing.labs.modeLineLearn")}</p>
+      </div>
       <figcaption className="ib-topo__head ld-head">
         <b>{LAB}</b>
         <span className="ib-num">{LAB_CIDR}</span>

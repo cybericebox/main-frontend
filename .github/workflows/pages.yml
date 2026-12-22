@@ -72,8 +72,10 @@ jobs:
           # "false" while the platform is switched off: this static copy then sends no request to the API (unset = it does)
           NEXT_PUBLIC_API_ENABLED: ${{ vars.NEXT_PUBLIC_API_ENABLED }}
           NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID }}
-          # warm-up flag (secret NEXT_PUBLIC_WARMUP_FLAG, format ICE{…})
-          NEXT_PUBLIC_WARMUP_FLAG: ${{ secrets.NEXT_PUBLIC_WARMUP_FLAG }}
+          # the language served at «/» (uk or en; unset = uk); the other one is served under its own prefix (/en/)
+          NEXT_PUBLIC_DEFAULT_LOCALE: ${{ vars.NEXT_PUBLIC_DEFAULT_LOCALE }}
+          # the seed of the warm-up flags (secret WARMUP_SEED; unset: a random one for this build)
+          WARMUP_SEED: ${{ secrets.WARMUP_SEED }}
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact

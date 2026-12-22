@@ -67,7 +67,7 @@ export const WIDE: Scheme = {
   ],
   links: [
     { id: "l1", d: "M144 96H192" },
-    { id: "l2", d: "M316 96H496" }, // straight into the host
+    { id: "l2", d: "M342 96H496" }, // straight into the host
     { id: "l3", d: "M448 224H460V294H496", mode: "ctf" },
     { id: "l4", d: "M460 294V370H496", mode: "ctf" },
     { id: "lc", d: "M584 300V140", mode: "learn" },
@@ -87,7 +87,7 @@ export const WIDE: Scheme = {
     you: [16, 336, 127, 48], vpn: [192, 336, 123, 48], r1: [352, 200, 95, 48],
     web: [496, 84, 176, 56], db: [496, 266, 176, 56], files: [496, 342, 176, 56],
     srv: [496, 84, 176, 56], check: [496, 300, 176, 56],
-    browser: [16, 72, 127, 48], proxy: [192, 72, 123, 48],
+    browser: [16, 72, 127, 48], proxy: [192, 72, 150, 48],   // wider than the other hosts: «web, консоль, VNC» is its address line
   }),
 }
 

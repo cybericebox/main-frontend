@@ -46,8 +46,8 @@ test("the rating is decorative and separate from the warm-up state", () => {
 
 test("the warm-up reward plays only for a flag solved in this visit", () => {
   assert.match(hero, /const \[fresh, setFresh\] = useState\(false\)/)
-  assert.match(hero, /useRoll\(done \? RANK\.place : TOTAL, fresh, 900\)/)
-  assert.match(hero, /x\.warm && fresh \? " is-just" : ""/)
+  assert.match(hero, /useRoll\(PLACES\[count\], fresh, 900\)/)
+  assert.match(hero, /fresh && lastSolved === slot\.task \? " is-just" : ""/)
 })
 
 const labels = (mode: (typeof MODES)[number]): Label[] => [
@@ -110,9 +110,9 @@ test("the warm-up recognises the demo flag and says it was copied, in both catal
 
 test("the result dialog names the time only for a suspiciously fast solve, and shows honest numbers", () => {
   assert.match(hero, /const FAST_SOLVE_S = 30/)
-  assert.match(hero, /if \(started > 0 && seconds <= FAST_SOLVE_S\) setFastSeconds\(seconds\)/)
+  assert.match(hero, /if \(first && startedRef\.current > 0 && seconds <= FAST_SOLVE_S\) setFastSeconds\(seconds\)/)
   assert.match(hero, /fastSeconds === null \? t\("landing\.warmup\.modalText"\) : t\("landing\.warmup\.modalFast", \{ seconds: fastSeconds \}\)/)
-  assert.match(hero, /<RollStat from=\{0\} to=\{TOTAL - RANK\.place\} active=\{modal\} \/>/) // the Ukrainian "overtook" word = the demo table itself
+  assert.match(hero, /<RollStat from=\{0\} to=\{TOTAL - PLACES\[count\]\} active=\{modal\} \/>/) // the Ukrainian "overtook" word = the demo table itself
   assert.match(rating, /export function burst\(points: number\): Promise<void> \{\s*if \(reducedMotion\(\)\) return Promise\.resolve\(\)/) // no burst with reduced motion
   assert.match(hero, /setCard\(false\)\s*await burst\(WARM\.points\)\s*setModal\(true\)/) // one message: the card closes, then the dialog
   assert.doesNotMatch(rating, /Math\.random/)

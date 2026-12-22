@@ -28,6 +28,20 @@ export function deriveHosts(domain: string): Hosts {
   }
 }
 
+/**
+ * The Domain attribute the shared cookies (theme, consent, sign-in hint) may carry on this page: the base domain on the
+ * platform's own hosts, none anywhere else (localhost, an IP, a preview host). A cookie whose Domain does not cover the
+ * page's host is dropped by the browser, so off the platform's domain they are host-only cookies instead.
+ */
+export function cookieDomainFor(hostname: string, domain: string): string | undefined {
+  return hostname === domain || hostname.endsWith(`.${domain}`) ? domain : undefined
+}
+
+/** cookieDomainFor for the current page (browser only). */
+export function pageCookieDomain(): string | undefined {
+  return typeof location === "undefined" ? undefined : cookieDomainFor(location.hostname, hosts().cookieDomain)
+}
+
 export function hosts(): Hosts {
   const domain = process.env.NEXT_PUBLIC_DOMAIN
   if (!domain) throw new Error("NEXT_PUBLIC_DOMAIN is required")

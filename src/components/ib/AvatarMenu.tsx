@@ -3,7 +3,11 @@
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react"
 import { ChevronDown, Check } from "lucide-react"
 import { THEME_OPTIONS, useThemeChoice } from "./ThemeSwitch"
-import { t } from "@/i18n/t"
+import { useI18n } from "@/i18n/I18nProvider"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { LOCALES, pathInLocale } from "@/i18n/t"
+import { keepScroll } from "@/lib/keepScroll"
 import "@/styles/ds/components/avatar.css"
 import "@/styles/ds/components/dropdown-menu.css"
 import "@/styles/account-menu.css"
@@ -30,6 +34,8 @@ export function AvatarMenu({
   navigation: AvatarMenuItem[]
   items: AvatarMenuEntry[]
 }) {
+  const { t, locale } = useI18n()
+  const pathname = usePathname() || "/"
   const [open, setOpen] = useState(false)
   const [themeExpanded, setThemeExpanded] = useState(false)
   const [themeChoice, selectTheme] = useThemeChoice()
@@ -158,6 +164,19 @@ export function AvatarMenu({
           }}>
             {THEME_OPTIONS.map(({ value, icon: Icon, label }) => <button key={value} type="button" role="menuitemradio" aria-checked={themeChoice === value} className="ib-menu__item ib-account-theme-option" onClick={() => { selectTheme(value); setOpen(false); btnRef.current?.focus() }}><span className="ib-account-theme-option__check">{themeChoice === value && <Check aria-hidden="true" />}</span><Icon aria-hidden="true" />{t(label)}</button>)}
           </div>}
+          {/* Language: one of many, so the chosen item carries the filled dot (a reserved left column). Each language is
+              named in itself; a choice is a navigation to the same page in that language. */}
+          <hr className="ib-menu__sep" />
+          <div role="group" aria-label={t("landing.lang.groupLabel")}>
+            <div className="ib-menu__label" aria-hidden="true">{t("landing.lang.groupLabel")}</div>
+            {LOCALES.map((l) => (
+              <Link key={l} role="menuitemradio" aria-checked={l === locale} className="ib-menu__item" href={pathInLocale(pathname, l)} lang={l} hrefLang={l} scroll={false}
+                onClick={() => { keepScroll(); setOpen(false); btnRef.current?.focus() }}>
+                <span className="account-menu__dot" aria-hidden="true" />
+                <span className="account-menu__label">{t(`landing.lang.${l}`)}</span>
+              </Link>
+            ))}
+          </div>
           {items.map((it, i) => <Fragment key={i}>{it === "divider" ? <hr className="ib-menu__sep" /> : item(it)}</Fragment>)}
         </div>
       </div>
