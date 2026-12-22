@@ -74,6 +74,11 @@
     "unit": "days",
     "kind": "for"
   },
+  "SensitiveAnswers": {
+    "value": 30,
+    "unit": "days",
+    "kind": "for"
+  },
   "Analytics": {
     "value": 14,
     "unit": "months",
