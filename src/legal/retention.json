@@ -64,6 +64,16 @@
     "unit": "days",
     "kind": "upTo"
   },
+  "FairPlayTexts": {
+    "value": 30,
+    "unit": "days",
+    "kind": "for"
+  },
+  "FairPlayReadAfterDecision": {
+    "value": 7,
+    "unit": "days",
+    "kind": "for"
+  },
   "Analytics": {
     "value": 14,
     "unit": "months",
