@@ -64,8 +64,9 @@ button.hc-tile.is-solved:hover{border-color:var(--ib-ok)}
 button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3px}
 
 /* the mini rating: a caption and a fixed stack of rows (nothing shifts). A row keeps its DOM place and travels to
-   its rank (--hc-i); the own team sits below a dashed hairline. Kept 520px wide: the window bleeds off the right edge. */
-.hc-rk{height:var(--hc-feed-h);max-width:520px;border-top:1px solid var(--ib-line);padding-top:10px}
+   its rank (--hc-i); the own team sits below a dashed hairline. As wide as the board; only the bleeding window keeps it
+   inside the page column (below). */
+.hc-rk{height:var(--hc-feed-h);border-top:1px solid var(--ib-line);padding-top:10px}
 .hc-rk__cap{margin:0;height:18px;line-height:18px;font-size:var(--ib-fs-12);color:var(--ib-faint)}
 .hc-rk__list{position:relative;height:calc((var(--hc-rk-rows) + 1) * var(--hc-rk-h) + 9px);margin-top:4px}
 .hc-rk__row{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:20px auto minmax(0,1fr) auto;gap:10px;align-items:center;height:var(--hc-rk-h);padding:0 8px;
@@ -155,6 +156,10 @@ button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3
    The mask sits on the window, not on .hc: a mask clips to its box, and the open card hangs below the window. */
 @media (min-width:981px) and (max-width:1367px){
   .hc-win{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+  /* the rating does not bleed: it ends at the edge of the page column (the window's 80px margin, border and padding
+     taken off), so its points stay on screen */
+  .hc{container-type:inline-size}
+  .hc-rk{max-width:calc(100cqi - 103px)}
 }
 /* wide screens: the board ends where the page column ends (the right edge of the navbar's content, the «Увійти» button):
    hero column + 8px + 752px = the gutter plus the 1320px column. No bleed, no fade. */

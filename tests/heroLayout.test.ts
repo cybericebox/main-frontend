@@ -13,6 +13,11 @@ test("the bleeding hero window fades out instead of clipping mid-word", () => {
   assert.match(hero, /@media \(min-width:981px\) and \(max-width:1367px\)\{\s*\.hc-win\{[^}]*mask-image:linear-gradient/)
 })
 
+test("the live rating ends where the tiles end; the bleeding window keeps it in the page column", () => {
+  assert.doesNotMatch(hero, /^\.hc-rk\{[^}]*max-width/m)
+  assert.match(hero, /@media \(min-width:981px\) and \(max-width:1367px\)\{[\s\S]*?\.hc-rk\{max-width:calc\(100cqi - 103px\)\}\s*\}/)
+})
+
 test("the cookie settings link keeps a 24px target (44px on touch)", () => {
   assert.match(consent, /\.cb-consent-link\{[^}]*min-height:24px/)
   assert.match(consent, /pointer:coarse\)\{\.cb-consent-link\{min-height:44px/)
