@@ -501,7 +501,7 @@
   "signOut.done": "You have signed out",
   "signOut.failed": "Could not sign out. Try again.",
   "consent.functional.title": "Functional",
-  "consent.functional.text": "Remember conveniences: that you are signed in, your last email address, read messages, form drafts, table layouts.",
+  "consent.functional.text": "Remember conveniences: that you are signed in, your last email address, read messages, table layouts.",
   "landing.labs.hint": "Hint: check which ports the server listens on.",
   "landing.faq.a6hl": "Flags are checked on the server",
   "landing.labs.mode": "Mode",
