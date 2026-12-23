@@ -58,7 +58,8 @@ export function SiteHeader({ home }: { home: boolean }) {
         </>
       ) : null}
       {up && me ? (
-        <div className="ib-head-tools">
+        /* another account starts its bell and menu from nothing */
+        <div key={me.Email} className="ib-head-tools">
           <InboxButton />
           <HeaderAccount me={me} catalog={catalog} />
         </div>

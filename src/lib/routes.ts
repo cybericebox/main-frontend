@@ -21,6 +21,11 @@ export function resolveRoute(path: readonly string[] | undefined): Route | null 
   return segments.length === 1 && doc ? { locale, page: doc } : null
 }
 
+/** The page an address path shows, or null when there is none. */
+export function pageAt(pathname: string): Page | null {
+  return resolveRoute(pathname.split("/").filter(Boolean))?.page ?? null
+}
+
 /** Every path that exists (generateStaticParams): each page in each language. */
 export function allPaths(): string[][] {
   return LOCALES.flatMap((locale) => {
