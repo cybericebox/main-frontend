@@ -34,6 +34,8 @@ export function Navbar({
   const moreId = `${baseId}-more`
   const panelId = `${baseId}-panel`
 
+  // The links change their addresses between the landing and the documents: the menus are wired again then.
+  const addresses = links.map((link) => link.href).join(" ")
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -212,7 +214,7 @@ export function Navbar({
       document.removeEventListener("keydown", onDocKey)
       document.removeEventListener("click", onDocClick)
     }
-  }, [t])
+  }, [t, addresses])
 
   return (
     <header ref={rootRef} className="ib-navbar ib-navbar--platform">
