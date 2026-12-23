@@ -13,6 +13,7 @@ import { GeistMono } from "geist/font/mono"
 import { ApiProvider } from "@/components/ApiProvider"
 import { Analytics } from "@/components/site/Analytics"
 import { TooltipClamp } from "@/components/ib/TooltipClamp"
+import { OverflowTipLayer } from "@/components/ib/OverflowTipLayer"
 import { ChunkRecovery } from "@/components/ChunkRecovery"
 import { CHUNK_RECOVERY_BOOT_SCRIPT } from "@/lib/chunkRecovery"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
@@ -62,6 +63,7 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
                 </I18nProvider>
                 {/* keeps ds tooltips inside the viewport on narrow screens */}
                 <TooltipClamp />
+                <OverflowTipLayer />
             </body>
         </html>
     );
