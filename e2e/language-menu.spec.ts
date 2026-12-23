@@ -13,19 +13,20 @@ async function signedIn(page: Page) {
 }
 
 for (const [path, current, other, otherPath] of [["/", "Українська", "English", "/en/"], ["/en/", "English", "Українська", "/"]] as const) {
-  test(`${path}: the profile menu has a «Мова / Language» group, the current language marked`, async ({ page }) => {
+  test(`${path}: the account menu offers the language, the current one marked`, async ({ page }) => {
     await signedIn(page)
     await page.goto(path)
-    await page.locator(".ib-avatar-btn").click()
-    const group = page.getByRole("group", { name: "Мова / Language" })
+    await page.locator("button.ib-head-avatar").click()
+    const label = current === "English" ? "Language" : "Мова"
+    await page.getByRole("menuitem", { name: new RegExp(`^${label}`) }).click()
+    const group = page.getByRole("group", { name: label })
     await expect(group).toBeVisible()
     await expect(group.getByRole("menuitemradio")).toHaveCount(2)
     await expect(group.getByRole("menuitemradio", { name: current })).toHaveAttribute("aria-checked", "true")
     await expect(group.getByRole("menuitemradio", { name: other })).toHaveAttribute("aria-checked", "false")
     // the filled dot sits on the chosen item only
-    const dot = (name: string) => group.getByRole("menuitemradio", { name }).locator(".account-menu__dot").evaluate((el) => getComputedStyle(el, "::before").backgroundColor)
-    expect(await dot(current)).not.toBe("rgba(0, 0, 0, 0)")
-    expect(await dot(other)).toBe("rgba(0, 0, 0, 0)")
+    await expect(group.getByRole("menuitemradio", { name: current }).locator(".ib-head-menu__dot > span")).toHaveCount(1)
+    await expect(group.getByRole("menuitemradio", { name: other }).locator(".ib-head-menu__dot > span")).toHaveCount(0)
     await group.getByRole("menuitemradio", { name: other }).click()
     await expect(page).toHaveURL(new RegExp(`${otherPath}$`))
   })

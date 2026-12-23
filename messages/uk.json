@@ -18,7 +18,7 @@
   "inbox.unreadItem": "Нове",
   "inbox.close": "Закрити вхідні",
   "inbox.open": "Відкрити",
-  "inbox.readAll": "Позначити прочитаним",
+  "inbox.readAll": "Прочитати все",
   "inbox.markRead": "Позначити прочитаним",
   "inbox.empty": "Немає сповіщень",
   "inbox.loadError": "Не вдалося завантажити вхідні повідомлення.",
@@ -622,5 +622,7 @@
   "landing.faq.a3l1": "GitHub",
   "landing.faq.a2l2": "напишіть нам",
   "landing.faq.a7privacy": "Політики конфіденційності",
-  "landing.faq.a7terms": "Умов використання"
+  "landing.faq.a7terms": "Умов використання",
+  "inbox.unreadItemSr": "Непрочитане: ",
+  "accountMenu.label": "Меню облікового запису"
 }

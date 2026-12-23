@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { apiGet } from "@/api/client"
 import { isAdminTier, type Me } from "@/lib/auth"
-import { catalogAllowed } from "@/lib/accountMenu"
+import { catalogAllowed } from "@/components/header/accountLinks"
 
 /**
  * Whether the exercise catalog opens for this user: admin-tier, or staff of at

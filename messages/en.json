@@ -18,7 +18,7 @@
   "inbox.unreadItem": "New",
   "inbox.close": "Close inbox",
   "inbox.open": "Open",
-  "inbox.readAll": "Mark as read",
+  "inbox.readAll": "Mark all as read",
   "inbox.markRead": "Mark as read",
   "inbox.empty": "No notifications",
   "inbox.loadError": "Could not load notifications.",
@@ -622,5 +622,7 @@
   "landing.faq.a3l1": "GitHub",
   "landing.faq.a2l2": "write to us",
   "landing.faq.a7privacy": "Privacy Policy",
-  "landing.faq.a7terms": "Terms of Use"
+  "landing.faq.a7terms": "Terms of Use",
+  "inbox.unreadItemSr": "Unread: ",
+  "accountMenu.label": "Account menu"
 }
