@@ -1,12 +1,11 @@
-// The account menu: one order in every app (no "Home"), the current app's link hidden,
-// then the cookie settings and sign-out, each after a divider.
+// The platform links of the account menu: one order in every app (no "Home"), the current app's link hidden.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 
 // Dynamic path: node runs the .ts source directly, tsc doesn't resolve it.
-const source = "../src/lib/accountMenu.ts"
-const { accountLinks, accountMenu, catalogAllowed } = await import(source) as typeof import("../src/lib/accountMenu")
-type AccountApp = import("../src/lib/accountMenu").AccountApp
+const source = "../src/components/header/accountLinks.ts"
+const { accountLinks, catalogAllowed } = await import(source) as typeof import("../src/components/header/accountLinks")
+type AccountApp = import("../src/components/header/accountLinks").AccountApp
 
 const origins = {
   id: "https://id.cybericebox.local",
@@ -22,11 +21,6 @@ test("keeps one order and hides the current app", () => {
   assert.deepEqual(keys("id"), ["admin", "exercises"])
   assert.deepEqual(keys("admin"), ["profile", "exercises"])
   assert.deepEqual(keys("exercises"), ["profile", "admin"])
-})
-
-test("ends with a divider, the cookie settings, a divider and sign-out", () => {
-  const menu = accountMenu("main", everyone, origins).map((entry) => (entry.kind === "link" ? entry.key : entry.kind))
-  assert.deepEqual(menu, ["profile", "admin", "exercises", "divider", "cookies", "divider", "signOut"])
 })
 
 test("shows admin and catalog links only to allowed users", () => {

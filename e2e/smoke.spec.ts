@@ -48,7 +48,7 @@ test.describe("static landing — API down", () => {
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
     const nav = page.locator(".ib-navbar")
     await expect(nav.getByRole("link", { name: "Увійти" })).toHaveCount(1)
-    await expect(nav.locator(".ib-avatar-btn")).toHaveCount(0)
+    await expect(nav.locator(".ib-head-avatar")).toHaveCount(0)
     // hero: "Try the warm-up" + "Labs"; the warm-up card is closed until opened
     await expect(page.locator(".pl-hero a:not(dialog a)")).toHaveCount(1)
     await expect(page.locator(".pl-hero").getByRole("link", { name: "Лабораторії" })).toHaveAttribute("href", "#labs")
@@ -394,7 +394,7 @@ test.describe("with API — requires local dev-env", () => {
   test.fixme("signed-in user sees the avatar menu", async ({ page }) => {
     // NOTE: establish a session first (sign in on id) before navigating to the apex.
     await page.goto("/")
-    const avatar = page.locator(".ib-navbar .ib-avatar-btn")
+    const avatar = page.locator(".ib-navbar .ib-head-avatar")
     await expect(avatar).toBeVisible()
     await avatar.click()
     await expect(page.getByRole("menuitem", { name: "Профіль" })).toBeVisible()
@@ -403,7 +403,7 @@ test.describe("with API — requires local dev-env", () => {
 
   test.fixme("sign-out returns to the landing signed-out", async ({ page }) => {
     await page.goto("/")
-    await page.locator(".ib-navbar .ib-avatar-btn").click()
+    await page.locator(".ib-navbar .ib-head-avatar").click()
     await page.getByRole("menuitem", { name: "Вийти" }).click()
     await expect(page.locator(".ib-navbar").getByRole("link", { name: "Увійти" })).toBeVisible()
   })
