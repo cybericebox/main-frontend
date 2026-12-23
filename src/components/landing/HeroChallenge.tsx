@@ -94,6 +94,7 @@ export function HeroChallenge() {
   const { t, tRich } = useI18n()
   const [url, setUrl] = useState(SSR_URL)
   const [value, setValue] = useState("")
+  // a message key, so it follows the language
   const [error, setError] = useState("")
   const [checking, setChecking] = useState(false)
   const [card, setCard] = useState(false)
@@ -253,20 +254,20 @@ export function HeroChallenge() {
     const task = cardTaskRef.current
     if (checking || solvedRef.current.includes(task)) return
     const v = value.trim()
-    if (!v) return setError(t("landing.warmup.empty"))
+    if (!v) return setError("landing.warmup.empty")
     // the flag of the lab demo one screen down (labScene.FLAG, the one place it is defined): copied, not solved
     if (v === DEMO_FLAG) {
       console.info(smiling(t("landing.console.demoFlag"), SMILE))
-      return setError(t("landing.warmup.demoFlag"))
+      return setError("landing.warmup.demoFlag")
     }
     setChecking(true)
     const found = await sha256Hex(v)
       .then((h) => taskOfHash(h))
       .catch(() => undefined) // no WebCrypto (insecure context) — cannot verify
     setChecking(false)
-    if (!found) return setError(t("landing.warmup.wrong"))
+    if (!found) return setError("landing.warmup.wrong")
     // the flag of another warm-up: right shape, wrong task
-    if (found !== task) return setError(t("landing.warmup.otherTask"))
+    if (found !== task) return setError("landing.warmup.otherTask")
     setError("")
     // the time is kept in memory only (never in storage): it needs no consent and ends with the page
     const first = solvedRef.current.length === 0
@@ -395,7 +396,7 @@ export function HeroChallenge() {
                 if (error) setError("")
               }}
             />
-            {error && <p id="warmup-error" className="hc-card__field-error" role="alert">{error}</p>}
+            {error && <p id="warmup-error" className="hc-card__field-error" role="alert">{t(error)}</p>}
           </div>
           <Button type="submit" variant="primary" aria-disabled={checking || undefined} aria-busy={checking || undefined}>
               {/* both labels share one cell, so the button keeps the width of the longer one */}

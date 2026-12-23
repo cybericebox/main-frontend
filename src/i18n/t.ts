@@ -3,7 +3,8 @@
 // messages/en.json (en defines the canonical key set). The site is prerendered once per language:
 //   - the instance DEFAULT language (build-time env NEXT_PUBLIC_DEFAULT_LOCALE, uk when unset) is served at /;
 //   - the other language is served under its own prefix (/en/ when the default is uk).
-// Server components call createI18n(locale); client components read the locale from I18nProvider (useT()).
+// Components read the language from I18nProvider (useI18n(), useT()): on the pages of the site it follows the address, so
+// a switch changes the texts in place. createI18n(locale) is for what is made outside the tree (metadata).
 // The module-level t()/tRich()/tSegments() are bound to the default language: pages that exist in one language only
 // (legal documents, error pages) use them.
 // Copy both catalogs to other apps per the DS sync procedure (see README).
@@ -29,6 +30,11 @@ export const OTHER_LOCALE: Locale = DEFAULT_LOCALE === "uk" ? "en" : "uk"
 /** Path prefix of a locale: "" for the default language, "/en" for the other one. */
 export function localePrefix(locale: Locale): string {
   return locale === DEFAULT_LOCALE ? "" : `/${locale}`
+}
+
+/** The language of an address of the site: the prefixed one, or the default. */
+export function localeOfPath(pathname: string): Locale {
+  return pathname === `/${OTHER_LOCALE}` || pathname.startsWith(`/${OTHER_LOCALE}/`) ? OTHER_LOCALE : DEFAULT_LOCALE
 }
 
 /** Home path of a locale: «/» or «/en/». */

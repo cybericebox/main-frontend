@@ -8,7 +8,7 @@ import { pageCookieDomain } from "@/lib/hosts"
 export const LANGUAGE_COOKIE = "cib_lang"
 const MAX_AGE = 60 * 60 * 24 * 365
 
-/** Keep the choice for a year; the switcher itself is a link to the same page in that language. */
+/** Keep the choice for a year; the switcher shows the same page in that language (lib/switchLanguage). */
 export function rememberLanguage(locale: Locale): void {
   const secure = location.protocol === "https:" ? "; Secure" : ""
   const domain = pageCookieDomain()

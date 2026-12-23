@@ -20,7 +20,8 @@ export function Accordion({
   return (
     <div className={cls}>
       {items.map((it, i) => (
-        <details key={it.q} className="ib-accordion__item" open={i === defaultOpen} name={name}>
+        // eslint-disable-next-line @eslint-react/no-array-index-key -- a fixed list: the texts change with the language, the open state stays
+        <details key={i} className="ib-accordion__item" open={i === defaultOpen} name={name}>
           <summary className="ib-accordion__q">
             {it.q}
             <Icon name="plus" className="ib-accordion__icon" />

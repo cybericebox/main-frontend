@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const modulePath = "@/i18n/t"
-const { createI18n, DEFAULT_LOCALE, OTHER_LOCALE, localeHome, localePrefix, parseLocale, ogLocale, pathInLocale } = (await import(modulePath)) as typeof import("../src/i18n/t")
+const { createI18n, DEFAULT_LOCALE, OTHER_LOCALE, localeHome, localePrefix, parseLocale, ogLocale, pathInLocale, localeOfPath } = (await import(modulePath)) as typeof import("../src/i18n/t")
 
 const ROOT = join(import.meta.dirname, "..")
 const catalog = (lang: string) => JSON.parse(readFileSync(join(ROOT, `messages/${lang}.json`), "utf8")) as Record<string, string>
@@ -64,7 +64,7 @@ test("every lab feature row has its label and text in both catalogs", () => {
 
 test("the language switch links every language to its own page, with no redirect by browser language", () => {
   const sw = readFileSync(join(ROOT, "src/components/site/LangSwitch.tsx"), "utf8")
-  assert.match(sw, /href=\{pathInLocale\(pathname, l\)\}/)
+  assert.match(sw, /href=\{l === locale \? undefined : pathInLocale\(pathname, l\)\}/)
   assert.match(sw, /hrefLang=\{l\}/)
   // the footer only (and the profile menu): nothing in the header bar or the phone menu panel
   assert.doesNotMatch(readFileSync(join(ROOT, "src/components/site/SiteHeader.tsx"), "utf8"), /LangSwitch|panelExtra/)
@@ -95,14 +95,22 @@ test("shared cookies carry the base domain only on the platform's own hosts", as
   assert.equal(cookieDomainFor("evilcybericebox.example", "cybericebox.example"), undefined)
 })
 
-test("one root layout serves every page in both languages, so switching the language is a client-side navigation", () => {
+test("switching the language changes the address and the texts in place: nothing is loaded or mounted anew", () => {
   const layout = readFileSync(join(ROOT, "src/app/[[...path]]/layout.tsx"), "utf8")
   assert.match(layout, /dynamicParams = false/)
   assert.match(layout, /allPaths\(\)/)
-  assert.match(layout, /<RootShell locale=\{route\?\.locale \?\? DEFAULT_LOCALE\}>/)
-  const sw = readFileSync(join(ROOT, "src/components/site/LangSwitch.tsx"), "utf8")
-  assert.match(sw, /<Link href=\{pathInLocale\(pathname, l\)\}[^>]*scroll=\{false\}/)
-  assert.match(readFileSync(join(ROOT, "src/components/ib/AvatarMenu.tsx"), "utf8"), /<Link key=\{l\} role="menuitemradio"[^]*?scroll=\{false\}/)
+  assert.match(layout, /<RootShell locale=\{route\?\.locale \?\? DEFAULT_LOCALE\} followPath>/)
+  // no router navigation: it would mount the whole page again
+  for (const file of ["src/components/site/LangSwitch.tsx", "src/components/ib/AvatarMenu.tsx"]) {
+    const source = readFileSync(join(ROOT, file), "utf8")
+    assert.match(source, /switchLanguage\(event, l\)/, file)
+    assert.doesNotMatch(source, /next\/link|router\./, file)
+  }
+  assert.match(readFileSync(join(ROOT, "src/lib/switchLanguage.ts"), "utf8"), /window\.history\.pushState/)
+  assert.equal(localeOfPath("/"), DEFAULT_LOCALE)
+  assert.equal(localeOfPath(`/${OTHER_LOCALE}`), OTHER_LOCALE)
+  assert.equal(localeOfPath(`/${OTHER_LOCALE}/privacy/`), OTHER_LOCALE)
+  assert.equal(localeOfPath(`/${OTHER_LOCALE}x/`), DEFAULT_LOCALE)
 })
 
 test("routes: the default language at «/», the other under its prefix, every page in both", async () => {

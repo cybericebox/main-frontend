@@ -1,5 +1,8 @@
+"use client"
+
 import Link from "next/link"
-import { createI18n, has, localePrefix, richText, type Locale } from "@/i18n/t"
+import { has, localePrefix, richText } from "@/i18n/t"
+import { useI18n } from "@/i18n/I18nProvider"
 import { Accordion } from "@/components/ib/Accordion"
 import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/links"
 
@@ -9,8 +12,8 @@ import { CONTACT_EMAIL, SOURCE_URL } from "@/lib/links"
 // {terms} (aNprivacy / aNterms) link to the legal pages of the current language.
 export const FAQ_COUNT = 8
 
-export function Faq({ locale }: { locale: Locale }) {
-  const { t } = createI18n(locale)
+export function Faq() {
+  const { t, locale } = useI18n()
   const items = Array.from({ length: FAQ_COUNT }, (_, n) => n + 1).map((i) => {
     const link = (key: string, href: string, external: boolean) =>
       has(key) ? (

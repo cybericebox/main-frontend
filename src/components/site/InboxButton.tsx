@@ -18,7 +18,7 @@ import { Tooltip } from "@/components/ib/Tooltip"
 
 import { apiGet, apiPatch, apiPost } from "@/api/client"
 import { localizedError } from "@/i18n/apiError"
-import { useT } from "@/i18n/I18nProvider"
+import { useI18n } from "@/i18n/I18nProvider"
 import type { I18n } from "@/i18n/t"
 import { NotificationMessageCard } from "./NotificationMessageCard"
 import { NotificationPopIn, popInDuration } from "./NotificationPopIn"
@@ -62,13 +62,15 @@ function EventLabel({ name }: { name?: string | null }) {
   return <span className="max-w-[60%] shrink-0 truncate rounded bg-soft px-1.5 py-0.5 text-xs font-medium text-dim">{name}</span>
 }
 
-function resolvedLine(item: Message, t: I18n["t"]): string {
+const dateLocale = (locale: I18n["locale"]) => (locale === "uk" ? "uk-UA" : "en-GB")
+
+function resolvedLine(item: Message, { t, locale }: Pick<I18n, "t" | "locale">): string {
   const name = resolverName(item)
-  return t(resolutionKey(item.Resolution, name !== ""), { name, time: formatInboxTime(item.ResolvedAt ?? "") })
+  return t(resolutionKey(item.Resolution, name !== ""), { name, time: formatInboxTime(item.ResolvedAt ?? "", new Date(), dateLocale(locale)) })
 }
 
 export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}) {
-  const t = useT()
+  const { t, locale } = useI18n()
   const eventId = event?.id
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<InboxTab>("all")
@@ -81,7 +83,8 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
   // null = the backend has no categories yet: the dropdown shows only "All".
   const [counts, setCounts] = useState<InboxCounts | null>(null)
   const [otherEvents, setOtherEvents] = useState(0)
-  const [error, setError] = useState("")
+  // what failed, not its text: the line follows the language
+  const [error, setError] = useState<"" | "inbox.readError" | { err: unknown }>("")
   // A failed data load (list / poll): shown as the shared LoadError in the list area, never as a bar. `error` above is for actions only.
   const [loadFailure, setLoadFailure] = useState<{ error: unknown } | null>(null)
   const [resolving, setResolving] = useState<string | null>(null)
@@ -292,7 +295,7 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
       announceRead()
       return true
     } catch {
-      setError(t("inbox.readError"))
+      setError("inbox.readError")
       return false
     }
   }
@@ -307,7 +310,7 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
   async function resolve(item: Message) {
     setError("")
     setResolving(item.ID)
-    let failure = ""
+    let failure: { err: unknown } | undefined
     try {
       await apiPost(`/api/notifications/inbox/${encodeURIComponent(item.ID)}/resolve`, {})
       if (countsRef.current) applyCounts(countsAfterResolve(countsRef.current, item))
@@ -317,7 +320,7 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
       announceRead()
     } catch (err) {
       // 30217 not found, 20218 not resolvable by hand, 70219 already resolved: show why, then the current state.
-      failure = localizedError(err)
+      failure = { err }
     }
     setResolving(null)
     await refresh()
@@ -342,7 +345,7 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
       // Category totals come from the server; the poll corrects the bell right away.
       if (current !== "all") pollNowRef.current()
     } catch {
-      setError(t("inbox.readError"))
+      setError("inbox.readError")
     }
   }
 
@@ -389,7 +392,7 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
           </div>
         </div>}
         {tabs.length === 0 && <div className="shrink-0 border-b border-line" />}
-        {error && <p role="alert" className="mx-3 mt-3 rounded-md bg-[var(--ib-danger-bg)] p-2 text-xs text-[var(--ib-danger)]">{error}</p>}
+        {error && <p role="alert" className="mx-3 mt-3 rounded-md bg-[var(--ib-danger-bg)] p-2 text-xs text-[var(--ib-danger)]">{typeof error === "string" ? t(error) : localizedError(error.err, locale)}</p>}
         <div ref={scrollAreaRef} id="inbox-tabpanel" role={tabs.length ? "tabpanel" : undefined} aria-labelledby={tabs.length ? `inbox-tab-${tab}` : undefined} className="flex min-h-0 flex-col overflow-y-auto">
           {/* loading and empty share one centered box of the same height, so nothing jumps */}
           {loading || loadFailure || items.length === 0 ? <div className="flex min-h-48 flex-1 items-center justify-center">{loading ? <BrandLoading label={t("common.loading")} /> : loadFailure ? <LoadError message={t("inbox.loadError")} error={loadFailure.error} compact onRetry={() => { setLoading(true); void refresh() }} /> : <EmptyState message={emptyMessage} />}</div> : <ul className="divide-y divide-line">{items.map((item, index) => {
@@ -403,8 +406,8 @@ export function InboxButton({ defaultTab = "all", event }: InboxButtonProps = {}
                 unread={unreadItem} needsAction={needsAction(item)} compact
                 timestamp={<span className="flex min-w-0 items-center justify-between gap-2">
                   {resolved
-                    ? <Tooltip content={formatInboxTime(item.CreatedAt)} align="start" className="min-w-0">{(describedBy) => <span className="min-w-0 truncate" aria-describedby={describedBy}>{resolvedLine(item, t)}</span>}</Tooltip>
-                    : <time dateTime={item.CreatedAt} className="min-w-0 truncate">{formatInboxTime(item.CreatedAt)}</time>}
+                    ? <Tooltip content={formatInboxTime(item.CreatedAt, new Date(), dateLocale(locale))} align="start" className="min-w-0">{(describedBy) => <span className="min-w-0 truncate" aria-describedby={describedBy}>{resolvedLine(item, { t, locale })}</span>}</Tooltip>
+                    : <time dateTime={item.CreatedAt} className="min-w-0 truncate">{formatInboxTime(item.CreatedAt, new Date(), dateLocale(locale))}</time>}
                   {!event && <EventLabel name={item.EventName} />}
                 </span>}
                 actions={href || unreadItem || canResolve(item) ? <>

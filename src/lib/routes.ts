@@ -1,8 +1,8 @@
 import { DEFAULT_LOCALE, LOCALES, OTHER_LOCALE, type Locale } from "@/i18n/t"
 
 // The pages of the site, one route for all of them (app/[[...path]]): the landing and the four legal documents, each in
-// both languages. The default language lives at «/», the other under its prefix («/en/»). One route means one root
-// layout, so switching the language is a client-side navigation, not a page load.
+// both languages. The default language lives at «/», the other under its prefix («/en/»). Switching the language only changes
+// the address (lib/switchLanguage).
 export const LEGAL_DOCS = ["privacy", "terms", "cookies", "security"] as const
 export type LegalDocName = (typeof LEGAL_DOCS)[number]
 export type Page = "home" | LegalDocName
