@@ -29,10 +29,6 @@
 .hc-seg button{display:inline-flex;cursor:pointer;font-family:inherit;background:transparent;align-items:center;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--ib-r);font-size:var(--ib-fs-13);font-weight:var(--ib-w-medium);color:var(--ib-dim);white-space:nowrap}
 .hc-seg button:focus-visible{outline:2px solid var(--ib-action);outline-offset:2px}
 .hc-seg button.is-on{background:var(--ib-raised);border-color:var(--ib-line);color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
-.hc-select{display:flex;align-items:center;gap:8px;flex:none;height:36px;min-width:180px;padding:0 10px;border:1px solid var(--ib-line);border-radius:var(--ib-r);background:var(--ib-raised);font-size:var(--ib-fs-13);color:var(--ib-ink)}
-.hc-select>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hc-select small{font-size:inherit;color:var(--ib-faint)}
-.hc-select svg{flex:none;width:14px;height:14px;color:var(--ib-dim)}
 
 /* tile: name + difficulty on the left, points behind a hairline on the right, a lab mark in the corner.
    Open = brand mass, solved = green with the points earned. */
@@ -177,7 +173,6 @@ button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3
 @media (max-width:640px){
   .hc{--hc-rows-top:142px;--hc-tile-h:88px;--hc-rows:4;--hc-rk-rows:3}
   .hc-win{height:auto}
-  .hc-select{display:none}
   .hc-rk__row[data-rank="3"]{opacity:0}
   .hc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hc-tile{grid-template-columns:minmax(0,1fr) 56px;gap:6px;padding:8px 9px}
