@@ -144,8 +144,8 @@ export function AvatarMenu({
       <div className="ib-menu account-menu" id={menuId} hidden={!open} onKeyDown={onMenuKey}>
         {/* the name/e-mail header is not a menu item, so it stays outside role=menu */}
         <div className="ib-menu__head account-menu__identity">
-          <b title={name}>{name}</b>
-          <span title={email}>{email}</span>
+          <b data-overflow-tip={name}>{name}</b>
+          <span data-overflow-tip={email}>{email}</span>
         </div>
         <div className="ib-menu__list" role="menu" aria-label={t("account.menu", { name })}>
           <hr className="ib-menu__sep" />
