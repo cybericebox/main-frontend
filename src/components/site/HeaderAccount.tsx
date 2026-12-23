@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation"
 
 import { mediaUrl } from "@/api/client"
-import { AccountMenu } from "@/components/header/AccountMenu"
-import { accountLinks } from "@/components/header/accountLinks"
+import { AccountMenu } from "@/components/user-menus/AccountMenu"
+import { accountLinks } from "@/components/user-menus/accountLinks"
 import { useI18n } from "@/i18n/I18nProvider"
 import { localePrefix } from "@/i18n/t"
 import { isAdminTier, type Me } from "@/lib/auth"
@@ -14,7 +14,7 @@ import { initials } from "@/lib/initials"
 import { ADMIN_ORIGIN, EXERCISES_ORIGIN, ID_ORIGIN } from "@/lib/links"
 import { signOutNow } from "@/lib/signOut"
 
-// What the landing shows in the shared account menu (components/header). "Sign out" calls the API directly (no
+// What the landing shows in the shared account menu (components/user-menus). "Sign out" calls the API directly (no
 // confirmation page, no hop to the ID site); the notice shows on this page.
 export function HeaderAccount({ me, catalog }: { me: Me; catalog: boolean }) {
   const { t, locale } = useI18n()

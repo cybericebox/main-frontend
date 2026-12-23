@@ -15,12 +15,12 @@ import { ID_ORIGIN, SIGN_IN_URI } from "@/lib/links"
 import { useCatalogAccess } from "@/lib/useCatalogAccess"
 import { landingLinks } from "./sections"
 import { SiteBanners } from "./SiteBanners"
-import "@/components/header/header.css"
+import "@/components/user-menus/user-menus.css"
 import "@/styles/ds/components/avatar.css"
 
 // Anonymous visitors never need the inbox, the account menu, their libraries or the HTML sanitizer.
 // Keep the existing signed-in condition below and load that UI only when it is rendered.
-const InboxButton = dynamic(() => import("@/components/header/InboxButton").then((module) => module.InboxButton), {
+const InboxButton = dynamic(() => import("@/components/user-menus/InboxButton").then((module) => module.InboxButton), {
   // The bell never shows a loader: it stands in its final place (same box, same icon) and the badge arrives with the data.
   loading: () => <span aria-hidden="true" className="ib-head ib-head-btn"><Bell size={18} strokeWidth={2} /></span>,
 })
@@ -30,7 +30,7 @@ const HeaderAccount = dynamic(() => import("./HeaderAccount").then((module) => m
 
 // Platform navbar. Actions depend on the API probe (lib/useApi): absent while
 // pending/down (their slot keeps its width), "Sign in" for anonymous visitors,
-// the bell and the account menu (components/header, the same on every site) for signed-in users.
+// the bell and the account menu (components/user-menus, the same on every site) for signed-in users.
 export function SiteHeader({ home }: { home: boolean }) {
   const { t, locale } = useI18n()
   const { status, me } = useApi()
@@ -59,7 +59,7 @@ export function SiteHeader({ home }: { home: boolean }) {
       ) : null}
       {up && me ? (
         /* another account starts its bell and menu from nothing */
-        <div key={me.Email} className="ib-head-tools">
+        <div key={me.Email} className="flex items-center gap-3">
           <InboxButton />
           <HeaderAccount me={me} catalog={catalog} />
         </div>

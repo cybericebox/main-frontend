@@ -69,8 +69,8 @@ test("the language switch links every language to its own page, with no redirect
   // the footer only (and the profile menu): nothing in the header bar or the phone menu panel
   assert.doesNotMatch(readFileSync(join(ROOT, "src/components/site/SiteHeader.tsx"), "utf8"), /LangSwitch|panelExtra/)
   assert.match(readFileSync(join(ROOT, "src/components/site/SiteFooter.tsx"), "utf8"), /langSwitch=\{<LangSwitch \/>/)
-  // the account menu offers the same languages as one-of-many items (the shared header core marks the chosen one)
-  const menu = readFileSync(join(ROOT, "src/components/header/site.tsx"), "utf8")
+  // the account menu offers the same languages as one-of-many items (the shared user menus marks the chosen one)
+  const menu = readFileSync(join(ROOT, "src/components/user-menus/site.tsx"), "utf8")
   assert.match(menu, /options: LOCALES\.map/)
   assert.match(menu, /changeLanguage\(value as Locale\)/)
   const all = ["src/components/site/SiteHeader.tsx", "src/components/site/RootShell.tsx", "src/components/ib/Footer.tsx", "src/components/site/SiteFooter.tsx"].map((f) => readFileSync(join(ROOT, f), "utf8")).join("\n")
@@ -101,7 +101,7 @@ test("switching the language changes the address and the texts in place: nothing
   assert.match(layout, /allPaths\(\)/)
   assert.match(layout, /<RootShell locale=\{route\?\.locale \?\? DEFAULT_LOCALE\} followPath>/)
   // no router navigation: it would mount the whole page again
-  for (const file of ["src/components/site/LangSwitch.tsx", "src/components/header/site.tsx"]) {
+  for (const file of ["src/components/site/LangSwitch.tsx", "src/components/user-menus/site.tsx"]) {
     const source = readFileSync(join(ROOT, file), "utf8")
     assert.match(source, /switchLanguage\(event, l\)|changeLanguage\(value as Locale\)/, file)
     assert.doesNotMatch(source, /next\/link|router\./, file)

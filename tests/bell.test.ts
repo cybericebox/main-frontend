@@ -13,12 +13,12 @@ test("inbox bell placeholder renders the bell icon, not the crest loader", () =>
 })
 
 test("the inbox button itself keeps the bell icon while data loads", () => {
-  const inbox = read("src/components/header/InboxButton.tsx")
+  const inbox = read("src/components/user-menus/InboxButton.tsx")
   const trigger = inbox.slice(inbox.indexOf("<Popover.Trigger"), inbox.indexOf("</Popover.Trigger>"))
   assert.match(trigger, /<Bell /)
   assert.doesNotMatch(trigger, /<Loader/)
 })
 
 test("row actions stay above the stretched card link", () => {
-  assert.match(read("src/components/header/header.css"), /\.ib-head \.ib-head-card__actions>button\{position:relative;z-index:1\}/)
+  assert.match(read("src/components/user-menus/user-menus.css"), /\.ib-head \.ib-head-card__actions>button\{position:relative;z-index:1\}/)
 })
