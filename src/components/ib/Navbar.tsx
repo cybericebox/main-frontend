@@ -225,8 +225,10 @@ export function Navbar({
         </a>
         <nav className="ib-navbar__nav" aria-label={t("landing.nav.sections")}>
           <ul className="ib-navbar__tabs">
-            {links.map((l) => (
-              <li key={l.href}>
+            {links.map((l, i) => (
+              // a fixed list: on a switch of language the address of a link changes, its place does not
+              // eslint-disable-next-line @eslint-react/no-array-index-key
+              <li key={i}>
                 <a className="ib-navbar__link" href={l.href}>
                   {l.label}
                 </a>
@@ -256,8 +258,9 @@ export function Navbar({
         </div>
       </div>
       <nav className="ib-navbar__panel" id={panelId} aria-label={t("landing.nav.menu")}>
-        {links.map((l) => (
-          <a key={l.href} href={l.href}>
+        {links.map((l, i) => (
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- as above
+          <a key={i} href={l.href}>
             {l.label}
           </a>
         ))}

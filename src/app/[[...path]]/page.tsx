@@ -10,11 +10,10 @@ import { SiteHeader } from "@/components/site/SiteHeader"
 import { SiteFooter } from "@/components/site/SiteFooter"
 import { landingMetadata, legalMetadata } from "@/lib/metadata"
 import { resolveRoute, type Page as PageName } from "@/lib/routes"
-import type { Locale } from "@/i18n/t"
 
 type Props = { params: Promise<{ path?: string[] }> }
 
-const SCREENS: Record<Exclude<PageName, "home">, (props: { locale: Locale }) => React.ReactElement> = {
+const SCREENS: Record<Exclude<PageName, "home">, () => React.ReactElement> = {
   privacy: PrivacyScreen,
   terms: TermsScreen,
   cookies: CookiesScreen,
@@ -32,15 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const route = resolveRoute((await params).path)
   if (!route) notFound()
-  const { locale, page } = route
+  const { page } = route
   const Screen = page === "home" ? null : SCREENS[page]
   return (
     <>
       <SiteHeader home={page === "home"} />
       <main id="main" tabIndex={-1}>
-        {Screen ? <Screen locale={locale} /> : <LandingPage locale={locale} />}
+        {Screen ? <Screen /> : <LandingPage />}
       </main>
-      <SiteFooter locale={locale} />
+      <SiteFooter />
     </>
   )
 }

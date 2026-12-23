@@ -20,10 +20,11 @@ import { LANGUAGE_BOOT_SCRIPT, redirectsByChoice } from "@/lib/language"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
 import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
-import { ScrollRestore } from "@/components/site/ScrollRestore"
+import { SkipLink } from "@/components/site/SkipLink"
+import { DocumentLocale } from "@/components/site/DocumentLocale"
 import { API_ENABLED } from "@/lib/links"
 import { I18nProvider } from "@/i18n/I18nProvider"
-import { createI18n, type Locale } from "@/i18n/t"
+import type { Locale } from "@/i18n/t"
 
 // Browser chrome follows the navbar surface (--ib-surface per theme).
 export const VIEWPORT: Viewport = {
@@ -35,8 +36,7 @@ export const VIEWPORT: Viewport = {
 
 // The HTML shell shared by both root layouts (app/(site): the default language; app/[lang]: the other one): theme boot,
 // API probe (optional: the landing renders without the API). Navbar/Footer come from the layouts below the root.
-export function RootShell({ locale, children }: Readonly<{ locale: Locale; children: React.ReactNode }>) {
-    const { t } = createI18n(locale)
+export function RootShell({ locale, followPath = false, children }: Readonly<{ locale: Locale; followPath?: boolean; children: React.ReactNode }>) {
     return (
         // data-theme is set by the boot script before hydration — hence suppressHydrationWarning.
         <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" data-api-enabled={API_ENABLED} suppressHydrationWarning>
@@ -56,12 +56,11 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
             {/* Browser extensions can add attributes to body before React hydrates. */}
             <body suppressHydrationWarning>
                 <ChunkRecovery />
-                {/* first in the tab order: jumps over the navbar to <main id="main"> */}
-                <a className="ib-skip" href="#main">{t("a11y.skip")}</a>
-                <I18nProvider locale={locale}>
+                <I18nProvider locale={locale} followPath={followPath}>
+                    <SkipLink />
+                    {followPath && <DocumentLocale />}
                     <ApiProvider>{children}</ApiProvider>
                     <SignedOutNotice />
-                    <ScrollRestore />
                     {/* the consent panel is always mounted ("Cookie settings"); GA loads only when configured */}
                     <Analytics gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
                 </I18nProvider>

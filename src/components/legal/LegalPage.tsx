@@ -1,5 +1,8 @@
+"use client"
+
 import * as React from "react"
-import { createI18n, has, localePrefix, richText, type I18n, type Locale } from "@/i18n/t"
+import { has, localePrefix, richText, type I18n } from "@/i18n/t"
+import { useI18n } from "@/i18n/I18nProvider"
 import { legalNbsp } from "@/i18n/typo"
 import { fillRetention } from "@/legal/retention"
 import { PRIVACY_EMAIL, SECURITY_EMAIL } from "@/lib/links"
@@ -121,8 +124,8 @@ function cookieName(text: string): { names: string[]; note: string | null } {
   return { names: (match?.[1] ?? text).split(", "), note: match?.[2] ?? null }
 }
 
-export function LegalPage({ doc, locale }: { doc: LegalDoc; locale: Locale }) {
-  const i18n = createI18n(locale)
+export function LegalPage({ doc }: { doc: LegalDoc }) {
+  const i18n = useI18n()
   const { t, tRich } = i18n
   const sections = count((i) => `legal.${doc}.s${i}.heading`)
   return (

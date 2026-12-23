@@ -10,14 +10,17 @@ import errorsUk from "../../messages/errors.uk.json"
 import errorsEn from "../../messages/errors.en.json"
 import { ApiError } from "@/api/client"
 import { errorMessageChoice } from "./errorMessage"
-import { t } from "./t"
+import { createI18n, DEFAULT_LOCALE, type Locale } from "./t"
 
 const uk = errorsUk as Record<string, string>
 const en = errorsEn as Record<string, string>
 
-export function localizedError(err: unknown): string {
+export function localizedError(err: unknown, locale: Locale = DEFAULT_LOCALE): string {
+  const { t } = createI18n(locale)
   if (!(err instanceof ApiError)) return t("error.generic")
-  const choice = errorMessageChoice(err, (key) => Boolean(uk[key] ?? en[key]))
-  if ("catalog" in choice) return uk[choice.catalog] ?? en[choice.catalog]
+  // English is the base of every language; the Ukrainian overrides are for Ukrainian only
+  const own: Record<string, string> = locale === "uk" ? uk : {}
+  const choice = errorMessageChoice(err, (key) => Boolean(own[key] ?? en[key]))
+  if ("catalog" in choice) return own[choice.catalog] ?? en[choice.catalog]
   return "vars" in choice ? t(choice.key, choice.vars) : t(choice.key)
 }

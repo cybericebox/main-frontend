@@ -4,11 +4,9 @@ import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent as Rea
 import { ChevronDown, Check } from "lucide-react"
 import { THEME_OPTIONS, useThemeChoice } from "./ThemeSwitch"
 import { useI18n } from "@/i18n/I18nProvider"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { LOCALES, pathInLocale } from "@/i18n/t"
-import { keepScroll } from "@/lib/keepScroll"
-import { rememberLanguage } from "@/lib/language"
+import { switchLanguage } from "@/lib/switchLanguage"
 import "@/styles/ds/components/avatar.css"
 import "@/styles/ds/components/dropdown-menu.css"
 import "@/styles/account-menu.css"
@@ -150,7 +148,9 @@ export function AvatarMenu({
         </div>
         <div className="ib-menu__list" role="menu" aria-label={t("account.menu", { name })}>
           <hr className="ib-menu__sep" />
-          {navigation.map((entry) => <Fragment key={entry.href}>{item(entry)}</Fragment>)}
+          {/* a fixed list: an address may carry the page (return_to) or its language, its place does not change */}
+          {/* eslint-disable-next-line @eslint-react/no-array-index-key */}
+          {navigation.map((entry, i) => <Fragment key={i}>{item(entry)}</Fragment>)}
           {navigation.length > 0 && <hr className="ib-menu__sep" />}
           <button ref={themeTriggerRef} type="button" role="menuitem" className="ib-menu__item ib-account-theme" aria-expanded={themeExpanded} aria-controls={themeChoicesId}
             onClick={() => setThemeExpanded((value) => !value)}
@@ -166,16 +166,16 @@ export function AvatarMenu({
             {THEME_OPTIONS.map(({ value, icon: Icon, label }) => <button key={value} type="button" role="menuitemradio" aria-checked={themeChoice === value} className="ib-menu__item ib-account-theme-option" onClick={() => { selectTheme(value); setOpen(false); btnRef.current?.focus() }}><span className="ib-account-theme-option__check">{themeChoice === value && <Check aria-hidden="true" />}</span><Icon aria-hidden="true" />{t(label)}</button>)}
           </div>}
           {/* Language: one of many, so the chosen item carries the filled dot (a reserved left column). Each language is
-              named in itself; a choice is a navigation to the same page in that language. */}
+              named in itself; a choice keeps the page and changes its texts and address. */}
           <hr className="ib-menu__sep" />
           <div role="group" aria-label={t("landing.lang.groupLabel")}>
             <div className="ib-menu__label" aria-hidden="true">{t("landing.lang.groupLabel")}</div>
             {LOCALES.map((l) => (
-              <Link key={l} role="menuitemradio" aria-checked={l === locale} className="ib-menu__item" href={pathInLocale(pathname, l)} lang={l} hrefLang={l} scroll={false}
-                onClick={() => { rememberLanguage(l); keepScroll(); setOpen(false); btnRef.current?.focus() }}>
+              <a key={l} role="menuitemradio" aria-checked={l === locale} className="ib-menu__item" href={pathInLocale(pathname, l)} lang={l} hrefLang={l}
+                onClick={(event) => { switchLanguage(event, l); setOpen(false); btnRef.current?.focus() }}>
                 <span className="account-menu__dot" aria-hidden="true" />
                 <span className="account-menu__label">{t(`landing.lang.${l}`)}</span>
-              </Link>
+              </a>
             ))}
           </div>
           {items.map((it, i) => <Fragment key={i}>{it === "divider" ? <hr className="ib-menu__sep" /> : item(it)}</Fragment>)}

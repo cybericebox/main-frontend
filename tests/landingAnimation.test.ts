@@ -103,7 +103,7 @@ test("competition ends with a flag and a step up; training ends with every step 
 
 test("the warm-up recognises the demo flag and says it was copied, in both catalogs", () => {
   assert.match(hero, /import \{ FLAG as DEMO_FLAG \} from "\.\/labScene"/)
-  assert.match(hero, /if \(v === DEMO_FLAG\) \{\s*console\.info\(smiling\(t\("landing\.console\.demoFlag"\), SMILE\)\)\s*return setError\(t\("landing\.warmup\.demoFlag"\)\)/)
+  assert.match(hero, /if \(v === DEMO_FLAG\) \{\s*console\.info\(smiling\(t\("landing\.console\.demoFlag"\), SMILE\)\)\s*return setError\("landing\.warmup\.demoFlag"\)/)
   assert.equal([...read("src/components/landing/labScene.ts").matchAll(/ICE\{p1v0t/g)].length, 1) // defined once
   for (const cat of [uk, en]) for (const key of ["landing.warmup.demoFlag", "landing.console.demoFlag"]) assert.ok(cat[key], key)
 })

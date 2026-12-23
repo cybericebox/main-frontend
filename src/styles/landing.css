@@ -72,10 +72,10 @@ html{scroll-behavior:smooth}
 .pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
 .pl-lang a{color:var(--ib-dim);text-decoration:none}
 .pl-lang a:hover{color:var(--ib-ink);text-decoration:underline}
-.pl-lang__current{color:var(--ib-ink);font-weight:var(--ib-w-semibold)}
+.pl-lang .pl-lang__current{color:var(--ib-ink);font-weight:var(--ib-w-semibold);text-decoration:none}
 .ib-mass .pl-lang,.ib-mass .pl-lang a{color:var(--ib-on-brand-2)}
 .ib-mass .pl-lang a:hover{color:var(--ib-on-brand)}
-.ib-mass .pl-lang__current{color:var(--ib-on-brand)}
+.ib-mass .pl-lang .pl-lang__current{color:var(--ib-on-brand)}
 
 /* labs */
 .pl-labs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start}
