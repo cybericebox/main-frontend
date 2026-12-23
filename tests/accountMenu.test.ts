@@ -3,9 +3,9 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 
 // Dynamic path: node runs the .ts source directly, tsc doesn't resolve it.
-const source = "../src/components/header/accountLinks.ts"
-const { accountLinks, catalogAllowed } = await import(source) as typeof import("../src/components/header/accountLinks")
-type AccountApp = import("../src/components/header/accountLinks").AccountApp
+const source = "../src/components/user-menus/accountLinks.ts"
+const { accountLinks, catalogAllowed } = await import(source) as typeof import("../src/components/user-menus/accountLinks")
+type AccountApp = import("../src/components/user-menus/accountLinks").AccountApp
 
 const origins = {
   id: "https://id.cybericebox.local",

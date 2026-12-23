@@ -6,9 +6,9 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 // Dynamic path: node runs the .ts source directly, tsc doesn't resolve it.
-const source = "../src/components/header/inboxModel.ts"
-const inbox = await import(source) as typeof import("../src/components/header/inboxModel")
-type Message = import("../src/components/header/inboxModel").InboxMessage
+const source = "../src/components/user-menus/inboxModel.ts"
+const inbox = await import(source) as typeof import("../src/components/user-menus/inboxModel")
+type Message = import("../src/components/user-menus/inboxModel").InboxMessage
 
 const ROOT = join(import.meta.dirname, "..")
 const messages = (lang: string) => JSON.parse(readFileSync(join(ROOT, "messages", `${lang}.json`), "utf8")) as Record<string, string>
