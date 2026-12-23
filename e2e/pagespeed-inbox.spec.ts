@@ -46,6 +46,8 @@ test("signed-in inbox loads, opens by keyboard, sanitizes, and works after page 
     if (path !== "/") {
       await page.getByRole("link", { name: "Політика конфіденційності", exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`${path}$`))
+      // the new page takes the focus to its content; a window opened before that would be dismissed by it
+      await expect(page.locator("#main")).toBeFocused()
     }
     const button = page.locator(".ib-navbar").getByRole("button", { name: /Вхідні/ })
     await expect(button).toBeVisible()

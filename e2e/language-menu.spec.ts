@@ -25,8 +25,9 @@ for (const [path, current, other, otherPath] of [["/", "Українська", "
     await expect(group.getByRole("menuitemradio", { name: current })).toHaveAttribute("aria-checked", "true")
     await expect(group.getByRole("menuitemradio", { name: other })).toHaveAttribute("aria-checked", "false")
     // the filled dot sits on the chosen item only
-    await expect(group.getByRole("menuitemradio", { name: current }).locator(".ib-head-menu__dot > span")).toHaveCount(1)
-    await expect(group.getByRole("menuitemradio", { name: other }).locator(".ib-head-menu__dot > span")).toHaveCount(0)
+    const dot = (name: string) => group.getByRole("menuitemradio", { name }).locator(".ib-head-menu__dot").evaluate((el) => getComputedStyle(el, "::before").width)
+    expect(await dot(current)).toBe("8px")
+    expect(await dot(other)).not.toBe("8px")
     await group.getByRole("menuitemradio", { name: other }).click()
     await expect(page).toHaveURL(new RegExp(`${otherPath}$`))
   })
