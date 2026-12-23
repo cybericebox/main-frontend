@@ -16,6 +16,7 @@ import { TooltipClamp } from "@/components/ib/TooltipClamp"
 import { OverflowTipLayer } from "@/components/ib/OverflowTipLayer"
 import { ChunkRecovery } from "@/components/ChunkRecovery"
 import { CHUNK_RECOVERY_BOOT_SCRIPT } from "@/lib/chunkRecovery"
+import { LANGUAGE_BOOT_SCRIPT, redirectsByChoice } from "@/lib/language"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
 import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
@@ -40,6 +41,9 @@ export function RootShell({ locale, children }: Readonly<{ locale: Locale; child
         // data-theme is set by the boot script before hydration — hence suppressHydrationWarning.
         <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" data-api-enabled={API_ENABLED} suppressHydrationWarning>
             <head>
+                {/* static constant, first: another language was chosen, so nothing of this page needs to run */}
+                {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
+                {redirectsByChoice(locale) && <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} />}
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
                 <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_BOOT_SCRIPT }} />
                 {/* static constant, no user input — runs before paint to avoid a light flash */}

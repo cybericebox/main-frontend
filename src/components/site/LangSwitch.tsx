@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation"
 import { useI18n } from "@/i18n/I18nProvider"
 import { LOCALES, pathInLocale } from "@/i18n/t"
 import { keepScroll } from "@/lib/keepScroll"
+import { rememberLanguage } from "@/lib/language"
 
 // The language switch (footer): «Українська · English», each language named in itself (no flags: a flag is a country,
 // not a language). The current language is the marked item (not a link); the other one is a link to the same page in
 // that language. Both languages live in one root layout, so the link is a client-side navigation: no page load, the
-// scroll position stays. Without script it is an ordinary link. No cookie, no guess from the browser language.
+// scroll position stays. Without script it is an ordinary link. The choice is remembered for every site of the platform (lib/language).
 export function LangSwitch() {
   const { t, locale } = useI18n()
   const pathname = usePathname() || "/"
@@ -23,7 +24,7 @@ export function LangSwitch() {
               {t(`landing.lang.${l}`)}
             </span>
           ) : (
-            <Link href={pathInLocale(pathname, l)} lang={l} hrefLang={l} scroll={false} onClick={keepScroll}>
+            <Link href={pathInLocale(pathname, l)} lang={l} hrefLang={l} scroll={false} onClick={() => { rememberLanguage(l); keepScroll() }}>
               {t(`landing.lang.${l}`)}
             </Link>
           )}
