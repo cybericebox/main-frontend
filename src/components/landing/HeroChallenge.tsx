@@ -2,7 +2,7 @@
 
 import { functionalAllowed } from "@/lib/consent"
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react"
-import { ChevronDown, Network, Tag } from "lucide-react"
+import { Network } from "lucide-react"
 import { Button, buttonClass } from "@/components/ib/Button"
 import { Icon } from "@/components/ib/Icon"
 import { Modal } from "@/components/ib/Modal"
@@ -487,13 +487,6 @@ export function HeroChallenge() {
                     </button>
                   ))}
                 </div>
-                <span className="hc-select" aria-hidden="true">
-                  <Tag aria-hidden="true" />
-                  <span>
-                    <small>{t("landing.ch.group")}</small> {t("landing.ch.allGroups")}
-                  </span>
-                  <ChevronDown aria-hidden="true" />
-                </span>
               </div>
               <div className="hc-tiles" data-filter={filter}>
                 {visible.length === 0 ? (
