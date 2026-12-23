@@ -8,6 +8,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { LOCALES, pathInLocale } from "@/i18n/t"
 import { keepScroll } from "@/lib/keepScroll"
+import { rememberLanguage } from "@/lib/language"
 import "@/styles/ds/components/avatar.css"
 import "@/styles/ds/components/dropdown-menu.css"
 import "@/styles/account-menu.css"
@@ -171,7 +172,7 @@ export function AvatarMenu({
             <div className="ib-menu__label" aria-hidden="true">{t("landing.lang.groupLabel")}</div>
             {LOCALES.map((l) => (
               <Link key={l} role="menuitemradio" aria-checked={l === locale} className="ib-menu__item" href={pathInLocale(pathname, l)} lang={l} hrefLang={l} scroll={false}
-                onClick={() => { keepScroll(); setOpen(false); btnRef.current?.focus() }}>
+                onClick={() => { rememberLanguage(l); keepScroll(); setOpen(false); btnRef.current?.focus() }}>
                 <span className="account-menu__dot" aria-hidden="true" />
                 <span className="account-menu__label">{t(`landing.lang.${l}`)}</span>
               </Link>
