@@ -23,7 +23,9 @@ export function rememberLanguage(locale: Locale): void {
 export const LANGUAGE_BOOT_SCRIPT = `(function(){try{var l=window.location,p=l.pathname;if(/^\\/${OTHER_LOCALE}(\\/|$)/.test(p))return;if(!/(?:^|; )${LANGUAGE_COOKIE}=${OTHER_LOCALE}(?:;|$)/.test(document.cookie))return;window.stop();l.replace("/${OTHER_LOCALE}"+p+l.search+l.hash)}catch(e){}})()`
 
 const other = createI18n(OTHER_LOCALE).t
-const LOST_TITLE = JSON.stringify(other("meta.pageTitle", { page: other("error.notFound") }))
+/** A text as a literal inside an inline script: nothing in it can end the script element or the line. */
+const inScript = (text: string) => JSON.stringify(text).replace(/[<>/\u2028\u2029]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`)
+const LOST_TITLE = inScript(other("meta.pageTitle", { page: other("error.notFound") }))
 
 /**
  * In the head of the one 404 file, which is prerendered in the default language: at a prefixed address its texts are
