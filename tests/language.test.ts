@@ -34,6 +34,18 @@ test("no choice, Ukrainian or an English address stay where they are", () => {
   for (const path of ["/en", "/en/", "/en/privacy/"]) assert.equal(boot(path, "cib_lang=en"), undefined)
 })
 
+test("the 404 file hides its texts at a prefixed address until they are in that language", () => {
+  for (const [path, hidden] of [["/en", true], ["/en/nope/", true], ["/nope/", false], ["/english/", false]] as const) {
+    const attributes = new Set<string>()
+    const html = { setAttribute: (name: string) => { attributes.add(name) }, removeAttribute: (name: string) => { attributes.delete(name) } }
+    let later = () => {}
+    new Function("window", "document", "setTimeout", language.LANGUAGE_PENDING_SCRIPT)({ location: { pathname: path } }, { documentElement: html }, (run: () => void) => { later = run })
+    assert.equal(attributes.has("data-lang-pending"), hidden, path)
+    later() // the scripts of the page never ran: the texts show anyway
+    assert.equal(attributes.size, 0, path)
+  }
+})
+
 test("the address is always of this site", () => {
   assert.equal(new URL(boot("https://cookies.example.test//evil.test/", "cib_lang=en")!, "https://cookies.example.test").host, "cookies.example.test")
 })

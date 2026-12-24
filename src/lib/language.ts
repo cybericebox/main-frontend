@@ -22,5 +22,12 @@ export function rememberLanguage(locale: Locale): void {
  */
 export const LANGUAGE_BOOT_SCRIPT = `(function(){try{var l=window.location,p=l.pathname;if(/^\\/${OTHER_LOCALE}(\\/|$)/.test(p))return;if(!/(?:^|; )${LANGUAGE_COOKIE}=${OTHER_LOCALE}(?:;|$)/.test(document.cookie))return;window.stop();l.replace("/${OTHER_LOCALE}"+p+l.search+l.hash)}catch(e){}})()`
 
+/**
+ * In the head of the one 404 file, which is prerendered in the default language: at a prefixed address its texts are
+ * hidden until the screen shows them in the language of the address (the attribute goes then, see LostPage, or after a
+ * few seconds if the scripts never run).
+ */
+export const LANGUAGE_PENDING_SCRIPT = `(function(){try{if(!/^\\/${OTHER_LOCALE}(\\/|$)/.test(window.location.pathname))return;var d=document.documentElement;d.setAttribute("data-lang-pending","");setTimeout(function(){d.removeAttribute("data-lang-pending")},4000)}catch(e){}})()`
+
 /** Whether the pages of this language carry the script. */
 export const redirectsByChoice = (locale: Locale): boolean => locale === DEFAULT_LOCALE
