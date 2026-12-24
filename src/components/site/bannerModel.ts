@@ -13,6 +13,9 @@ export type SiteBanner = {
   Kind?: BannerKind
   Title?: string
   Text: string
+  // The English copy of a personal banner; empty or absent when there is none.
+  TitleEn?: string
+  TextEn?: string
   LinkURL?: string
   LinkLabel?: string
   Level?: string
@@ -74,6 +77,11 @@ export function rememberDismissed(banner: SiteBanner, storage: StorageLike | nul
   }
 }
 
+/** The text in the language of the interface; without an English copy, as written. */
+export function bannerText(banner: Pick<SiteBanner, "Text" | "TextEn">, english: boolean): string {
+  return (english && banner.TextEn) || banner.Text
+}
+
 /** Tolerant parse of the response: anything that is not a list of banners with text yields nothing.
  *  A personal banner with an empty Text falls back to its Title. */
 export function parseBanners(data: unknown): SiteBanner[] {
@@ -82,7 +90,7 @@ export function parseBanners(data: unknown): SiteBanner[] {
   for (const item of data) {
     if (!item || typeof item !== "object" || typeof item.ID !== "string" || typeof item.Text !== "string") continue
     if (item.Text !== "") out.push(item as SiteBanner)
-    else if (item.Kind === "personal" && typeof item.Title === "string" && item.Title !== "") out.push({ ...item, Text: item.Title } as SiteBanner)
+    else if (item.Kind === "personal" && typeof item.Title === "string" && item.Title !== "") out.push({ ...item, Text: item.Title, TextEn: item.TextEn || item.TitleEn } as SiteBanner)
   }
   return out
 }

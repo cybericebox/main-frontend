@@ -6,10 +6,10 @@ import { X } from "lucide-react"
 import { apiGet, apiPatch } from "@/api/client"
 import { createBannerSync, type BannerHold } from "@/lib/pulseLoop"
 import { getPulseLoop, pulseScope } from "@/lib/pulse"
-import { useT } from "@/i18n/I18nProvider"
+import { useI18n, useT } from "@/i18n/I18nProvider"
 import { useApi } from "@/lib/useApi"
 import { Tooltip } from "@/components/ib/Tooltip"
-import { bannerHref, bannerLevel, dismissKey, isDismissed, parseBanners, rememberDismissed, type SiteBanner } from "./bannerModel"
+import { bannerHref, bannerLevel, bannerText, dismissKey, isDismissed, parseBanners, rememberDismissed, type SiteBanner } from "./bannerModel"
 import "@/styles/site-banner.css"
 import { keepBrand } from "@/i18n/brand"
 
@@ -17,11 +17,12 @@ type BannerRowProps = { banner: SiteBanner; onDismiss?: (banner: SiteBanner) => 
 
 function BannerRow({ banner, onDismiss, children }: BannerRowProps) {
   const t = useT()
+  const { locale } = useI18n()
   const href = bannerHref(banner.LinkURL)
   return (
     <div className={`ib-site-banner ib-site-banner--${bannerLevel(banner.Level)}`}>
       <p className="ib-site-banner__text">
-        {keepBrand(banner.Text)}
+        {keepBrand(bannerText(banner, locale === "en"))}
         {href ? <a className="ib-site-banner__link" href={href}>{keepBrand(banner.LinkLabel || t("siteBanner.more"))}</a> : null}
       </p>
       {children}
