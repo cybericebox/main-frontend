@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { RootShell } from "@/components/site/RootShell"
 import { DEFAULT_LOCALE, t } from "@/i18n/t"
 import { pageTitle } from "@/lib/metadata"
-import { NotFoundPage } from "@/components/site/ErrorPage"
+import { LostPage } from "@/components/site/LostPage"
 
 // The 404 of the whole site (the app has two root layouts, so no single layout can compose it): it brings its own
 // document through RootShell. A 404 is not the landing: its own title, no canonical, no social card.
@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: { absolute: pageTitle(t("error.notFou
 
 export default function GlobalNotFound() {
   return (
-    <RootShell locale={DEFAULT_LOCALE}>
-      <NotFoundPage />
+    <RootShell locale={DEFAULT_LOCALE} followLater>
+      <LostPage />
     </RootShell>
   )
 }

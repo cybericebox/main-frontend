@@ -78,3 +78,9 @@ html[data-signed-hint] .site-avatar-hint{display:inline-flex}
 .site-notice-region{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:200;max-width:calc(100vw - 32px);pointer-events:none}
 .site-notice{margin:0;padding:10px 16px;border:1px solid var(--ib-line);border-radius:var(--ib-r);background:var(--ib-surface);color:var(--ib-ink);font-size:var(--ib-fs-14)}
 .site-notice--danger{border-color:var(--ib-danger);color:var(--ib-danger)}
+
+/* an error screen inside the site: header, the message centred in what is left, footer */
+.site-framed{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.site-framed>main{flex:1 1 auto;display:flex;flex-direction:column}
+.site-framed>main:focus{outline:none}
+.site-framed__error{flex:1 1 auto;min-height:var(--ib-state-h,360px)}

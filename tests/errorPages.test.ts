@@ -37,10 +37,10 @@ function assertTranslated(keys: string[]) {
   }
 }
 
-test("error page: code line only with a code, footer only in page mode, h1 only in page mode", () => {
+test("error page: code line only with a code, footer only in page mode, h1 except in block mode", () => {
   const code = source("src/components/site/ErrorPage.tsx")
   assert.match(code, /code !== undefined && <p className="ib-error__ref">\{t\("error\.load\.code", \{ code \}\)\}<\/p>/)
-  assert.match(code, /mode === "page" \? "h1" : "h2"/)
+  assert.match(code, /mode === "block" \? "h2" : "h1"/)
   const [blockBranch, pageBranch] = code.split('if (mode === "block")')[1].split("return (\n    <div className=\"ib-error ib-error--page\">")
   assert.doesNotMatch(blockBranch, /ib-error__footer|crest/)
   assert.match(pageBranch, /<footer className="ib-error__footer">/)
@@ -64,7 +64,7 @@ test("error and global-error use the error page, retry the segment and log only 
   for (const file of ["src/components/site/RouteError.tsx", "src/app/global-error.tsx"]) {
     const code = source(file)
     assert.match(code, /^"use client"/, `${file} must be a client component`)
-    assert.match(code, /<ServerErrorPage onRetry=\{\(\) => installChunkRecovery\(window\)\.retry\(error, retry\)\} error=\{error\} \/>/)
+    assert.match(code, /<ServerErrorPage onRetry=\{\(\) => installChunkRecovery\(window\)\.retry\(error, retry\)\} error=\{error\}( mode=\{mode\})? \/>/)
     assert.match(code, /installChunkRecovery\(window\)\.recover\(error\)/)
     assert.match(code, /process\.env\.NODE_ENV !== "production"\) console\.error\(error\)/)
     assert.doesNotMatch(code, /error\.(message|stack)/, `${file} must not show error details`)
@@ -74,8 +74,21 @@ test("error and global-error use the error page, retry the segment and log only 
   assert.match(global, /readThemeChoice\(\)/)
   assert.deepEqual(tKeys("src/app/global-error.tsx"), ["error.page.title"])
   // the root layout re-exports the segment boundary; the 404 of the whole site is global-not-found
-  assert.match(source("src/app/[[...path]]/error.tsx"), /export default RouteError/)
-  assert.match(source("src/app/global-not-found.tsx"), /<NotFoundPage \/>/)
+  assert.match(source("src/app/[[...path]]/error.tsx"), /<ErrorFrame>\s*<RouteError \{\.\.\.props\} mode="frame" \/>/)
+  assert.match(source("src/app/global-not-found.tsx"), /<LostPage \/>/)
+})
+
+test("the route error and the 404 stand inside the site's header and footer", () => {
+  const frame = source("src/components/site/SiteFrame.tsx")
+  assert.match(frame, /<SiteHeader home=\{home\} \/>/)
+  assert.match(frame, /<SiteFooter \/>/)
+  // the landing and the legal documents use the same frame: there is one
+  assert.match(source("src/components/site/SitePages.tsx"), /<SiteFrame home=\{page === "home"\}>/)
+  assert.match(source("src/components/site/LostPage.tsx"), /<NotFoundPage mode="frame" \/>/)
+  // one file for every address: the language of the address is taken once the page is interactive
+  assert.match(source("src/app/global-not-found.tsx"), /followLater/)
+  // global-error cannot rely on anything of the site
+  assert.doesNotMatch(source("src/app/global-error.tsx"), /SiteFrame|SiteHeader/)
 })
 
 test("only the 500 page offers 'Report details': URL, time, message trimmed to 200, version", () => {
