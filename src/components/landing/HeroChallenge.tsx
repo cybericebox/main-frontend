@@ -491,7 +491,7 @@ export function HeroChallenge() {
               </div>
               <div className="hc-tiles" data-filter={filter}>
                 {visible.length === 0 ? (
-                  <EmptyState className="hc-tiles__empty" message={t("landing.ch.emptyOpen")} />
+                  <EmptyState picture="cards" className="hc-tiles__empty" message={t("landing.ch.emptyOpen")} />
                 ) : null}
                 {visible.map((slot) => {
                   if (slot.kind === "warm") {
