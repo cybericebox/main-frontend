@@ -39,8 +39,11 @@ test("the 404 file hides its texts at a prefixed address until they are in that 
     const attributes = new Set<string>()
     const html = { setAttribute: (name: string) => { attributes.add(name) }, removeAttribute: (name: string) => { attributes.delete(name) } }
     let later = () => {}
-    new Function("window", "document", "setTimeout", language.LANGUAGE_PENDING_SCRIPT)({ location: { pathname: path } }, { documentElement: html }, (run: () => void) => { later = run })
+    const document = { documentElement: Object.assign(html, { lang: "uk" }), title: "Сторінку не знайдено" }
+    new Function("window", "document", "setTimeout", language.LANGUAGE_PENDING_SCRIPT)({ location: { pathname: path } }, document, (run: () => void) => { later = run })
     assert.equal(attributes.has("data-lang-pending"), hidden, path)
+    assert.equal(document.title.replace(/\u00A0/g, " "), hidden ? "Page not found · Cyber ICE Box" : "Сторінку не знайдено", path)
+    assert.equal(document.documentElement.lang, hidden ? "en" : "uk", path)
     later() // the scripts of the page never ran: the texts show anyway
     assert.equal(attributes.size, 0, path)
   }

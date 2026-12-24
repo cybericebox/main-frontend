@@ -2,7 +2,7 @@
 // the theme. Only the switchers write it. Without a choice every address opens in its own language; the browser language is
 // never guessed, and crawlers (no cookie) see each language at its own address.
 
-import { DEFAULT_LOCALE, OTHER_LOCALE, type Locale } from "@/i18n/t"
+import { createI18n, DEFAULT_LOCALE, OTHER_LOCALE, type Locale } from "@/i18n/t"
 import { pageCookieDomain } from "@/lib/hosts"
 
 export const LANGUAGE_COOKIE = "cib_lang"
@@ -22,12 +22,16 @@ export function rememberLanguage(locale: Locale): void {
  */
 export const LANGUAGE_BOOT_SCRIPT = `(function(){try{var l=window.location,p=l.pathname;if(/^\\/${OTHER_LOCALE}(\\/|$)/.test(p))return;if(!/(?:^|; )${LANGUAGE_COOKIE}=${OTHER_LOCALE}(?:;|$)/.test(document.cookie))return;window.stop();l.replace("/${OTHER_LOCALE}"+p+l.search+l.hash)}catch(e){}})()`
 
+const other = createI18n(OTHER_LOCALE).t
+const LOST_TITLE = JSON.stringify(other("meta.pageTitle", { page: other("error.notFound") }))
+
 /**
  * In the head of the one 404 file, which is prerendered in the default language: at a prefixed address its texts are
- * hidden until the screen shows them in the language of the address (the attribute goes then, see LostPage, or after a
+ * hidden until the screen shows them in the language of the address; the tab title and the language of the document
+ * are set at once (the attribute goes then, see LostPage, or after a
  * few seconds if the scripts never run).
  */
-export const LANGUAGE_PENDING_SCRIPT = `(function(){try{if(!/^\\/${OTHER_LOCALE}(\\/|$)/.test(window.location.pathname))return;var d=document.documentElement;d.setAttribute("data-lang-pending","");setTimeout(function(){d.removeAttribute("data-lang-pending")},4000)}catch(e){}})()`
+export const LANGUAGE_PENDING_SCRIPT = `(function(){try{if(!/^\\/${OTHER_LOCALE}(\\/|$)/.test(window.location.pathname))return;var d=document.documentElement;d.lang="${OTHER_LOCALE}";d.setAttribute("data-lang-pending","");document.title=${LOST_TITLE};setTimeout(function(){d.removeAttribute("data-lang-pending")},4000)}catch(e){}})()`
 
 /** Whether the pages of this language carry the script. */
 export const redirectsByChoice = (locale: Locale): boolean => locale === DEFAULT_LOCALE
