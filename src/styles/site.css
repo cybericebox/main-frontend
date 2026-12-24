@@ -84,3 +84,6 @@ html[data-signed-hint] .site-avatar-hint{display:inline-flex}
 .site-framed>main{flex:1 1 auto;display:flex;flex-direction:column}
 .site-framed>main:focus{outline:none}
 .site-framed__error{flex:1 1 auto;min-height:var(--ib-state-h,360px)}
+/* global error whose header itself failed: a bare bar with the logo */
+.site-plain-bar{padding:var(--ib-4);border-bottom:1px solid var(--ib-line);background:var(--ib-surface);font-weight:var(--ib-w-semibold)}
+.site-plain-bar a{color:var(--ib-ink);text-decoration:none}
