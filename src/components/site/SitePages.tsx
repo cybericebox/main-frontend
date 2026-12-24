@@ -10,8 +10,7 @@ import { CookiesScreen } from "@/components/legal/CookiesScreen"
 import { PrivacyScreen } from "@/components/legal/PrivacyScreen"
 import { SecurityScreen } from "@/components/legal/SecurityScreen"
 import { TermsScreen } from "@/components/legal/TermsScreen"
-import { SiteHeader } from "@/components/site/SiteHeader"
-import { SiteFooter } from "@/components/site/SiteFooter"
+import { SiteFrame } from "@/components/site/SiteFrame"
 import { pageAt, type Page } from "@/lib/routes"
 
 const SCREENS: Record<Page, () => React.ReactNode> = {
@@ -85,12 +84,8 @@ export function SitePages({ initial }: { initial: Page }) {
   }, [pathname])
 
   return (
-    <>
-      <SiteHeader home={page === "home"} />
-      <main id="main" tabIndex={-1}>
-        <Screen />
-      </main>
-      <SiteFooter />
-    </>
+    <SiteFrame home={page === "home"}>
+      <Screen />
+    </SiteFrame>
   )
 }

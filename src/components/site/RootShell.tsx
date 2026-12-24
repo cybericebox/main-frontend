@@ -36,7 +36,7 @@ export const VIEWPORT: Viewport = {
 
 // The HTML shell shared by both root layouts (app/(site): the default language; app/[lang]: the other one): theme boot,
 // API probe (optional: the landing renders without the API). Navbar/Footer come from the layouts below the root.
-export function RootShell({ locale, followPath = false, children }: Readonly<{ locale: Locale; followPath?: boolean; children: React.ReactNode }>) {
+export function RootShell({ locale, followPath = false, followLater = false, children }: Readonly<{ locale: Locale; followPath?: boolean; followLater?: boolean; children: React.ReactNode }>) {
     return (
         // data-theme is set by the boot script before hydration — hence suppressHydrationWarning.
         <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" data-api-enabled={API_ENABLED} suppressHydrationWarning>
@@ -56,7 +56,7 @@ export function RootShell({ locale, followPath = false, children }: Readonly<{ l
             {/* Browser extensions can add attributes to body before React hydrates. */}
             <body suppressHydrationWarning>
                 <ChunkRecovery />
-                <I18nProvider locale={locale} followPath={followPath}>
+                <I18nProvider locale={locale} followPath={followPath} followLater={followLater}>
                     <SkipLink />
                     {followPath && <DocumentLocale />}
                     <ApiProvider>{children}</ApiProvider>

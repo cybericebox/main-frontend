@@ -59,6 +59,11 @@ export function pageTitle(page: string): string {
   return t("meta.pageTitle", { page })
 }
 
+/** pageTitle for a language other than the build's (a title written in the browser). */
+export function pageTitleIn(locale: Locale, page: string): string {
+  return createI18n(locale).t("meta.pageTitle", { page })
+}
+
 /** A legal document in one language: its own title and description, canonical on itself, hreflang to every language. */
 export function legalMetadata(doc: LegalDocName, locale: Locale): Metadata {
   const { t: tl } = createI18n(locale)

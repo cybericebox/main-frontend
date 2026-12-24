@@ -28,17 +28,19 @@ export function errorCode(error: unknown): number | undefined {
 }
 
 // DS error page (patterns/error-page): one column for every status. `page` = the shell could not render
-// (centred in the viewport + thin footer); `block` = only the content failed (column, no footer, no crest).
+// (centred in the viewport + thin footer); `block` = only the content failed (column, no footer, no crest);
+// `frame` = the whole screen between the site's header and footer (the column alone, centred between them).
+type Mode = "page" | "block" | "frame"
 export function ErrorPage({ status, title, body, actions, code, mode = "page" }: {
   status: number
   title: ReactNode
   body: string
   actions: ReactNode
   code?: number
-  mode?: "page" | "block"
+  mode?: Mode
 }) {
   const t = useT()
-  const Heading = mode === "page" ? "h1" : "h2"
+  const Heading = mode === "block" ? "h2" : "h1"
   const column = (
     <>
       {status === 404 ? <NotFoundPicture /> : <LoadErrorPicture />}
@@ -51,6 +53,13 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
   if (mode === "block") {
     return (
       <div className="ib-error ib-error--block ib-error--fill" role="alert">
+        <div className="ib-error__main">{column}</div>
+      </div>
+    )
+  }
+  if (mode === "frame") {
+    return (
+      <div className="ib-error site-framed__error">
         <div className="ib-error__main">{column}</div>
       </div>
     )
@@ -75,7 +84,7 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
   )
 }
 
-export function NotFoundPage({ mode }: { mode?: "page" | "block" }) {
+export function NotFoundPage({ mode }: { mode?: Mode }) {
   const t = useT()
   return (
     <ErrorPage
@@ -112,7 +121,7 @@ function ReportLink({ error }: { error?: unknown }) {
   return <a className="ib-link" href={href ?? feedbackHref(t("error.page.reportSubject", { app: t("feedback.app") }))}>{t("error.page.report")}</a>
 }
 
-export function ServerErrorPage({ onRetry, error, mode }: { onRetry: () => void; error?: unknown; mode?: "page" | "block" }) {
+export function ServerErrorPage({ onRetry, error, mode }: { onRetry: () => void; error?: unknown; mode?: Mode }) {
   const t = useT()
   return (
     <ErrorPage
