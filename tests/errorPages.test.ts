@@ -62,9 +62,12 @@ test("500 page shows catalog texts, retry and back; 404 shows home and back", ()
 
 test("error and global-error use the error page, retry the segment and log only in dev", () => {
   for (const file of ["src/components/site/RouteError.tsx", "src/app/global-error.tsx"]) {
+    const page = file.endsWith("global-error.tsx") ? "frame" : null
     const code = source(file)
     assert.match(code, /^"use client"/, `${file} must be a client component`)
-    assert.match(code, /<ServerErrorPage onRetry=\{\(\) => installChunkRecovery\(window\)\.retry\(error, retry\)\} error=\{error\}( mode=\{mode\})? \/>/)
+    assert.match(code, page
+      ? /<ServerErrorPage mode="frame" onRetry=\{\(\) => installChunkRecovery\(window\)\.retry\(error, retry\)\} error=\{error\} \/>/
+      : /<ServerErrorPage onRetry=\{\(\) => installChunkRecovery\(window\)\.retry\(error, retry\)\} error=\{error\} mode=\{mode\} \/>/)
     assert.match(code, /installChunkRecovery\(window\)\.recover\(error\)/)
     assert.match(code, /process\.env\.NODE_ENV !== "production"\) console\.error\(error\)/)
     assert.doesNotMatch(code, /error\.(message|stack)/, `${file} must not show error details`)
@@ -87,8 +90,11 @@ test("the route error and the 404 stand inside the site's header and footer", ()
   assert.match(source("src/components/site/LostPage.tsx"), /<NotFoundPage mode="frame" \/>/)
   // one file for every address: the language of the address is taken once the page is interactive
   assert.match(source("src/app/global-not-found.tsx"), /followLater/)
-  // global-error cannot rely on anything of the site
-  assert.doesNotMatch(source("src/app/global-error.tsx"), /SiteFrame|SiteHeader/)
+  // global-error stands in the same frame; if the frame itself throws, the plain bar with the logo stays
+  const failed = source("src/app/global-error.tsx")
+  assert.match(failed, /<ErrorFrame>\{failure\}<\/ErrorFrame>/)
+  assert.match(failed, /<FrameBoundary fallback=\{[\s\S]*<a href="\/"><Wordmark \/><\/a>/)
+  assert.match(source("src/components/FrameBoundary.tsx"), /getDerivedStateFromError/)
 })
 
 test("only the 500 page offers 'Report details': URL, time, message trimmed to 200, version", () => {
