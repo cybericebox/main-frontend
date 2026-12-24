@@ -75,7 +75,11 @@ test("error and global-error use the error page, retry the segment and log only 
   const global = source("src/app/global-error.tsx")
   assert.match(global, /<html /)
   assert.match(global, /readThemeChoice\(\)/)
-  assert.deepEqual(tKeys("src/app/global-error.tsx"), ["error.page.title"])
+  // global-error speaks the language of the address: the document, the tab title and the frame
+  assert.match(global, /localeOfPath\(window\.location\.pathname\)/)
+  assert.match(global, /lang=\{locale\}/)
+  assert.match(global, /<title>\{createI18n\(locale\)\.t\("error\.page\.title"\)\}<\/title>/)
+  assert.match(global, /<I18nProvider locale=\{locale\}>\s*<FrameBoundary/)
   // the root layout re-exports the segment boundary; the 404 of the whole site is global-not-found
   assert.match(source("src/app/[[...path]]/error.tsx"), /<ErrorFrame>\s*<RouteError \{\.\.\.props\} mode="frame" \/>/)
   assert.match(source("src/app/global-not-found.tsx"), /<LostPage \/>/)
@@ -93,7 +97,7 @@ test("the route error and the 404 stand inside the site's header and footer", ()
   // global-error stands in the same frame; if the frame itself throws, the plain bar with the logo stays
   const failed = source("src/app/global-error.tsx")
   assert.match(failed, /<ErrorFrame>\{failure\}<\/ErrorFrame>/)
-  assert.match(failed, /<FrameBoundary fallback=\{[\s\S]*<a href="\/"><Wordmark \/><\/a>/)
+  assert.match(failed, /<FrameBoundary fallback=\{[\s\S]*<a href=\{localeHome\(locale\)\}><Wordmark \/><\/a>/)
   assert.match(source("src/components/FrameBoundary.tsx"), /getDerivedStateFromError/)
 })
 
