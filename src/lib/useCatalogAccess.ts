@@ -6,8 +6,8 @@ import type { Me } from "@/lib/auth"
 import { catalogAllowed } from "@/components/user-menus/accountLinks"
 
 /**
- * Whether the exercise catalog opens for this user: the right to read it, or staff
- * of at least one event (GET /api/exercises/access — the same rule as the catalog's gate).
+ * Whether the exercise catalog opens for this user: the right to read it, staff of
+ * at least one event, or a grant on a module (GET /api/exercises/access — the same rule as the catalog's gate).
  */
 export function useCatalogAccess(me: Me | null): boolean {
   // The answer is kept with the account it is about, so another account never sees it.

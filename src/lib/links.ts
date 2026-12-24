@@ -30,7 +30,7 @@ export const PROFILE_URI = "/profile/"
 // Admin app — landing CTA target for admin-tier users.
 export const ADMIN_ORIGIN = `https://${hosts().admin}`
 
-// Exercise catalog app — account menu target for admins and event staff.
+// Exercise catalog app — account menu target for admins, event staff and module holders.
 export const EXERCISES_ORIGIN = `https://${hosts().exercises}`
 
 // Public source link (org-level, no specific repo). Overridable by NEXT_PUBLIC_SOURCE_URL.
