@@ -16,7 +16,7 @@ import { TooltipClamp } from "@/components/ib/TooltipClamp"
 import { OverflowTipLayer } from "@/components/ib/OverflowTipLayer"
 import { ChunkRecovery } from "@/components/ChunkRecovery"
 import { CHUNK_RECOVERY_BOOT_SCRIPT } from "@/lib/chunkRecovery"
-import { LANGUAGE_BOOT_SCRIPT, redirectsByChoice } from "@/lib/language"
+import { LANGUAGE_BOOT_SCRIPT, LANGUAGE_PENDING_SCRIPT, redirectsByChoice } from "@/lib/language"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
 import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
@@ -44,6 +44,9 @@ export function RootShell({ locale, followPath = false, followLater = false, chi
                 {/* static constant, first: another language was chosen, so nothing of this page needs to run */}
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
                 {redirectsByChoice(locale) && <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} />}
+                {/* static constant: no text of the default language flashes on the 404 of a prefixed address */}
+                {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
+                {followLater && <script dangerouslySetInnerHTML={{ __html: LANGUAGE_PENDING_SCRIPT }} />}
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
                 <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_BOOT_SCRIPT }} />
                 {/* static constant, no user input — runs before paint to avoid a light flash */}
