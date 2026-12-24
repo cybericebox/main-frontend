@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Button } from "@/components/ib/Button"
 import { Wordmark } from "@/components/ib/Wordmark"
 import { FeedbackLink } from "@/components/FeedbackLink"
+import { LoadErrorPicture, NotFoundPicture } from "@/components/state-pictures/StatePicture"
 import { feedbackHref } from "@/lib/feedback"
 import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/error-page.css"
@@ -40,7 +41,7 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
   const Heading = mode === "page" ? "h1" : "h2"
   const column = (
     <>
-      <p className="ib-error__code" aria-hidden="true">{status}</p>
+      {status === 404 ? <NotFoundPicture /> : <LoadErrorPicture />}
       <Heading className="ib-error__title">{title}</Heading>
       <p className="ib-error__text">{body}</p>
       <div className="ib-error__actions">{actions}</div>
