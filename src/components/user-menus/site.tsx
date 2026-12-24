@@ -58,7 +58,7 @@ export function Loader({ label, small = false }: { label: string; small?: boolea
   return <BrandLoading compact={small} label={label} />
 }
 export function Empty({ message }: { message: string }) {
-  return <EmptyState message={message} />
+  return <EmptyState tray message={message} />
 }
 export function LoadFailed({ message, error, onRetry }: { message: string; error: unknown; onRetry: () => void }) {
   return <LoadError message={message} error={error} compact onRetry={onRetry} />
