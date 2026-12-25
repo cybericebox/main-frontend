@@ -21,8 +21,14 @@ main:focus{outline:none}
 
 .ib-footer__tools{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--ib-4)}
 
-/* navbar actions slot: reserves the "Sign in" width so nothing shifts when the API answers */
-.site-nav-slot{display:flex;align-items:center;justify-content:flex-end;gap:var(--ib-2);min-width:88px;min-height:var(--ib-control-h-lg)}
+/* navbar actions slot: takes no room until there is something to show (SiteHeader); open, it is at least as wide as
+   "Sign in" and the bell with the avatar, so one giving way to the other moves nothing */
+.site-nav-slot{display:none;align-items:center;justify-content:flex-end;gap:var(--ib-2);min-width:88px;min-height:var(--ib-control-h-lg)}
+.site-nav-slot.is-open{display:flex}
+/* wide header without the slot: the empty actions box gives its gap back, the links end at the edge */
+@container ib-navbar (min-width:761px){
+  .ib-navbar.ib-navbar--platform .ib-navbar__actions:has(>.site-nav-slot:not(.is-open)){margin-left:calc(var(--ib-4) * -1)}
+}
 
 /* platform navbar: a solid floating card (no transparency, blur or shadow), both themes. Fixed and out of the flow, 16px
    (phone 12px) from the top and sides, over the page: the hero background runs under and around it. --nav-space is where
@@ -35,8 +41,7 @@ html{scroll-padding-top:calc(var(--site-banner-h, 0px) + var(--nav-space) + var(
 /* pages without a hero (legal documents) start below the card; the landing's hero takes the space itself (landing.css) */
 main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
 
-/* platform navbar: brand left; section links pushed right, next to the action ("Sign in" / profile). The action's slot
-   keeps its width before the API answers, so the links do not move when it appears. */
+/* platform navbar: brand left; section links pushed right, to the edge or next to the action ("Sign in" / profile) */
 .ib-navbar.ib-navbar--platform .ib-navbar__nav{justify-content:flex-end}
 .ib-navbar.ib-navbar--platform .ib-navbar__tabs{gap:8px}
 .ib-navbar.ib-navbar--platform .ib-navbar__bar{gap:var(--ib-4)}
@@ -75,12 +80,6 @@ main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
   .ib-navbar__panel{position:absolute;top:calc(100% + 9px);left:0;right:0;max-height:calc(100dvh - 100% - var(--nav-in) - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--ib-surface);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg)}
 }
 .ib-navbar.is-open::after{content:"";position:absolute;top:calc(100% + var(--nav-in));left:calc(var(--nav-in) * -1);right:calc(var(--nav-in) * -1);height:100vh;z-index:-1;background:color-mix(in srgb,var(--ib-ink) 40%,transparent)}
-
-/* sign-in hint: the generic avatar stands in for "Sign in" until /auth/me answers (html[data-signed-hint] comes from the boot script) */
-.site-avatar-hint{display:none;padding:2px}
-html[data-signed-hint] .site-signin{display:none}
-html[data-signed-hint] .site-avatar-hint{display:inline-flex}
-.site-avatar-hint .ib-icon{width:18px;height:18px}
 
 /* "You have signed out": a short status line under the navbar */
 .site-notice-region{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:200;max-width:calc(100vw - 32px);pointer-events:none}

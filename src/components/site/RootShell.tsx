@@ -18,7 +18,6 @@ import { ChunkRecovery } from "@/components/ChunkRecovery"
 import { CHUNK_RECOVERY_BOOT_SCRIPT } from "@/lib/chunkRecovery"
 import { LANGUAGE_BOOT_SCRIPT, LANGUAGE_PENDING_SCRIPT, redirectsByChoice } from "@/lib/language"
 import { THEME_BOOT_SCRIPT } from "@/lib/theme"
-import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
 import { SkipLink } from "@/components/site/SkipLink"
 import { DocumentLocale } from "@/components/site/DocumentLocale"
@@ -51,9 +50,6 @@ export function RootShell({ locale, followPath = false, followLater = false, chi
                 {/* static constant, no user input — runs before paint to avoid a light flash */}
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-                {/* static constant: picks the avatar placeholder or "Sign in" in the navbar before first paint */}
-                {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
-                <script dangerouslySetInnerHTML={{ __html: SIGNED_HINT_BOOT_SCRIPT }} />
             </head>
             {/* Browser extensions can add attributes to body before React hydrates. */}
             <body suppressHydrationWarning>

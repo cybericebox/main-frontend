@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, type ReactNode } from "react"
-import { clearSignedHint, hideSignedHint } from "@/lib/signedHint"
+import { clearSignedHint } from "@/lib/signedHint"
 import { SIGNED_OUT_EVENT } from "@/lib/signOut"
 import { API_PENDING, ApiContext, probeApi, type ApiState } from "@/lib/useApi"
 
@@ -21,8 +21,8 @@ export function ApiProvider({ children }: { children: ReactNode }) {
       if (cancelled) return
       answered = s.status === "up"
       document.documentElement.dataset.api = s.status
-      // a guest: the hint was stale. No answer in time: "Sign in" shows, the cookie stays. Either way the placeholder goes.
-      if (!s.me) { if (s.status === "up") clearSignedHint(); else hideSignedHint() }
+      // a guest: the sign-in hint cookie was stale. No answer says nothing about the session: the cookie stays.
+      if (!s.me && s.status === "up") clearSignedHint()
       setState(s)
     }) }
     refresh()
