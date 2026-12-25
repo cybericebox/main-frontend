@@ -49,6 +49,7 @@ test("search engines are let in, except on a staging copy", () => {
 
 test("inline scripts only are hashed, and a bad domain is refused", () => {
   assert.deepEqual(inlineScripts(page("one()")), ["one()"])
+  assert.deepEqual(inlineScripts('<SCRIPT>two()</SCRIPT ><script SRC="/a.js">x</script>'), ["two()"])
   assert.throws(() => contentPolicy({ NEXT_PUBLIC_DOMAIN: 'a.test" x' }, []))
   assert.throws(() => contentPolicy({}, []))
 })
