@@ -1,5 +1,5 @@
 // Cross-origin + external links for the landing. The hosts derive from NEXT_PUBLIC_DOMAIN (src/lib/hosts.ts), the mailboxes come from the env;
-// the source link has a default.
+// the source link has a default and the partner links are fixed.
 import { requiredEnv } from "@/lib/env"
 import { hosts } from "@/lib/hosts"
 
@@ -36,3 +36,6 @@ export const EXERCISES_ORIGIN = `https://${hosts().exercises}`
 // Public source link (org-level, no specific repo). Overridable by NEXT_PUBLIC_SOURCE_URL.
 export const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/cybericebox"
 
+// Partner (department / university) links in the footer credit.
+export const PARTNER_ICE_NURE_URL = "https://ice.nure.ua/ua/"
+export const PARTNER_NURE_URL = "https://nure.ua"
