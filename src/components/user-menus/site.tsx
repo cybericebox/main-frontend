@@ -10,7 +10,6 @@ import { apiGet, apiPatch, apiPost } from "@/api/client"
 import { useThemeChoice as useSiteThemeChoice } from "@/components/ib/ThemeSwitch"
 import { Tooltip as SiteTooltip } from "@/components/ib/Tooltip"
 import { BrandLoading } from "@/components/site/BrandLoading"
-import { EmptyState } from "@/components/site/EmptyState"
 import { LoadError } from "@/components/site/LoadError"
 import { localizedError } from "@/i18n/apiError"
 import { keepBrand } from "@/i18n/brand"
@@ -57,14 +56,11 @@ export function useLeaveGuard(): (go: () => void) => void {
 export function Loader({ label, small = false }: { label: string; small?: boolean }) {
   return <BrandLoading compact={small} label={label} />
 }
-export function Empty({ message }: { message: string }) {
-  return <EmptyState tray message={message} />
-}
 export function LoadFailed({ message, error, onRetry }: { message: string; error: unknown; onRetry: () => void }) {
   return <LoadError message={message} error={error} compact onRetry={onRetry} />
 }
 export function Tooltip({ content, children, below = false, off = false }: { content: string; children: ReactElement<{ "aria-describedby"?: string }>; below?: boolean; off?: boolean }) {
-  return <SiteTooltip content={content} side={below ? "bottom" : "top"} align={below ? "center" : "start"} className={off ? "is-dismissed" : undefined}>{(id) => cloneElement(children, { "aria-describedby": id })}</SiteTooltip>
+  return <SiteTooltip content={content} side={below ? "bottom" : "top"} align={below ? "center" : "start"} className={off ? "ib-tip--off" : undefined}>{(id) => cloneElement(children, { "aria-describedby": id })}</SiteTooltip>
 }
 
 /** The language item of the account menu; null on a site that has one language only. */

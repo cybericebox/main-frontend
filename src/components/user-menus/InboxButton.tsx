@@ -19,10 +19,11 @@ import {
   type InboxCounts, type InboxMessage as Message, type InboxTab,
 } from "./inboxModel"
 import { useCloseFocus } from "./closeFocus"
+import { InboxEmpty } from "./InboxEmpty"
 import { NotificationMessageCard } from "./NotificationCard"
 import { NotificationPopIn } from "./NotificationPopIn"
 import {
-  Empty, INBOX_READ_KEY, LoadFailed, Loader, SITE, Tooltip, api, canStore, pulseNow, subscribeInbox, useHeaderText, useLeaveGuard,
+  INBOX_READ_KEY, LoadFailed, Loader, SITE, Tooltip, api, canStore, pulseNow, subscribeInbox, useHeaderText, useLeaveGuard,
 } from "./site"
 import "./user-menus.css"
 
@@ -425,7 +426,7 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
       <Popover.Portal>
         <Popover.Content align={align} side={panelSide} sideOffset={side === "bottom" ? 20 : 8} collisionPadding={12} onCloseAutoFocus={closeFocus} aria-label={t("inbox.title")} className="ib-head ib-head-panel">
           <div className="ib-head-panel__head">
-            <h2><span className="ib-head-sr">{t("inbox.title")}</span><Bell size={19} strokeWidth={2} aria-hidden="true" /></h2>
+            <h2>{t("inbox.title")}</h2>
             <div>
               <button type="button" disabled={!tabHasUnread} onClick={() => void readAll()} className="ib-head-panel__all">{t("inbox.readAll")}</button>
               <Popover.Close aria-label={t("inbox.close")} className="ib-head-x"><X size={16} aria-hidden="true" /></Popover.Close>
@@ -450,7 +451,7 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
             {/* loading, error and empty share one centered box of the same height, so nothing jumps */}
             {items.length === 0 ? <div className="ib-head-panel__state">{loading ? <Loader label={t("common.loading")} />
               : loadFailure ? <LoadFailed message={t("inbox.loadError")} error={loadFailure.cause} onRetry={() => { setLoading(true); void refresh() }} />
-                : <Empty message={t(tab === "requests" ? "inbox.emptyRequests" : "inbox.empty")} />}</div>
+                : <InboxEmpty message={t(tab === "requests" ? "inbox.emptyRequests" : "inbox.empty")} />}</div>
               : <ul className="ib-head-list">{items.map((item, index) => {
                 const href = safeHref(item.Link ?? "")
                 const resolved = !!item.ResolvedAt
