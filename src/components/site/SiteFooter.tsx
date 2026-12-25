@@ -17,12 +17,13 @@ export function SiteFooter() {
     <Footer
       email={CONTACT_EMAIL}
       sourceUrl={SOURCE_URL}
+      security={{ href: `${base}/security/`, label: t("landing.footer.security") }}
       legal={[
         { href: `${base}/privacy/`, label: t("landing.footer.privacy") },
         { href: `${base}/terms/`, label: t("landing.footer.terms") },
-        { href: `${base}/security/`, label: t("landing.footer.security") },
       ]}
-      extra={[<CookieSettingsLink key="cookies" />, <FeedbackLink key="feedback" />]}
+      cookies={<CookieSettingsLink />}
+      feedback={<FeedbackLink />}
       langSwitch={<LangSwitch />}
     />
   )
