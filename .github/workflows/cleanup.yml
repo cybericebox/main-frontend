@@ -3,7 +3,7 @@ name: Retention
 # The retention policy (CONTRIBUTING.md, "Retention") on its own; Promote runs it right after a release. It deletes
 #   - the candidates (vX.Y.Z-rc.N) of every released version: images, pre-release page and git tag;
 #   - the final releases that left the window (the newest line keeps every patch, each of the 10 previous lines its newest patch; lines
-#     below 2.20 are the history from before the joint platform line and are never touched): images and release page, never the git tag;
+#     below 2.20 are the history from before line 2.20 and are never touched): images and release page, never the git tag;
 #   - the dev images (sha-<7>) of commits that are part of main, and the registry layer caches.
 # The list is printed first. dry_run (the default for a manual run) deletes nothing.
 on:
@@ -61,7 +61,7 @@ jobs:
       - name: Apply
         env:
           IMAGES: cybericebox/main-frontend
-          CHART_REPO: "" # no Helm chart in the platform repositories
+          CHART_REPO: "" # the landing has no Helm chart
           PRUNE_FROM: "2.20"
           PRUNE_KEEP: "10"
           DRY_RUN: ${{ inputs.dry_run }}

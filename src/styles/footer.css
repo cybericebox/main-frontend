@@ -1,0 +1,22 @@
+/* The landing footer in columns, over the design system's platform footer (styles/ds/components/footer.css): credit,
+   contacts and documents side by side, their first lines level; a bar with the year, the language and the theme.
+   A list row is --ft-row high; the credit is pushed down so that its first line stands in the middle of the first row. */
+.ib-footer.ib-footer--mass .ib-footer__top{--ft-row:32px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:0 var(--ib-12)}
+.ib-footer.ib-footer--mass .ib-footer__credit{max-width:360px;padding-top:calc((var(--ft-row) - 1.5em) / 2)}
+.ib-footer.ib-footer--mass .ib-footer__top .ib-footer__links{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;min-width:0}
+.ib-footer.ib-footer--mass .ib-footer__top .ib-footer__links li{max-width:100%}
+/* a long label wraps at a space, never inside a word; its first line stays where a one-line label has it */
+.ib-footer.ib-footer--mass .ib-footer__top .ib-footer__links a{align-items:flex-start;min-height:var(--ft-row);padding-block:calc((var(--ft-row) - 1.5em) / 2);white-space:normal}
+.ib-footer.ib-footer--mass .ib-footer__top .ib-footer__links svg{margin-top:calc((1.5em - 16px) / 2)}
+.ib-footer.ib-footer--mass .ib-footer__bar{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ib-3) var(--ib-8)}
+@media (pointer:coarse){.ib-footer.ib-footer--mass .ib-footer__top{--ft-row:44px}}
+/* the department's name never breaks: where it has no room beside the lists it stands above them */
+@container ib-footer (max-width:859px){
+  .ib-footer.ib-footer--mass .ib-footer__top{grid-template-columns:auto auto;justify-content:start;gap:var(--ib-5) var(--ib-12)}
+  .ib-footer.ib-footer--mass .ib-footer__credit{grid-column:1 / -1;max-width:none;padding-top:0}
+}
+/* phone: the credit on top, the two lists side by side under it */
+@container ib-footer (max-width:639px){
+  .ib-footer.ib-footer--mass .ib-footer__top{--ft-row:44px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--ib-5) var(--ib-4)}
+  .ib-footer.ib-footer--mass .ib-footer__bar{gap:var(--ib-4)}
+}

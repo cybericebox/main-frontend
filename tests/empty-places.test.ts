@@ -6,9 +6,7 @@ import { test } from "node:test"
 // A block that takes the place of a section shows a picture when it is empty. The small tray icon
 // (EmptyState compact or tray) is only for dropdowns, popovers, menus and narrow side blocks: a file gets
 // into this list only when its block is one of those.
-const SMALL_PLACES = [
-  "components/user-menus/site.tsx",
-]
+const SMALL_PLACES: string[] = []
 
 const root = join(process.cwd(), "src")
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

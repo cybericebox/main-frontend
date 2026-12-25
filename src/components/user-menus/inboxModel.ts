@@ -3,7 +3,8 @@
 
 export type InboxCategory = "requests" | "personal" | "activity"
 export type InboxTab = "all" | InboxCategory
-export const INBOX_TABS: readonly InboxTab[] = ["all", "requests", "personal", "activity"]
+export const INBOX_CATEGORIES: readonly InboxCategory[] = ["requests", "personal", "activity"]
+export const INBOX_TABS: readonly InboxTab[] = ["all", ...INBOX_CATEGORIES]
 
 
 /** Tab counts: requests = open requests; the others = unread. */
@@ -82,6 +83,14 @@ export function canResolve(item: InboxMessage): boolean {
 /** "Needs action": an open request keeps asking for a decision even after it was read. */
 export function needsAction(item: InboxMessage): boolean {
   return isOpenRequest(item)
+}
+
+/** The switcher: "All" and the categories that hold a message, read or not (`found`; the counts add what is new). With
+ *  fewer than two there is nothing "All" does not show: no switcher. Null = not known yet: none either. */
+export function switcherTabs(found: ReadonlySet<InboxCategory> | null, counts: InboxCounts | null): InboxTab[] {
+  if (!found || !counts) return []
+  const present = INBOX_CATEGORIES.filter((category) => found.has(category) || counts[category] > 0)
+  return present.length > 1 ? ["all", ...present] : []
 }
 
 /** Every open starts on "Requests" when open requests exist, else on "All". */

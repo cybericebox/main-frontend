@@ -22,7 +22,7 @@ import "@/styles/ds/components/avatar.css"
 // Keep the existing signed-in condition below and load that UI only when it is rendered.
 const InboxButton = dynamic(() => import("@/components/user-menus/InboxButton").then((module) => module.InboxButton), {
   // The bell never shows a loader: it stands in its final place (same box, same icon) and the badge arrives with the data.
-  loading: () => <span aria-hidden="true" className="ib-head ib-head-btn"><Bell size={18} strokeWidth={2} /></span>,
+  loading: () => <span aria-hidden="true" className="ib-head ib-head-btn ib-head-bell"><Bell size={18} strokeWidth={2} /></span>,
 })
 const HeaderAccount = dynamic(() => import("./HeaderAccount").then((module) => module.HeaderAccount), {
   loading: () => <span aria-hidden="true" className="ib-head ib-head-btn ib-head-avatar"><span /></span>,

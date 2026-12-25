@@ -31,12 +31,23 @@ export function bannerLevel(level: string | undefined): BannerLevel {
   return level === "critical" || level === "warning" ? level : "info"
 }
 
-/** Only in-app paths and http(s) links are rendered; javascript:, data:, protocol-relative etc. are dropped. */
+/**
+ * Only in-app paths and http(s) links with a plain host are rendered. Anything a browser would read differently from how
+ * it looks is dropped: whitespace and control characters inside, backslashes, «//» in a path, a name before the host.
+ * The same rule in every frontend of the platform and in the backend.
+ */
 export function bannerHref(url: string | undefined): string | null {
   const value = (url ?? "").trim()
-  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return value
-  if (/^https?:\/\//i.test(value)) return value
-  return null
+  if (/[\s\p{Cc}\uFEFF\\]/u.test(value)) return null
+  if (value.startsWith("/")) return value.split(/[?#]/, 1)[0].includes("//") ? null : value
+  const authority = /^https?:\/\/([^/?#]+)/i.exec(value)?.[1]
+  if (!authority || authority.includes("@")) return null
+  try {
+    const parsed = new URL(value)
+    return parsed.hostname && !parsed.username && !parsed.password ? value : null
+  } catch {
+    return null
+  }
 }
 
 /** Most severe first; the server order is kept within one level. */

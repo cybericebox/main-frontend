@@ -37,6 +37,11 @@ test("links: in-app paths and http(s) only, javascript: refused", () => {
   }
 })
 
+test("a banner link is an in-app path or an http(s) address with a plain host, nothing that reads differently", () => {
+  for (const good of ["/","/help","/events?tab=1#top","/search?next=//x","https://example.test","https://example.test:8443/a?b=1#c","HTTP://Example.test/path"]) assert.equal(model.bannerHref(good), good, JSON.stringify(good))
+  for (const bad of ["","javascript:alert(1)","data:text/html,x","mailto:a@example.test","//evil.example","/\\evil.example","/\t/evil.example","/\n/evil.example","/ /evil.example","/..//evil.example","/.//evil.example","help","#top","https:evil.example","https:/evil.example","https:///evil.example","https://","https://user@evil.example","https://user:pass@evil.example","https://exa mple.test","https://example.test\\@evil.example","java\tscript:alert(1)","\u0001https://example.test"]) assert.equal(model.bannerHref(bad), null, JSON.stringify(bad))
+})
+
 test("critical is shown before warning before info, server order kept inside a level", () => {
   const ids = model.sortBanners([banner({ ID: "i1" }), banner({ ID: "w", Level: "warning" }), banner({ ID: "c", Level: "critical" }), banner({ ID: "i2" })]).map((b) => b.ID)
   assert.deepEqual(ids, ["c", "w", "i1", "i2"])
