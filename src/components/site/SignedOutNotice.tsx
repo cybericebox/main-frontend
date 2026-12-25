@@ -1,13 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import { SIGNED_OUT_EVENT, SIGN_OUT_FAILED_EVENT } from "@/lib/signOut"
 
 const SHOW_MS = 4000
 
 // The short notice after "Sign out": "You have signed out" (or the failure), a status line that disappears by itself.
 export function SignedOutNotice() {
+  const t = useT()
   const [kind, setKind] = useState<"done" | "failed" | null>(null)
 
   useEffect(() => {

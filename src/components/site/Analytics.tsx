@@ -5,6 +5,8 @@ import Script from "next/script"
 import { usePathname } from "next/navigation"
 import { ACCEPT_ALL, analyticsPageLocation, analyticsScripts, CONSENT_CHANGE_EVENT, gaDisableKey, readConsent, shouldLoadAnalytics } from "@/lib/consent"
 import { ConsentBanner } from "./ConsentBanner"
+import { useI18n } from "@/i18n/I18nProvider"
+import { localePrefix } from "@/i18n/t"
 
 // Google Analytics (gtag), loaded only after the visitor allowed analytics, in browser idle time: without consent
 // nothing is sent at all. The inline boot sets the Consent Mode defaults and the stored choice before gtag.js runs
@@ -22,6 +24,7 @@ const subscribe = (onChange: () => void) => {
 const consentSnapshot = () => (readConsent()?.analytics ? "granted" : "off")
 
 export function Analytics({ gaId }: { gaId?: string }) {
+  const { locale } = useI18n()
   const consent = useSyncExternalStore(subscribe, consentSnapshot, () => "ssr")
   const allowed = consent !== "ssr" && shouldLoadAnalytics(gaId, readConsent())
   // Once loaded, gtag.js stays in the page: a later «no» switches it off with GA's own opt-out flag.
@@ -46,7 +49,7 @@ export function Analytics({ gaId }: { gaId?: string }) {
           {script.inline}
         </Script>
       ))}
-      <ConsentBanner gaId={gaId || undefined} policyHref="/cookies/" />
+      <ConsentBanner gaId={gaId || undefined} policyHref={`${localePrefix(locale)}/cookies/`} />
     </>
   )
 }

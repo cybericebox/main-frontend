@@ -19,27 +19,51 @@ main:focus{outline:none}
 @keyframes site-loading-pulse{50%{opacity:.45;transform:scale(.94)}}
 @media(prefers-reduced-motion:reduce){.site-loading__logo{animation:none}}
 
+.ib-footer__tools{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--ib-4)}
+
 /* navbar actions slot: reserves the "Sign in" width so nothing shifts when the API answers */
 .site-nav-slot{display:flex;align-items:center;justify-content:flex-end;gap:var(--ib-2);min-width:88px;min-height:var(--ib-control-h-lg)}
 /* the platform is switched off for this copy of the site (NEXT_PUBLIC_API_ENABLED=false): nothing will ever arrive, so no room is kept */
 [data-api-enabled="false"] .site-nav-slot{display:none}
 
-/* platform navbar is always a SOLID bar over any hero (no transparency / blur), both themes */
-.ib-navbar.ib-navbar--platform{background:var(--ib-surface);border-bottom:1px solid var(--ib-line);backdrop-filter:none}
+/* platform navbar: a solid floating card (no transparency, blur or shadow), both themes. Fixed and out of the flow, 16px
+   (phone 12px) from the top and sides, over the page: the hero background runs under and around it. --nav-space is where
+   the page content starts below it: inset + bar (72, phone 60) + borders. */
+:root{--nav-in:16px;--nav-space:calc(var(--nav-in) + 74px)}
+@media (max-width:640px){:root{--nav-in:12px}}
+.ib-navbar.ib-navbar--platform{position:fixed;top:calc(var(--site-banner-h, 0px) + var(--nav-in));left:var(--nav-in);right:var(--nav-in);background:var(--ib-surface);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg);backdrop-filter:none}
+/* anchors stop below the floating card, with a little air */
+html{scroll-padding-top:calc(var(--site-banner-h, 0px) + var(--nav-space) + var(--ib-2))}
+/* pages without a hero (legal documents) start below the card; the landing's hero takes the space itself (landing.css) */
+main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
 
 /* platform navbar: brand left; section links pushed right, next to the action ("Sign in" / profile) */
 .ib-navbar.ib-navbar--platform .ib-navbar__nav{justify-content:flex-end}
-.ib-navbar.ib-navbar--platform .ib-navbar__tabs{gap:4px}
+.ib-navbar.ib-navbar--platform .ib-navbar__tabs{gap:8px}
 .ib-navbar.ib-navbar--platform .ib-navbar__bar{gap:var(--ib-4)}
 
 /* platform navbar sizes (owner artifact); navbar/footer inner use the page gutter */
-.ib-navbar.ib-navbar--platform .ib-navbar__bar{max-width:none;padding:0 var(--pl-gut)}
+/* the crest lines up with the page column: gutter minus the card's inset and border */
+/* the card is as wide as the content column plus 24px of inner padding on each side; narrower than that it is inset 16/12px.
+   The crest and the action then stand on the column edges (a minimum of 20px inside the card). */
+.ib-navbar.ib-navbar--platform{--nav-side:max(var(--nav-in), calc(var(--pl-gut) - 25px));left:var(--nav-side);right:var(--nav-side)}
+.ib-navbar.ib-navbar--platform .ib-navbar__bar{max-width:none;height:72px;padding:0 max(20px, calc(var(--pl-gut) - var(--nav-side) - 1px))}
+@media (max-width:640px){.ib-navbar.ib-navbar--platform .ib-navbar__bar{height:60px;padding:0 var(--ib-4)}}
+@media (max-width:640px){:root{--nav-space:calc(var(--nav-in) + 62px)}}
 .ib-footer .ib-footer__inner{max-width:none;padding:0 var(--pl-gut)}
-.ib-navbar.ib-navbar--platform .ib-navbar__crest{width:34px;height:34px}
+.ib-navbar.ib-navbar--platform .ib-navbar__crest{width:36px;height:36px}
 .ib-navbar.ib-navbar--platform .ib-navbar__name{font-size:var(--ib-fs-16);font-weight:650;letter-spacing:-.015em}
-.ib-navbar.ib-navbar--platform .ib-navbar__link{padding:7px 12px;border-radius:7px;font-size:var(--ib-fs-14);font-weight:var(--ib-w-medium);color:var(--ib-dim)}
-.ib-navbar.ib-navbar--platform .ib-navbar__link:hover{color:var(--ib-ink)}
-[data-theme="dark"] .ib-navbar.ib-navbar--platform .ib-navbar__link{color:var(--ib-body)}   /* dim (~6:1) reads too faint on dark surface */
+.ib-navbar.ib-navbar--platform .ib-navbar__link{padding:8px 14px;border-radius:7px;font-size:var(--ib-fs-15);font-weight:var(--ib-w-medium);color:var(--ib-ink)}
+.ib-navbar.ib-navbar--platform .ib-navbar__link:hover{color:var(--ib-action)}
+/* the platform name stays at every width: the design system hides it under 340px of header, which is most phones */
+.ib-navbar.ib-navbar--platform .ib-navbar__name{display:flex}
+/* narrow phones: tighter, so that the name fits beside the bell, the avatar and the menu button of a signed-in visitor */
+@container ib-navbar (max-width:340px){
+  .ib-navbar.ib-navbar--platform .ib-navbar__bar{padding:0 var(--ib-2);gap:var(--ib-2)}
+  .ib-navbar.ib-navbar--platform .ib-navbar__brand{gap:var(--ib-2)}
+  .ib-navbar.ib-navbar--platform .ib-navbar__crest{width:32px;height:32px}
+  .ib-navbar.ib-navbar--platform .ib-navbar__name{font-size:var(--ib-fs-14)}
+}
 
 /* touch: 44px targets for the logo link and the menu button */
 @media (pointer:coarse){
@@ -47,32 +71,14 @@ main:focus{outline:none}
   .ib-navbar.ib-navbar--platform .ib-navbar__toggle{width:44px;height:44px}
 }
 
-/* navbar avatar trigger: avatar only (no chevron) — round, symmetric hit area */
-.ib-navbar .ib-avatar-btn{padding:4px;border-radius:50%}
-
-/* Account data can be longer than the mobile menu: keep it inside its panel. */
-.ib-dropdown.ib-dropdown--end>.account-menu{max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain}
-.ib-account-theme__choice{margin-left:auto;color:var(--ib-dim);font-size:var(--ib-fs-12)}
-.ib-account-theme>svg:last-child{width:14px;height:14px;transition:transform var(--ib-dur) var(--ib-ease)}
-.ib-account-theme>svg.is-expanded{transform:rotate(180deg)}
-.ib-account-theme-option__check{display:flex;width:12px;flex:none}
-.ib-account-theme-option__check>svg{width:12px;height:12px}
-
-/* The mobile navigation button sits after the avatar: anchor the account panel to
-   the navbar edge so a full-width phone menu cannot extend beyond the left edge. */
-@container ib-navbar (max-width:760px){
-  .site-nav-slot>.ib-dropdown{position:static}
-  .site-nav-slot>.ib-dropdown.ib-dropdown--end>.account-menu{top:60px;right:16px;left:auto}
-}
-
 /* Phone menu: always an overlay under the header (never pushes the page), with a scrim below it; one behaviour at the top and when scrolled */
 @container ib-navbar (max-width:760px){
-  .ib-navbar__panel{position:absolute;top:calc(100% + 1px);left:0;right:0;max-height:calc(100dvh - 100% - 1px);border-top:0;overflow-y:auto;overscroll-behavior:contain;background:var(--ib-surface);border-bottom:1px solid var(--ib-line)}
+  .ib-navbar__panel{position:absolute;top:calc(100% + 9px);left:0;right:0;max-height:calc(100dvh - 100% - var(--nav-in) - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--ib-surface);border:1px solid var(--ib-line);border-radius:var(--ib-r-lg)}
 }
-.ib-navbar.is-open::after{content:"";position:absolute;top:calc(100% + 1px);left:0;right:0;height:100vh;z-index:-1;background:color-mix(in srgb,var(--ib-ink) 40%,transparent)}
+.ib-navbar.is-open::after{content:"";position:absolute;top:calc(100% + var(--nav-in));left:calc(var(--nav-in) * -1);right:calc(var(--nav-in) * -1);height:100vh;z-index:-1;background:color-mix(in srgb,var(--ib-ink) 40%,transparent)}
 
 /* sign-in hint: the generic avatar stands in for "Sign in" until /auth/me answers (html[data-signed-hint] comes from the boot script) */
-.site-avatar-hint{display:none;padding:4px}
+.site-avatar-hint{display:none;padding:2px}
 html[data-signed-hint] .site-signin{display:none}
 html[data-signed-hint] .site-avatar-hint{display:inline-flex}
 .site-avatar-hint .ib-icon{width:18px;height:18px}
@@ -81,3 +87,14 @@ html[data-signed-hint] .site-avatar-hint{display:inline-flex}
 .site-notice-region{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:200;max-width:calc(100vw - 32px);pointer-events:none}
 .site-notice{margin:0;padding:10px 16px;border:1px solid var(--ib-line);border-radius:var(--ib-r);background:var(--ib-surface);color:var(--ib-ink);font-size:var(--ib-fs-14)}
 .site-notice--danger{border-color:var(--ib-danger);color:var(--ib-danger)}
+
+/* an error screen inside the site: header, the message centred in what is left, footer */
+.site-framed{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.site-framed>main{flex:1 1 auto;display:flex;flex-direction:column}
+.site-framed>main:focus{outline:none}
+.site-framed__error{flex:1 1 auto;min-height:var(--ib-state-h,360px)}
+/* 404 at a prefixed address: the bar stands, its texts and the page's wait for the language (LANGUAGE_PENDING_SCRIPT) */
+html[data-lang-pending] :is(.ib-navbar__nav,.ib-navbar__actions,.ib-navbar__panel,main,footer){visibility:hidden}
+/* global error whose header itself failed: a bare bar with the logo */
+.site-plain-bar{padding:var(--ib-4);border-bottom:1px solid var(--ib-line);background:var(--ib-surface);font-weight:var(--ib-w-semibold)}
+.site-plain-bar a{color:var(--ib-ink);text-decoration:none}

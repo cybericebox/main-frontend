@@ -6,9 +6,9 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 // Dynamic path: node runs the .ts source directly, tsc doesn't resolve it.
-const source = "../src/components/site/inboxModel.ts"
-const inbox = await import(source) as typeof import("../src/components/site/inboxModel")
-type Message = import("../src/components/site/inboxModel").InboxMessage
+const source = "../src/components/user-menus/inboxModel.ts"
+const inbox = await import(source) as typeof import("../src/components/user-menus/inboxModel")
+type Message = import("../src/components/user-menus/inboxModel").InboxMessage
 
 const ROOT = join(import.meta.dirname, "..")
 const messages = (lang: string) => JSON.parse(readFileSync(join(ROOT, "messages", `${lang}.json`), "utf8")) as Record<string, string>
@@ -21,8 +21,8 @@ test("older backend: no Counts means no categories", () => {
   assert.equal(inbox.parseCounts(undefined), null)
   assert.equal(inbox.parseCounts(null), null)
   assert.equal(inbox.parseCounts(3), null)
-  assert.equal(inbox.resolveDefaultTab("personal", null), "all")
-  assert.equal(inbox.resolveDefaultTab("requestsIfOpen", null), "all")
+  assert.equal(inbox.resolveDefaultTab(null), "all")
+  assert.equal(inbox.resolveDefaultTab(null), "all")
 })
 
 test("counts are parsed tolerantly", () => {
@@ -33,14 +33,10 @@ test("counts are parsed tolerantly", () => {
   assert.equal(inbox.parseOtherEvents("5"), 0)
 })
 
-test("default tab per app", () => {
+test("every open starts on Requests while requests are open, else on All", () => {
   const none = { all: 0, requests: 0, personal: 0, activity: 0 }
-  const open = { ...none, requests: 2 }
-  assert.equal(inbox.resolveDefaultTab("all", open), "all") // landing, event participant
-  assert.equal(inbox.resolveDefaultTab("personal", open), "personal") // id
-  assert.equal(inbox.resolveDefaultTab("requests", none), "requests") // event /manage
-  assert.equal(inbox.resolveDefaultTab("requestsIfOpen", open), "requests") // admin, exercises
-  assert.equal(inbox.resolveDefaultTab("requestsIfOpen", none), "all")
+  assert.equal(inbox.resolveDefaultTab({ ...none, requests: 2 }), "requests")
+  assert.equal(inbox.resolveDefaultTab(none), "all")
 })
 
 const request = (id: string, fields: Partial<Message> = {}) => item(id, { Category: "requests", ActionRequired: true, ...fields })
@@ -139,11 +135,11 @@ test("optimistic counts", () => {
   assert.deepEqual(inbox.countsAfterReadAll(counts, "requests"), counts)
 })
 
-test("queries carry the category and the event scope", () => {
-  assert.equal(inbox.inboxQuery("all"), "")
-  assert.equal(inbox.inboxQuery("requests"), "?category=requests")
-  assert.equal(inbox.inboxQuery("personal", "ev1"), "?category=personal&event=ev1")
-  assert.equal(inbox.inboxQuery("all", undefined, { site: "main", since: "a" }), "?site=main&since=a")
+test("queries carry the site, the category and the event scope", () => {
+  assert.equal(inbox.inboxQuery("main", "all"), "?site=main")
+  assert.equal(inbox.inboxQuery("main", "requests"), "?site=main&category=requests")
+  assert.equal(inbox.inboxQuery("main", "personal", "ev1"), "?site=main&event=ev1&category=personal")
+  assert.equal(inbox.inboxQuery("main", "all", undefined, { since: "a" }), "?site=main&since=a")
 })
 
 test("resolved line keys exist in both catalogs", () => {

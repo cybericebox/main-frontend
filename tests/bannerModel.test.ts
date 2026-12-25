@@ -75,3 +75,9 @@ test("a personal banner with empty Text falls back to its Title; others are drop
   const out = model.parseBanners([banner({ ID: "p", Kind: "personal", Text: "", Title: "Лист" }), banner({ ID: "s", Kind: "site", Text: "", Title: "T" }), banner({ ID: "q", Kind: "personal", Text: "", Title: "" })])
   assert.deepEqual(out.map((b) => [b.ID, b.Text]), [["p", "Лист"]])
 })
+
+test("a personal banner has its English text in the English interface, else the text as written", () => {
+  const [both, titled] = model.parseBanners([banner({ ID: "a", Kind: "personal", Text: "Лист", TextEn: "Letter" }), banner({ ID: "b", Kind: "personal", Text: "", Title: "Заявка", TitleEn: "Request" })])
+  assert.deepEqual([model.bannerText(both, true), model.bannerText(both, false)], ["Letter", "Лист"])
+  assert.deepEqual([model.bannerText(titled, true), model.bannerText(titled, false)], ["Request", "Заявка"])
+})

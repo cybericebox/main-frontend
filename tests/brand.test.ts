@@ -20,7 +20,7 @@ test("keepBrand joins the words with no-break spaces", () => {
 
 test("t() routes every lookup through keepBrand", () => {
   const src = readFileSync(join(ROOT, "src/i18n/t.ts"), "utf8")
-  assert.match(src, /keepBrand\(nbsp\(a\)\)/)
+  assert.match(src, /keepBrand\(locale === "uk" \? nbsp\(a\) : a\)/)
   assert.match(src, /keepBrand\(f \?\? key\)/)
 })
 

@@ -5,8 +5,9 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Button } from "@/components/ib/Button"
 import { Wordmark } from "@/components/ib/Wordmark"
 import { FeedbackLink } from "@/components/FeedbackLink"
+import { LoadErrorPicture, NotFoundPicture } from "@/components/state-pictures/StatePicture"
 import { feedbackHref } from "@/lib/feedback"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/error-page.css"
 import "@/styles/ds/components/link.css"
 
@@ -27,19 +28,22 @@ export function errorCode(error: unknown): number | undefined {
 }
 
 // DS error page (patterns/error-page): one column for every status. `page` = the shell could not render
-// (centred in the viewport + thin footer); `block` = only the content failed (column, no footer, no crest).
+// (centred in the viewport + thin footer); `block` = only the content failed (column, no footer, no crest);
+// `frame` = the whole screen between the site's header and footer (the column alone, centred between them).
+type Mode = "page" | "block" | "frame"
 export function ErrorPage({ status, title, body, actions, code, mode = "page" }: {
   status: number
   title: ReactNode
   body: string
   actions: ReactNode
   code?: number
-  mode?: "page" | "block"
+  mode?: Mode
 }) {
-  const Heading = mode === "page" ? "h1" : "h2"
+  const t = useT()
+  const Heading = mode === "block" ? "h2" : "h1"
   const column = (
     <>
-      <p className="ib-error__code" aria-hidden="true">{status}</p>
+      {status === 404 ? <NotFoundPicture /> : <LoadErrorPicture />}
       <Heading className="ib-error__title">{title}</Heading>
       <p className="ib-error__text">{body}</p>
       <div className="ib-error__actions">{actions}</div>
@@ -49,6 +53,13 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
   if (mode === "block") {
     return (
       <div className="ib-error ib-error--block ib-error--fill" role="alert">
+        <div className="ib-error__main">{column}</div>
+      </div>
+    )
+  }
+  if (mode === "frame") {
+    return (
+      <div className="ib-error site-framed__error">
         <div className="ib-error__main">{column}</div>
       </div>
     )
@@ -73,7 +84,8 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
   )
 }
 
-export function NotFoundPage({ mode }: { mode?: "page" | "block" }) {
+export function NotFoundPage({ mode }: { mode?: Mode }) {
+  const t = useT()
   return (
     <ErrorPage
       status={404}
@@ -94,6 +106,7 @@ export function NotFoundPage({ mode }: { mode?: "page" | "block" }) {
 // "Report details": the feedback mailto prefilled with the page URL, time, the (trimmed) error message and the build version.
 // Built after mount: the URL and time exist only in the browser.
 function ReportLink({ error }: { error?: unknown }) {
+  const t = useT()
   const [href, setHref] = useState<string | null>(null)
   useEffect(() => {
     const message = (error instanceof Error ? error.message : "").slice(0, 200)
@@ -104,11 +117,12 @@ function ReportLink({ error }: { error?: unknown }) {
         t("error.page.reportBody", { url: window.location.href, time: new Date().toISOString(), message, app, version: process.env.NEXT_PUBLIC_APP_VERSION ?? "" }),
       ),
     )
-  }, [error])
+  }, [error, t])
   return <a className="ib-link" href={href ?? feedbackHref(t("error.page.reportSubject", { app: t("feedback.app") }))}>{t("error.page.report")}</a>
 }
 
-export function ServerErrorPage({ onRetry, error, mode }: { onRetry: () => void; error?: unknown; mode?: "page" | "block" }) {
+export function ServerErrorPage({ onRetry, error, mode }: { onRetry: () => void; error?: unknown; mode?: Mode }) {
+  const t = useT()
   return (
     <ErrorPage
       status={500}

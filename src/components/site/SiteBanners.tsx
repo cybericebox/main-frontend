@@ -6,21 +6,23 @@ import { X } from "lucide-react"
 import { apiGet, apiPatch } from "@/api/client"
 import { createBannerSync, type BannerHold } from "@/lib/pulseLoop"
 import { getPulseLoop, pulseScope } from "@/lib/pulse"
-import { t } from "@/i18n/t"
+import { useI18n, useT } from "@/i18n/I18nProvider"
 import { useApi } from "@/lib/useApi"
 import { Tooltip } from "@/components/ib/Tooltip"
-import { bannerHref, bannerLevel, dismissKey, isDismissed, parseBanners, rememberDismissed, type SiteBanner } from "./bannerModel"
+import { bannerHref, bannerLevel, bannerText, dismissKey, isDismissed, parseBanners, rememberDismissed, type SiteBanner } from "./bannerModel"
 import "@/styles/site-banner.css"
 import { keepBrand } from "@/i18n/brand"
 
 type BannerRowProps = { banner: SiteBanner; onDismiss?: (banner: SiteBanner) => void; children?: ReactNode }
 
 function BannerRow({ banner, onDismiss, children }: BannerRowProps) {
+  const t = useT()
+  const { locale } = useI18n()
   const href = bannerHref(banner.LinkURL)
   return (
     <div className={`ib-site-banner ib-site-banner--${bannerLevel(banner.Level)}`}>
       <p className="ib-site-banner__text">
-        {keepBrand(banner.Text)}
+        {keepBrand(bannerText(banner, locale === "en"))}
         {href ? <a className="ib-site-banner__link" href={href}>{keepBrand(banner.LinkLabel || t("siteBanner.more"))}</a> : null}
       </p>
       {children}
@@ -37,13 +39,30 @@ function BannerRow({ banner, onDismiss, children }: BannerRowProps) {
 
 // The API order is authoritative. Only the first announcement occupies the page header.
 export function SiteBannerList({ banners, onDismiss }: { banners: SiteBanner[]; onDismiss?: (banner: SiteBanner) => void }) {
+  const t = useT()
   const titleId = useId()
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const stackRef = useRef<HTMLDivElement>(null)
+  const shown = banners.length > 0
+  // The stack stays pinned to the top, and the floating navbar sits below it: its height goes to --site-banner-h.
+  useEffect(() => {
+    const root = document.documentElement
+    const el = stackRef.current
+    if (!shown || !el) return
+    const put = () => root.style.setProperty("--site-banner-h", el.offsetHeight + "px")
+    put()
+    const observer = new ResizeObserver(put)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty("--site-banner-h")
+    }
+  }, [shown])
   if (banners.length === 0) return null
   const [primary, ...others] = banners
   const plural = new Intl.PluralRules("uk").select(others.length)
   return (
-    <div role="status" aria-label={t("siteBanner.label")} className="ib-site-banners">
+    <div ref={stackRef} role="status" aria-label={t("siteBanner.label")} className="ib-site-banners">
       <Popover.Root modal={false}>
         <BannerRow banner={primary} onDismiss={onDismiss}>
           {others.length > 0 ? (

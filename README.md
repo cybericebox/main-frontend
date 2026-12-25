@@ -36,7 +36,7 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-`npm run dev` and `npm run build` run `scripts/warmup.mjs` first. A dev fallback is used for the warm-up flag.
+`npm run dev` and `npm run build` run `scripts/warmup.mjs` first. It derives the flags of the landing warm-up (a pool of four tasks) from one seed, `WARMUP_SEED` (env or `.env.local`): each flag is `ICE{word_word_word_xxxx}`, words from `scripts/warmup-words.txt` picked by bytes of `sha256("<seed>|<n>")`, the same rule in `deploy/warmup-flag.sh` for the image. Without a seed a random one is used for the build (a dev run prints it); the image takes `WARMUP_SEED` at start.
 
 ## Configure
 
@@ -70,11 +70,20 @@ any environment. A missing required value fails the build or the container start
 | `npm run sync:errors` | Adds new backend error codes to `messages/errors.*.json` (needs a `daemon` checkout at `../daemon`) |
 
 `scripts/test-nginx-tls.sh` checks the container's TLS and client-certificate modes (needs Docker).
+`mise run test-image` builds the image, starts it with test values for the placeholders and checks in Chromium that every page
+loads and hydrates without a page error (needs Docker and `npx playwright install chromium`). The image build itself fails when a
+placeholder lands in a length-prefixed text row of the RSC payload (`scripts/rsc-placeholders.mjs`): its substitution at start
+would break the page with React error #412.
 
 ## Rules for changes
 
 - Every user-visible string goes through `messages/uk.json` and `messages/en.json` and `t("key", { vars })`. Add each
   key to both files.
+- The landing exists in two languages, both prerendered: the default one at `/` (build-time `NEXT_PUBLIC_DEFAULT_LOCALE`,
+  `uk` when unset) and the other under its own prefix (`/en/`). The switch changes the address and the texts in place,
+  without loading or remounting the page (without script it is a plain link); the language never comes from the browser.
+  Every component reads the language with `useT()` / `useI18n()` from `I18nProvider`, which follows the address. The legal documents and the 404 exist in the default language only. The image bakes the
+  default language at build (`uk`); an `en`-default image needs a build with `NEXT_PUBLIC_DEFAULT_LOCALE=en`.
 - Loading states use the crest loader, never a generic spinner.
 
 ## Container
@@ -84,6 +93,18 @@ The image serves the export with nginx: plain HTTP on 8080, a health listener on
 mounted. The config is in `deploy/nginx/`; `deploy/nginx-entrypoint.sh` validates the environment and fails the start
 on a bad combination. At start, `deploy/csp.sh` hashes the inline scripts and writes the Content Security Policy
 header, so the policy stays strict without a per-request nonce.
+
+## Static hosting on Cloudflare Workers
+
+The export can also be served as Workers static assets (`wrangler.jsonc`, no Worker code). Build with the values of the
+installation, then `mise run cloudflare:assets` (or both in one: `mise run cloudflare:build`): it puts the Content Security
+Policy into every page and writes `out/_headers` and `out/version.json`. `mise run cloudflare:dev` serves the result locally.
+Set `WARMUP_SEED` as a secret build variable, or every build gets new warm-up flags. A staging copy adds `NOINDEX=1`.
+
+With Workers Builds (the repository connected to Cloudflare) the build command is `npm run cloudflare:build`, the deploy
+command `npm run cloudflare:deploy`, and the build variables are those of the installation plus `NODE_VERSION`. That build
+deploys only the newest release; `ALLOW_UNRELEASED=1` lifts this for a trial or staging branch. A second Worker for staging uses
+`npm run cloudflare:deploy -- --env staging`. The account, the token and the domain are not part of this repository.
 
 ## Releases and contributing
 

@@ -1,5 +1,8 @@
+"use client"
+
 import * as React from "react"
-import { has, richText, t, tRich } from "@/i18n/t"
+import { has, localePrefix, richText, type I18n } from "@/i18n/t"
+import { useI18n } from "@/i18n/I18nProvider"
 import { legalNbsp } from "@/i18n/typo"
 import { fillRetention } from "@/legal/retention"
 import { PRIVACY_EMAIL, SECURITY_EMAIL } from "@/lib/links"
@@ -20,11 +23,14 @@ const EMAILS: Record<string, React.ReactNode> = {
 }
 const DOC_LINK = /\[([^\]]+)\]\((\/[a-z]+)\)/g
 
-function rich(key: string): React.ReactNode[] {
+function rich(i18n: I18n, key: string): React.ReactNode[] {
+  const { t, locale } = i18n
   const vars: Record<string, React.ReactNode> = { ...EMAILS }
   let n = 0
-  const text = legalNbsp(fillRetention(t(key))).replace(DOC_LINK, (_m, label: string, href: string) => {
-    vars[`doc${n}`] = <a href={href}>{label}</a>
+  // Ukrainian glue of short words only applies to Ukrainian text
+  const filled = fillRetention(t(key), undefined, i18n)
+  const text = (locale === "uk" ? legalNbsp(filled) : filled).replace(DOC_LINK, (_m, label: string, href: string) => {
+    vars[`doc${n}`] = <a href={`${localePrefix(locale)}${href}/`}>{label}</a>
     return `{doc${n++}}`
   })
   return richText(text, vars)
@@ -39,7 +45,8 @@ function count(prefix: (i: number) => string): number[] {
 
 // A section of legal.<doc>.sN: heading, then any of body (paragraph), items.M (numbered
 // sub-points N.M, anchor #sN-M), rows.M.<column> (cookie table), after (closing paragraph).
-function Section({ doc, n }: { doc: LegalDoc; n: number }) {
+function Section({ doc, n, i18n }: { doc: LegalDoc; n: number; i18n: I18n }) {
+  const { t, locale } = i18n
   const k = `legal.${doc}.s${n}`
   const items = count((i) => `${k}.items.${i}`)
   const rows = count((i) => `${k}.rows.${i}.name`)
@@ -49,7 +56,7 @@ function Section({ doc, n }: { doc: LegalDoc; n: number }) {
         <span className="ib-num">{n}.</span>
         {t(`${k}.heading`)}
       </h2>
-      {has(`${k}.body`) && <p>{rich(`${k}.body`)}</p>}
+      {has(`${k}.body`) && <p>{rich(i18n, `${k}.body`)}</p>}
       {items.length > 0 && (
         <ol className="lg-doc__items">
           {items.map((i) => (
@@ -57,7 +64,7 @@ function Section({ doc, n }: { doc: LegalDoc; n: number }) {
               <span className="ib-num">
                 {n}.{i}.
               </span>
-              <span>{rich(`${k}.items.${i}`)}</span>
+              <span>{rich(i18n, `${k}.items.${i}`)}</span>
             </li>
           ))}
         </ol>
@@ -92,7 +99,7 @@ function Section({ doc, n }: { doc: LegalDoc; n: number }) {
                       </th>
                     ) : (
                       <td key={c} data-label={t(`legal.cookies.col.${c}`)}>
-                        {legalNbsp(t(`${k}.rows.${r}.${c}`))}
+                        {locale === "uk" ? legalNbsp(t(`${k}.rows.${r}.${c}`)) : t(`${k}.rows.${r}.${c}`)}
                       </td>
                     ),
                   )}
@@ -102,7 +109,7 @@ function Section({ doc, n }: { doc: LegalDoc; n: number }) {
           </table>
         </div>
       )}
-      {has(`${k}.after`) && <p>{rich(`${k}.after`)}</p>}
+      {has(`${k}.after`) && <p>{rich(i18n, `${k}.after`)}</p>}
     </section>
   )
 }
@@ -118,6 +125,8 @@ function cookieName(text: string): { names: string[]; note: string | null } {
 }
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {
+  const i18n = useI18n()
+  const { t, tRich } = i18n
   const sections = count((i) => `legal.${doc}.s${i}.heading`)
   return (
     <article className="lg-doc">
@@ -128,9 +137,9 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         </header>
         <LegalToc title={t("legal.toc")} items={sections.map((n) => ({ id: `s${n}`, label: t("legal.tocItem", { n, heading: t(`legal.${doc}.s${n}.heading`) }) }))} />
         <div className="lg-doc__body">
-          {has(`legal.${doc}.intro`) && <p className="lg-doc__intro">{rich(`legal.${doc}.intro`)}</p>}
+          {has(`legal.${doc}.intro`) && <p className="lg-doc__intro">{rich(i18n, `legal.${doc}.intro`)}</p>}
           {sections.map((n) => (
-            <Section key={n} doc={doc} n={n} />
+            <Section key={n} doc={doc} n={n} i18n={i18n} />
           ))}
           {/* /security already names its own mailbox in the text; the privacy@ line would misdirect reports */}
           {doc !== "security" && (

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react"
 import Image from "next/image"
 import { Icon } from "./Icon"
 import { Wordmark } from "./Wordmark"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/navbar.css"
 
 // a section is current once its top has passed this line (below the sticky bar)
@@ -28,11 +28,14 @@ export function Navbar({
   actions?: ReactNode
   panelExtra?: ReactNode
 }) {
+  const t = useT()
   const rootRef = useRef<HTMLElement>(null)
   const baseId = useId()
   const moreId = `${baseId}-more`
   const panelId = `${baseId}-panel`
 
+  // The links change their addresses between the landing and the documents: the menus are wired again then.
+  const addresses = links.map((link) => link.href).join(" ")
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -211,7 +214,7 @@ export function Navbar({
       document.removeEventListener("keydown", onDocKey)
       document.removeEventListener("click", onDocClick)
     }
-  }, [])
+  }, [t, addresses])
 
   return (
     <header ref={rootRef} className="ib-navbar ib-navbar--platform">
@@ -224,8 +227,10 @@ export function Navbar({
         </a>
         <nav className="ib-navbar__nav" aria-label={t("landing.nav.sections")}>
           <ul className="ib-navbar__tabs">
-            {links.map((l) => (
-              <li key={l.href}>
+            {links.map((l, i) => (
+              // a fixed list: on a switch of language the address of a link changes, its place does not
+              // eslint-disable-next-line @eslint-react/no-array-index-key
+              <li key={i}>
                 <a className="ib-navbar__link" href={l.href}>
                   {l.label}
                 </a>
@@ -255,8 +260,9 @@ export function Navbar({
         </div>
       </div>
       <nav className="ib-navbar__panel" id={panelId} aria-label={t("landing.nav.menu")}>
-        {links.map((l) => (
-          <a key={l.href} href={l.href}>
+        {links.map((l, i) => (
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- as above
+          <a key={i} href={l.href}>
             {l.label}
           </a>
         ))}

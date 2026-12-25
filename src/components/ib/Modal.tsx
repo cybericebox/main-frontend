@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react"
 import { Icon } from "./Icon"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/icon-button.css"
 import "@/styles/ds/components/modal.css"
 import "@/styles/dialog.css"
@@ -29,6 +29,7 @@ export function Modal({
   size?: "sm" | "md"
   returnFocus?: () => HTMLElement | null
 }) {
+  const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descId = useId()

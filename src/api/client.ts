@@ -6,6 +6,7 @@
 
 import { API_ORIGIN } from "@/lib/links"
 import { COOKIE_RETURN_TO } from "@/lib/storageKeys"
+import { signInAddress } from "@/lib/signInAddress"
 import { fetchWithOverloadRetry, parseRetryAfterSeconds } from "./retry"
 
 export class ApiError extends Error {
@@ -71,7 +72,7 @@ function writeReturnToCookie(): void {
 // a back-button re-triggering the 401 redirect loop.
 function redirectToSignInPage(signInUrl: string | null): void {
   if (typeof window === "undefined") return
-  window.location.replace(signInUrl || portless(window.location.origin) + "/sign-in/")
+  window.location.replace(signInUrl || signInAddress(window.location.origin))
 }
 
 async function request<T>(

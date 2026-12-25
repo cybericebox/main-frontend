@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { usePathname } from "next/navigation"
-import { t } from "@/i18n/t"
+import { useT } from "@/i18n/I18nProvider"
 import { feedbackHref } from "@/lib/feedback"
 import "./feedback-link.css"
 
@@ -11,6 +11,7 @@ import "./feedback-link.css"
 // `app` overrides the app name in the subject (event sites pass the event name); `className` and `children`
 // let a menu restyle it (icon + label).
 export function FeedbackLink({ app, className, children }: { app?: string; className?: string; children?: ReactNode }) {
+  const t = useT()
   const pathname = usePathname() || "/"
   const subject = t("feedback.subject", { app: app ?? t("feedback.app"), page: pathname })
   return (

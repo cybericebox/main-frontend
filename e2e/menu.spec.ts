@@ -39,7 +39,8 @@ for (const width of WIDTHS) {
         expect(await nav.boundingBox()).toEqual(before.header)
         expect(await page.evaluate(() => window.scrollY)).toBe(y)
         const pb = (await panel.boundingBox())!
-        expect(Math.round(pb.y)).toBe(Math.round(before.header!.y + before.header!.height))
+        // the panel is a card 8px below the floating navbar
+        expect(Math.round(pb.y)).toBe(Math.round(before.header!.y + before.header!.height + 8))
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         // the page behind does not scroll
         await page.mouse.wheel(0, 400)

@@ -1,5 +1,7 @@
 /* Site banner bar above the navbar/header: calm tinted fill per level (ds-v2 tokens), no accent border, no shadow.
    Same look in every frontend. */
+/* the stack stays pinned at the top; the floating navbar sits below it (--site-banner-h, set by SiteBannerList) */
+.ib-site-banners{position:sticky;top:0;z-index:41}
 .ib-site-banner{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;
   background:var(--ib-soft);color:var(--ib-ink);font:var(--ib-w-medium,500) var(--ib-fs-13,13px)/var(--ib-lh-ui,1.45) var(--ib-font)}
 .ib-site-banner--warning{background:var(--ib-warn-bg)}

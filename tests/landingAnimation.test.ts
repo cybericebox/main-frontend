@@ -46,8 +46,8 @@ test("the rating is decorative and separate from the warm-up state", () => {
 
 test("the warm-up reward plays only for a flag solved in this visit", () => {
   assert.match(hero, /const \[fresh, setFresh\] = useState\(false\)/)
-  assert.match(hero, /useRoll\(done \? RANK\.place : TOTAL, fresh, 900\)/)
-  assert.match(hero, /x\.warm && fresh \? " is-just" : ""/)
+  assert.match(hero, /useRoll\(PLACES\[count\], fresh, 900\)/)
+  assert.match(hero, /fresh && lastSolved === slot\.task \? " is-just" : ""/)
 })
 
 const labels = (mode: (typeof MODES)[number]): Label[] => [
@@ -103,16 +103,16 @@ test("competition ends with a flag and a step up; training ends with every step 
 
 test("the warm-up recognises the demo flag and says it was copied, in both catalogs", () => {
   assert.match(hero, /import \{ FLAG as DEMO_FLAG \} from "\.\/labScene"/)
-  assert.match(hero, /if \(v === DEMO_FLAG\) \{\s*console\.info\(smiling\(t\("landing\.console\.demoFlag"\), SMILE\)\)\s*return setError\(t\("landing\.warmup\.demoFlag"\)\)/)
+  assert.match(hero, /if \(v === DEMO_FLAG\) \{\s*console\.info\(smiling\(t\("landing\.console\.demoFlag"\), SMILE\)\)\s*return setError\("landing\.warmup\.demoFlag"\)/)
   assert.equal([...read("src/components/landing/labScene.ts").matchAll(/ICE\{p1v0t/g)].length, 1) // defined once
   for (const cat of [uk, en]) for (const key of ["landing.warmup.demoFlag", "landing.console.demoFlag"]) assert.ok(cat[key], key)
 })
 
 test("the result dialog names the time only for a suspiciously fast solve, and shows honest numbers", () => {
   assert.match(hero, /const FAST_SOLVE_S = 30/)
-  assert.match(hero, /if \(started > 0 && seconds <= FAST_SOLVE_S\) setFastSeconds\(seconds\)/)
+  assert.match(hero, /if \(first && startedRef\.current > 0 && seconds <= FAST_SOLVE_S\) setFastSeconds\(seconds\)/)
   assert.match(hero, /fastSeconds === null \? t\("landing\.warmup\.modalText"\) : t\("landing\.warmup\.modalFast", \{ seconds: fastSeconds \}\)/)
-  assert.match(hero, /<RollStat from=\{0\} to=\{TOTAL - RANK\.place\} active=\{modal\} \/>/) // the Ukrainian "overtook" word = the demo table itself
+  assert.match(hero, /<RollStat from=\{0\} to=\{TOTAL - PLACES\[count\]\} active=\{modal\} \/>/) // the Ukrainian "overtook" word = the demo table itself
   assert.match(rating, /export function burst\(points: number\): Promise<void> \{\s*if \(reducedMotion\(\)\) return Promise\.resolve\(\)/) // no burst with reduced motion
   assert.match(hero, /setCard\(false\)\s*await burst\(WARM\.points\)\s*setModal\(true\)/) // one message: the card closes, then the dialog
   assert.doesNotMatch(rating, /Math\.random/)
