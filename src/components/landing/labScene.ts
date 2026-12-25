@@ -1,5 +1,5 @@
 // The landing lab demo: two schemes on one base. The shared part stays in place and shows the two separate ways in:
-// the VPN (your PC → vpn-gw → r1 → the whole network) and external access (browser → access → one host directly,
+// the VPN (your PC → VPN gateway → r1 → the whole network) and external access (browser → access → one host directly,
 // never through the VPN gateway or the router); "Competition" adds a DMZ and an internal network to attack, "Training" adds one server to set up and
 // the automatic checker. Pure data and state here (no React, no DOM), so node --test reads it directly.
 
@@ -43,7 +43,7 @@ export const SRV_PORTS_FIXED = ":22 :80"
 const base = (pos: Record<string, [number, number, number, number]>): Node[] =>
   [
     { id: "you", name: k("topoYou"), addr: "10.66.0.7" },
-    { id: "vpn", name: "vpn-gw", addr: "udp 51820" },
+    { id: "vpn", name: k("topoVpn"), addr: "udp 51820" },
     { id: "r1", name: "r1", addr: "10.10.0.1" },
     { id: "web", name: "web", addr: "10.10.1.10", port: ":80 :443", mode: "ctf" as const },
     { id: "db", name: "db", addr: "10.10.2.20", port: ":5432", mode: "ctf" as const },
