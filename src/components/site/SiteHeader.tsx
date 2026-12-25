@@ -1,12 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useSlotReveal } from "./useSlotReveal"
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { Bell } from "lucide-react"
 import { Navbar } from "@/components/ib/Navbar"
 import { Button } from "@/components/ib/Button"
-import { Icon } from "@/components/ib/Icon"
 import { useI18n } from "@/i18n/I18nProvider"
 import { localeHome } from "@/i18n/t"
 import { useApi } from "@/lib/useApi"
@@ -31,10 +31,14 @@ const HeaderAccount = dynamic(() => import("./HeaderAccount").then((module) => m
 // Platform navbar. Actions depend on the API probe (lib/useApi): absent while
 // pending/down, "Sign in" for anonymous visitors once the platform answered,
 // the bell and the account menu (components/user-menus, the same on every site) for signed-in users.
+// Their slot takes no room until there is something to show, so the section links stand at the right edge; it then
+// slides in (useSlotReveal) and stays for the life of the header. The same for everybody: nothing is reserved ahead.
 export function SiteHeader({ home }: { home: boolean }) {
   const { t, locale } = useI18n()
   const { status, me } = useApi()
   const up = status === "up"
+  // the platform never goes back to "down" once it answered (ApiProvider), so the slot never closes again
+  const slotRef = useSlotReveal(up)
   const catalog = useCatalogAccess(me)
   const pathname = usePathname() || "/"
   // "Sign in" is in the static HTML, which cannot know the page address: the return_to joins the link after mount.
@@ -42,22 +46,14 @@ export function SiteHeader({ home }: { home: boolean }) {
   useEffect(() => { setSignInHref(idUrl(SIGN_IN_URI)) }, [pathname])
 
   const actions = (
-    <div className="site-nav-slot">
-      {/* No session: "Sign in" once the platform answered; a platform that does not answer gets no button. With the sign-in
-          hint cookie the generic avatar stands in its place until /auth/me answers (html[data-signed-hint], site.css). */}
-      {!me ? (
-        <>
-          {up ? (
-            <span className="site-signin">
-              <Button variant="primary" href={signInHref}>
-                {t("common.signIn")}
-              </Button>
-            </span>
-          ) : null}
-          <span className="site-avatar-hint" aria-hidden="true">
-            <span className="ib-avatar"><Icon name="user" /></span>
-          </span>
-        </>
+    <div ref={slotRef} className={up ? "site-nav-slot is-open" : "site-nav-slot"}>
+      {/* No session: "Sign in", once the platform answered; a platform that does not answer gets no button. */}
+      {up && !me ? (
+        <span className="site-signin">
+          <Button variant="primary" href={signInHref}>
+            {t("common.signIn")}
+          </Button>
+        </span>
       ) : null}
       {up && me ? (
         /* another account starts its bell and menu from nothing */

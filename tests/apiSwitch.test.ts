@@ -23,5 +23,5 @@ test("the notifications pulse waits for the API probe to answer", () => {
 })
 
 test("'Sign in' stands only when the platform answered", () => {
-  assert.match(read("src/components/site/SiteHeader.tsx"), /\{up \? \(\s*<span className="site-signin">/)
+  assert.match(read("src/components/site/SiteHeader.tsx"), /\{up && !me \? \(\s*<span className="site-signin">/)
 })
