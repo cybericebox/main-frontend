@@ -33,7 +33,7 @@
 /* tile: name + difficulty on the left, points behind a hairline on the right, a lab mark in the corner.
    Open = brand mass, solved = green with the points earned. */
 .hc-tiles{position:relative;min-height:calc(var(--hc-rows) * var(--hc-tile-h) + (var(--hc-rows) - 1) * var(--hc-tile-gap));align-content:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hc-tile-gap)}
-.hc-tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:stretch;gap:8px;min-width:0;width:100%;height:var(--hc-tile-h);padding:9px 11px;
+.hc-tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px;min-width:0;width:100%;height:var(--hc-tile-h);padding:9px 11px;
   border:1px solid var(--ib-brand);border-radius:var(--ib-r-lg);background:var(--ib-brand);color:var(--ib-on-brand);font:inherit;text-align:left;
   transition:background-color .3s var(--ib-ease),border-color .3s var(--ib-ease),color .3s var(--ib-ease)}
 .hc-tile__main{position:relative;display:flex;align-items:center;min-width:0;min-height:0}
@@ -175,13 +175,21 @@ button.hc-tile:focus-visible{outline:2px solid var(--ib-action);outline-offset:3
   .hc-win{height:auto}
   .hc-rk__row[data-rank="3"]{opacity:0}
   .hc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hc-tile{grid-template-columns:minmax(0,1fr) 56px;gap:6px;padding:8px 9px}
+  .hc-tile{gap:6px;padding:8px 9px}
   .hc-tile__name{font-size:13px;overflow-wrap:break-word}
   .hc-tile__pts{font-size:22px}
   .hc-tile.is-solved .hc-tile__pts{font-size:20px}
   .hc-board{padding:16px 14px 18px}
   .hc-card__head{padding:16px 16px 0}
   .hc-card__body,.hc-card__flag{padding:16px}
+}
+
+/* the narrowest phones: a smaller score and name, so that no word of a tile is cut or broken */
+@media (max-width:380px){
+  .hc-tile{gap:3px;padding:8px 6px}
+  .hc-tile__name{font-size:12px}
+  .hc-tile__diff{font-size:11px}
+  .hc-tile__pts,.hc-tile.is-solved .hc-tile__pts{font-size:16px}
 }
 
 /* phones / touch screens: the card as a bottom sheet (native modal <dialog>, DS modal look). It rests on the
