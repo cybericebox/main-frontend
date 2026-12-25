@@ -35,14 +35,9 @@ html{scroll-padding-top:calc(var(--site-banner-h, 0px) + var(--nav-space) + var(
 /* pages without a hero (legal documents) start below the card; the landing's hero takes the space itself (landing.css) */
 main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
 
-/* platform navbar: brand left, section links in the middle, the action ("Sign in" / profile) right. The action comes only
-   once the API answered, so the links must not depend on its width: two equal outer columns keep them in the middle. */
-.ib-navbar.ib-navbar--platform .ib-navbar__nav{justify-content:center}
-@container ib-navbar (min-width:761px){
-  .ib-navbar.ib-navbar--platform .ib-navbar__bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}
-  .ib-navbar.ib-navbar--platform .ib-navbar__brand{justify-self:start;align-self:center}
-  .ib-navbar.ib-navbar--platform .ib-navbar__actions{justify-self:end;align-self:center}
-}
+/* platform navbar: brand left; section links pushed right, next to the action ("Sign in" / profile). The action's slot
+   keeps its width before the API answers, so the links do not move when it appears. */
+.ib-navbar.ib-navbar--platform .ib-navbar__nav{justify-content:flex-end}
 .ib-navbar.ib-navbar--platform .ib-navbar__tabs{gap:8px}
 .ib-navbar.ib-navbar--platform .ib-navbar__bar{gap:var(--ib-4)}
 
