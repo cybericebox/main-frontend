@@ -102,7 +102,7 @@ export function ConsentBanner({ gaId, policyHref }: { gaId?: string; policyHref:
         <p className="cb-consent__text">
           <span className="cb-consent__full">{tRich("consent.text", { link: policyLink })}</span>
           <span className="cb-consent__short">{tRich("consent.textShort", { link: policyLinkShort })}</span>
-          <span className="cb-consent__sep" aria-hidden="true">·</span>
+          {" "}
           <button type="button" className="cb-consent__more" onClick={() => setLayer("panel")}>
             {t("consent.customize")}
           </button>
