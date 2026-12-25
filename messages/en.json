@@ -528,7 +528,7 @@
   "landing.labs.termChecked": "check: {done} of {total} steps done",
   "landing.labs.tip.srv": "The training server to set up",
   "landing.labs.topoVpn": "VPN-gateway",
-  "landing.labs.topoAccessWhat": "desktop",
+  "landing.labs.topoAccessWhat": "web, console,\ndesktop",
   "landing.labs.modeCtf": "Competition",
   "landing.labs.outNote": "+{points} · flag accepted",
   "landing.console.demoFlag": "Almost! But that is the flag from the demo. The real one is waiting in the page code",

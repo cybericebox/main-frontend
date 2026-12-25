@@ -528,7 +528,7 @@
   "landing.labs.termChecked": "перевірка: {done} з {total} кроків виконано",
   "landing.labs.tip.srv": "Навчальний сервер, який треба налаштувати",
   "landing.labs.topoVpn": "VPN-шлюз",
-  "landing.labs.topoAccessWhat": "робочий стіл",
+  "landing.labs.topoAccessWhat": "web, консоль,\nробочий\u00a0стіл",
   "landing.labs.modeCtf": "Змагання",
   "landing.labs.outNote": "+{points} · прапор прийнято",
   "landing.console.demoFlag": "Майже! Але це прапор із демонстрації. Справжній чекає в коді сторінки",

@@ -79,7 +79,8 @@ function SchemeSvg({ spec, scene, lit }: { spec: Scheme; scene: Scene; lit: stri
               {text(n.name)}
             </text>
             <text className={you ? "ib-topo__on-brand-2" : undefined} x={n.x + 14} y={n.y + top + 18}>
-              {text(n.addr)}
+              {/* a message may break the line itself (what external access opens) */}
+              {text(n.addr).split("\n").map((line, i) => (i ? <tspan key={line} x={n.x + 14} dy={15}>{line}</tspan> : line))}
             </text>
             {n.port ? (
               <text className="ib-topo__note" x={n.x + n.w - 14} y={n.y + top} textAnchor="end">

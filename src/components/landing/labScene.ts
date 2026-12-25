@@ -87,7 +87,7 @@ export const WIDE: Scheme = {
     you: [16, 336, 127, 48], vpn: [192, 336, 123, 48], r1: [352, 200, 95, 48],
     web: [496, 84, 176, 56], db: [496, 266, 176, 56], files: [496, 342, 176, 56],
     srv: [496, 84, 176, 56], check: [496, 300, 176, 56],
-    browser: [16, 72, 127, 48], proxy: [192, 72, 150, 48],   // wider than the other hosts; its address line names what opens, the desktop
+    browser: [16, 64, 127, 64], proxy: [192, 64, 150, 64],   // taller than the other hosts: what opens takes two lines
   }),
 }
 
@@ -111,8 +111,8 @@ export const TALL: Scheme = {
   ],
   segs: [
     { id: "a", d: "M253 56V98" },
-    { id: "b", d: "M253 142V160" },
-    { id: "c", d: "M150 182H120V248" },
+    { id: "b", d: "M253 142V166" },
+    { id: "c", d: "M150 188H120V248" },
     { id: "p", d: "M170 204V272H184", mode: "ctf" },
   ],
   probe: { d: "M184 272H156", x: 184, y: 316 },
@@ -121,10 +121,10 @@ export const TALL: Scheme = {
     { id: "http", text: "web", x: 68, y: 200 },
   ],
   nodes: base({
-    you: [178, 12, 150, 44], vpn: [184, 98, 144, 44], r1: [150, 160, 140, 44],
+    you: [178, 12, 150, 44], vpn: [184, 98, 144, 44], r1: [150, 166, 140, 44],
     web: [22, 248, 134, 48], db: [184, 250, 134, 44], files: [184, 302, 134, 44],
     srv: [22, 248, 134, 48], check: [184, 250, 134, 44],
-    browser: [12, 12, 150, 44], proxy: [18, 98, 144, 44],
+    browser: [12, 12, 150, 44], proxy: [18, 98, 144, 60],
   }),
 }
 
