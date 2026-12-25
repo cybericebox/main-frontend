@@ -1,12 +1,12 @@
 name: Promote
 
-# Turns a candidate (vX.Y.Z-rc.N) of a release line into the release vX.Y.Z. Started by `mise run release promote --product platform` in
+# Turns a candidate (vX.Y.Z-rc.N) of a release line into the release vX.Y.Z. Started by `mise run release promote --product landing` in
 # infrastructure (gh workflow run promote.yml --ref main -f rc=...) or by hand. Steps, each one safe to run again after a failure:
 #   verify   the candidate is the newest of its version, its commit is the result of a merged pull request into release/X.Y whose head had
 #            every required check green (the first candidate of a line: a merged pull request into develop), and the line gate still passes
 #            (.github/scripts/release_gate.py; any failed lookup refuses). There is no review requirement.
 #   release  the SAME image gets the tag vX.Y.Z (no rebuild; latest moves when this is the newest release), the git tag and the GitHub
-#            release page are created at the commit of the candidate (a draft published last; no asset: the platform ships images only)
+#            release page are created at the commit of the candidate (a draft published last; no asset: the landing ships an image only)
 #   main     LAST, once everything is published (Cloudflare builds the site from main, wrangler.jsonc): the branch promote/vX.Y.Z is pushed at the commit and a pull request into main is opened
 #            with the job's own token and set to auto-merge (merge commit); main_gate.py is its check (.github/scripts/main_pr.sh)
 #   cleanup  retention (cleanup.yml), in parallel with main: it does not wait for the merge (candidates and old releases do not depend on
@@ -151,7 +151,7 @@ jobs:
             if [[ "$LATEST" == true ]]; then .github/scripts/ci.sh retag "$image" "$RC" latest; fi
           done
       # A draft that is published last (the repository's releases are immutable). The tag is created at the publication, at SHA. A re-run
-      # continues in whatever state the release is (.github/scripts/release.sh). No asset: the platform ships images only.
+      # continues in whatever state the release is (.github/scripts/release.sh). No asset: the landing ships an image only.
       - name: Create the release as a draft, publish
         env:
           GH_TOKEN: ${{ github.token }}
