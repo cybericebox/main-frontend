@@ -54,11 +54,14 @@ header:has(.ib-tip:not(.ib-tip--off):hover),header:has(.ib-tip:not(.ib-tip--off)
 .ib-head-empty svg{--ib-head-ice:#1070A0;overflow:visible}
 [data-theme="dark"] .ib-head-empty svg{--ib-head-ice:#7FD0FA}
 .ib-head-empty :is(path,rect){fill:none;stroke:var(--ib-action);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
-.ib-head-empty .ib-head-empty__ice{stroke:var(--ib-head-ice)}
-.ib-head-empty .ib-head-empty__flap{fill:var(--ib-surface);transform-origin:48px 26px;animation:ib-head-empty-flap 7s ease-in-out infinite}
-/* up and over the top edge, a moment to look inside, and closed again */
-@keyframes ib-head-empty-flap{0%,36%,100%{transform:scaleY(1)}11%{transform:scaleY(-.8)}25%{transform:scaleY(-.8)}}
-@media (prefers-reduced-motion:reduce){.ib-head-empty__flap{animation:none!important}}
+.ib-head-empty .ib-head-empty__paper,.ib-head-empty .ib-head-empty__tray{fill:var(--ib-surface)}
+.ib-head-empty .ib-head-empty__ghost :is(path,rect){stroke:var(--ib-head-ice);stroke-dasharray:3 3}
+/* the letter flies in and lands, becomes a dashed outline and is gone; the tray is empty for the rest of the round */
+.ib-head-empty__letter{opacity:0;animation:ib-head-empty-letter 7s ease-in-out infinite}
+.ib-head-empty__ghost{opacity:0;animation:ib-head-empty-ghost 7s ease-in-out infinite}
+@keyframes ib-head-empty-letter{0%{opacity:0;transform:translate(42px,-22px) rotate(8deg)}4%{opacity:1}15%,21%{opacity:1;transform:none}28%,100%{opacity:0;transform:none}}
+@keyframes ib-head-empty-ghost{0%,19%{opacity:0;transform:none}27%,31%{opacity:1;transform:none}42%,100%{opacity:0;transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.ib-head-empty__letter,.ib-head-empty__ghost{animation:none!important}}
 .ib-head-panel__older{display:flex;justify-content:center;padding:12px 16px}
 .ib-head .ib-head-panel__other{display:flex;flex:none;align-items:center;justify-content:center;gap:4px;padding:10px 16px;border-top:1px solid var(--ib-line);color:var(--ib-action);font-size:14px;font-weight:500;line-height:20px}
 .ib-head .ib-head-panel__other:hover{background:var(--ib-hover)}
