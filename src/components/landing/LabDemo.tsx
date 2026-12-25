@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, useId } from "react"
 import { BrandLoading } from "@/components/site/BrandLoading"
 import { useI18n } from "@/i18n/I18nProvider"
 import "@/styles/ds/components/topology.css"
@@ -164,6 +164,7 @@ export function LabDemo({ lit }: { lit: Feature | null }) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const pinnedRef = useRef(false)
   const [mode, setMode] = useState<Mode>("ctf")
+  const modeId = useId()
   const [round, setRound] = useState(0)
   const [visible, setVisible] = useState(false)
   const [scene, setScene] = useState<Scene>(() => finalScene("ctf"))
@@ -293,11 +294,6 @@ export function LabDemo({ lit }: { lit: Feature | null }) {
   const lines = scene.lines.slice(-TERM_ROWS)
   return (
     <figure ref={figRef} className={"ib-topo ld" + (lit ? " is-focus" : "")} data-mode={mode}>
-      {/* what the two tabs below are, in a line each */}
-      <div className="ld-modes">
-        <p>{t("landing.labs.modeLineCtf")}</p>
-        <p>{t("landing.labs.modeLineLearn")}</p>
-      </div>
       <figcaption className="ib-topo__head ld-head">
         <b>{LAB}</b>
         <span className="ib-num">{LAB_CIDR}</span>
@@ -307,12 +303,18 @@ export function LabDemo({ lit }: { lit: Feature | null }) {
         </span>
         <div className="ld-tabs" role="tablist" aria-label={t("landing.labs.mode")}>
           {MODES.map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}>
+            <button key={m} type="button" role="tab" aria-selected={mode === m} aria-describedby={`${modeId}-${m}`} onClick={() => pick(m)}>
               {t(m === "ctf" ? "landing.labs.modeCtf" : "landing.labs.modeLearn")}
             </button>
           ))}
         </div>
       </figcaption>
+      {/* one sentence, of the chosen mode, right under the switch; both share one cell, so the card keeps its height */}
+      <div className="ld-modes">
+        {MODES.map((m) => (
+          <p key={m} id={`${modeId}-${m}`} data-line={m}>{t(m === "ctf" ? "landing.labs.modeLineCtf" : "landing.labs.modeLineLearn")}</p>
+        ))}
+      </div>
       <pre className="ib-topo__term ld-term" aria-hidden="true">
         {lines.map((line, i) => (
           // eslint-disable-next-line @eslint-react/no-array-index-key -- terminal rows are positions: a row is retyped in place, never reordered

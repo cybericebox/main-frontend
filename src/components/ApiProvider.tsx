@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { clearSignedHint, hideSignedHint } from "@/lib/signedHint"
 import { SIGNED_OUT_EVENT } from "@/lib/signOut"
-import { API_PENDING, ApiContext, apiEnabled, probeApi, type ApiState } from "@/lib/useApi"
+import { API_PENDING, ApiContext, probeApi, type ApiState } from "@/lib/useApi"
 
 // The session is asked about again on return to the tab, at most this often.
 const RECHECK_AFTER_MS = 5_000
@@ -14,16 +14,12 @@ export function ApiProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ApiState>(API_PENDING)
 
   useEffect(() => {
-    // the platform is switched off for this copy of the site: no request is sent, the API counts as down
-    if (!apiEnabled()) {
-      document.documentElement.dataset.api = "down"
-      hideSignedHint() // nobody will answer: no avatar placeholder either (the whole slot is hidden, see site.css)
-      setState({ status: "down", me: null })
-      return
-    }
     let cancelled = false
+    // a platform that did not answer is not asked again: one probe for the visit
+    let answered = false
     const refresh = () => { void probeApi().then((s) => {
       if (cancelled) return
+      answered = s.status === "up"
       document.documentElement.dataset.api = s.status
       // a guest: the hint was stale. No answer in time: "Sign in" shows, the cookie stays. Either way the placeholder goes.
       if (!s.me) { if (s.status === "up") clearSignedHint(); else hideSignedHint() }
@@ -34,7 +30,7 @@ export function ApiProvider({ children }: { children: ReactNode }) {
     // was signed out or replaced elsewhere. No answer changes nothing.
     let checkedAt = Date.now()
     const recheck = () => {
-      if (document.hidden || Date.now() - checkedAt < RECHECK_AFTER_MS) return
+      if (!answered || document.hidden || Date.now() - checkedAt < RECHECK_AFTER_MS) return
       checkedAt = Date.now()
       void probeApi().then((s) => {
         if (cancelled || s.status !== "up") return

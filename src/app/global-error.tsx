@@ -16,7 +16,6 @@ import { Wordmark } from "@/components/ib/Wordmark"
 import { ErrorFrame } from "@/components/site/ErrorFrame"
 import { ServerErrorPage } from "@/components/site/ErrorPage"
 import { I18nProvider } from "@/i18n/I18nProvider"
-import { API_ENABLED } from "@/lib/links"
 import { applyTheme, readThemeChoice, resolveTheme } from "@/lib/theme"
 import { createI18n, DEFAULT_LOCALE, localeHome, localeOfPath } from "@/i18n/t"
 
@@ -39,7 +38,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
   const failure = <ServerErrorPage mode="frame" onRetry={() => installChunkRecovery(window).retry(error, retry)} error={error} />
 
   return (
-    <html data-api-enabled={API_ENABLED} lang={locale} data-theme={theme} className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang={locale} data-theme={theme} className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
         <title>{createI18n(locale).t("error.page.title")}</title>
       </head>
