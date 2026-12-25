@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import { ErrorFrame } from "@/components/site/ErrorFrame"
 import { NotFoundPage } from "@/components/site/ErrorPage"
 import { useI18n } from "@/i18n/I18nProvider"
+import { LostContext } from "@/lib/usePagePath"
 import { pageTitleIn } from "@/lib/metadata"
 import { localeOfPath } from "@/i18n/t"
 
@@ -24,8 +25,10 @@ export function LostPage() {
     return () => observer.disconnect()
   }, [locale, t])
   return (
-    <ErrorFrame>
-      <NotFoundPage mode="frame" />
-    </ErrorFrame>
+    <LostContext value={true}>
+      <ErrorFrame>
+        <NotFoundPage mode="frame" />
+      </ErrorFrame>
+    </LostContext>
   )
 }
