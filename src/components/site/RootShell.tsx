@@ -22,7 +22,6 @@ import { SIGNED_HINT_BOOT_SCRIPT } from "@/lib/signedHint"
 import { SignedOutNotice } from "@/components/site/SignedOutNotice"
 import { SkipLink } from "@/components/site/SkipLink"
 import { DocumentLocale } from "@/components/site/DocumentLocale"
-import { API_ENABLED } from "@/lib/links"
 import { I18nProvider } from "@/i18n/I18nProvider"
 import type { Locale } from "@/i18n/t"
 
@@ -39,7 +38,7 @@ export const VIEWPORT: Viewport = {
 export function RootShell({ locale, followPath = false, followLater = false, children }: Readonly<{ locale: Locale; followPath?: boolean; followLater?: boolean; children: React.ReactNode }>) {
     return (
         // data-theme is set by the boot script before hydration — hence suppressHydrationWarning.
-        <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" data-api-enabled={API_ENABLED} suppressHydrationWarning>
+        <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head>
                 {/* static constant, first: another language was chosen, so nothing of this page needs to run */}
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}

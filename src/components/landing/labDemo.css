@@ -6,10 +6,10 @@
 /* the DS rule sizes every svg in the card as the scheme: the small icons below are not schemes */
 .ib-topo.ld svg.ld-check{display:block;width:16px;min-width:0;height:16px}
 
-/* what the two modes are: a line each, above the head with the tabs */
-.ld-modes{display:grid;gap:2px;padding:var(--ib-3) var(--ib-5);border-bottom:1px solid var(--ib-line);font-size:var(--ib-fs-13);line-height:1.45;color:var(--ib-dim)}
-.ld-modes p{margin:0}
-.ld-modes p::first-line{color:var(--ib-body)}
+/* what the chosen mode is, under the switch: both sentences in one cell, the other one hidden */
+.ld-modes{display:grid;padding:var(--ib-2) var(--ib-5);border-bottom:1px solid var(--ib-line);font-size:var(--ib-fs-13);line-height:1.45;color:var(--ib-body)}
+.ld-modes p{grid-area:1/1;margin:0;transition:opacity .3s var(--ib-ease)}
+.ld[data-mode="ctf"] .ld-modes [data-line="learn"],.ld[data-mode="learn"] .ld-modes [data-line="ctf"]{opacity:0;visibility:hidden}
 
 /* head: lab name, range, start status, mode tabs */
 .ld-head{flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:var(--ib-2) var(--ib-4);padding-top:var(--ib-3);padding-bottom:var(--ib-3)}
@@ -101,7 +101,7 @@
 }
 @media (pointer:coarse){.ld-tabs button{height:40px}}
 @media (prefers-reduced-motion:reduce){
-  .ld [data-k],.ld .ld-mark,.ld-check path,.ld-prog i::after,.ld-hint,.ld-rk__row,.ld-out>div{transition:none}
+  .ld [data-k],.ld .ld-mark,.ld-check path,.ld-prog i::after,.ld-hint,.ld-rk__row,.ld-out>div,.ld-modes p{transition:none}
   .ld-ln.is-caret::after,.ld .ld-node.is-ping .ib-topo__node{animation:none}
 }
 
@@ -116,8 +116,8 @@
   .ld .ib-topo__wide{max-height:calc(100svh - 570px)}
 }
 @media (min-width:981px) and (max-height:820px){
-  .ld .ib-topo__wide{max-height:calc(100svh - 450px)}
-  .ld-modes{display:none}   /* no room for them: the tabs and the text beside the card say it */
+  .ld .ib-topo__wide{max-height:calc(100svh - 486px)}
+  .ld-modes{padding-top:var(--ib-1);padding-bottom:var(--ib-1)}
   .ld-head{padding-top:var(--ib-2);padding-bottom:var(--ib-2)}
   .ld-rk{--ld-h:22px;margin-top:var(--ib-2)}
   .ld-out>div{padding-top:var(--ib-3);padding-bottom:var(--ib-3)}
