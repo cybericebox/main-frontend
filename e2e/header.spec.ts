@@ -31,6 +31,15 @@ test("without the platform the links stand at the right edge", async ({ page }) 
   await expect(page.locator(".site-nav-slot")).toBeHidden()
 })
 
+test("the sign-in mark reserves nothing: without the platform there is no hole", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "cib_signed_in", value: "1", url: baseURL! }])
+  await mockApi(page, "down")
+  await page.goto("/")
+  await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
+  expect(await gapAtRight(page)).toBeLessThanOrEqual(1)
+  await expect(page.locator(".site-nav-slot")).toBeHidden()
+})
+
 test("a late answer: at the edge first, then the links make way for Sign in", async ({ page }) => {
   await mockApi(page, "guest", 2000)
   await page.goto("/")

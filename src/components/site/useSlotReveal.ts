@@ -15,8 +15,7 @@ export function useSlotReveal(open: boolean): RefObject<HTMLDivElement | null> {
     const opened = open && !wasOpenRef.current
     wasOpenRef.current = open
     const slot = slotRef.current
-    // the hint cookie had the slot on screen already
-    if (!opened || !slot || document.documentElement.hasAttribute("data-signed-hint")) return
+    if (!opened || !slot) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const actions = slot.parentElement
     const bar = actions?.parentElement
