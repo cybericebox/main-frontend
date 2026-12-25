@@ -1,6 +1,6 @@
 // The owner's rule: «модуль» / "module" is a word of the catalog only; on this site a visitor reads «завдання», in
 // English an "exercise" (a "task" is only a part of it).
-// The legal documents are the lawyer's text and are left out.
+// The legal documents follow the same rule.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import en from "../messages/en.json"
@@ -8,7 +8,7 @@ import uk from "../messages/uk.json"
 
 test("no «модуль» / module in the texts of the site", () => {
   for (const [catalog, word] of [[uk, /модул/i], [en, /\bmodules?\b/i]] as [Record<string, string>, RegExp][]) {
-    for (const [key, text] of Object.entries(catalog)) if (!key.startsWith("legal.")) assert.doesNotMatch(text, word, key)
+    for (const [key, text] of Object.entries(catalog)) assert.doesNotMatch(text, word, key)
   }
 })
 
