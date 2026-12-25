@@ -14,9 +14,9 @@ import DOMPurify from "isomorphic-dompurify"
 import { Bell, Check, ChevronRight, X } from "lucide-react"
 
 import {
-  INBOX_EMPTY_CURSOR, INBOX_TABS, bellCount, bellLabel, canResolve, countsAfterRead, countsAfterReadAll, countsAfterResolve, formatInboxTime, inTab, messageText,
-  inboxQuery, isUnread, needsAction, orderForTab, parseCounts, parseOtherEvents, popInDuration, resolutionKey, resolveDefaultTab, resolverName, safeHref,
-  type InboxCounts, type InboxMessage as Message, type InboxTab,
+  INBOX_CATEGORIES, INBOX_EMPTY_CURSOR, bellCount, bellLabel, canResolve, countsAfterRead, countsAfterReadAll, countsAfterResolve, formatInboxTime, inTab, messageText,
+  inboxQuery, isCategory, isUnread, needsAction, orderForTab, parseCounts, parseOtherEvents, popInDuration, resolutionKey, resolveDefaultTab, resolverName, safeHref, switcherTabs,
+  type InboxCategory, type InboxCounts, type InboxMessage as Message, type InboxTab,
 } from "./inboxModel"
 import { useCloseFocus } from "./closeFocus"
 import { InboxEmpty } from "./InboxEmpty"
@@ -56,6 +56,19 @@ function opensInPlace(target: URL): boolean {
   return !(target.hash && target.pathname === pathname && target.search === search)
 }
 
+// Which categories hold a message, read or not: the first page of "All" says, and where there are older pages, one look
+// into each category it did not show. The counts cannot tell this: they leave read messages out.
+async function findCategories(all: InboxPage, eventId: string | undefined): Promise<Set<InboxCategory>> {
+  const found = new Set((all.Items ?? []).map((item) => item.Category).filter(isCategory))
+  if (all.NextCursor) {
+    await Promise.all(INBOX_CATEGORIES.filter((category) => !found.has(category)).map(async (category) => {
+      const page = await api.get<InboxPage>(`/api/notifications/inbox${inboxQuery(SITE, category, eventId)}`)
+      if (page.Items?.length) found.add(category)
+    }))
+  }
+  return found
+}
+
 export function InboxButton({ event, enabled = true, trigger, side = "bottom", align = "end" }: InboxButtonProps = {}) {
   const { t, locale, keepBrand, errorText } = useHeaderText()
   const router = useRouter()
@@ -73,6 +86,10 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
   // null = the backend has no categories yet: the window shows only "All".
   const [counts, setCounts] = useState<InboxCounts | null>(null)
   const [otherEvents, setOtherEvents] = useState(0)
+  // The categories that hold a message; null until the first answer, so the switcher never flashes in and out.
+  const [found, setFound] = useState<ReadonlySet<InboxCategory> | null>(null)
+  const foundRef = useRef<ReadonlySet<InboxCategory> | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
   // Load failures (LoadFailed in the list area) and action failures (one line above the list) are separate.
   const [error, setError] = useState<ActionError>(null)
   const [loadFailure, setLoadFailure] = useState<{ cause: unknown } | null>(null)
@@ -100,6 +117,10 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
   const applyCounts = useCallback((next: InboxCounts | null) => {
     countsRef.current = next
     setCounts(next)
+  }, [])
+  const applyFound = useCallback((next: ReadonlySet<InboxCategory>) => {
+    foundRef.current = next
+    setFound(next)
   }, [])
   const applyUnread = useCallback((next: number) => {
     unreadCountRef.current = next
@@ -140,23 +161,52 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
 
   const refresh = useCallback((): Promise<Message[] | null> => {
     const revision = ++listRevisionRef.current
-    const current = tabRef.current
-    return api.get<InboxPage>(`/api/notifications/inbox${inboxQuery(SITE, current, eventId)}`)
-      .then((page) => {
+    const list = (tab: InboxTab) => api.get<InboxPage>(`/api/notifications/inbox${inboxQuery(SITE, tab, eventId)}`)
+    // A failed look leaves the switcher as it was; the list's own failure shows in its place.
+    const categories = (all: InboxPage) => findCategories(all, eventId).catch(() => foundRef.current)
+    // The tab the person asked for, or "All" when the switcher does not hold it.
+    let current = tabRef.current
+    const read = async (): Promise<{ page: InboxPage; known: ReadonlySet<InboxCategory> | null }> => {
+      if (current === "all") {
+        const page = await list("all")
+        return { page, known: await categories(page) }
+      }
+      // Another tab: "All" is read first only while the categories are not known.
+      let known = foundRef.current
+      let all: InboxPage | null = null
+      if (!known) { all = await list("all"); known = await categories(all) }
+      if (!known || switcherTabs(known, countsRef.current).includes(current)) {
+        const page = await list(current)
+        if (page?.Items?.length || !known) return { page, known }
+        // The chosen category turned out empty.
+        known = new Set([...known].filter((category) => category !== current))
+        if (switcherTabs(known, countsRef.current).includes(current)) return { page, known }
+        all = null
+      }
+      current = "all"
+      return { page: all ?? await list("all"), known }
+    }
+    return read()
+      .then(({ page, known }) => {
         if (revision !== listRevisionRef.current) return null
-        const list = page?.Items ?? []
+        const rows = page?.Items ?? []
+        if (known) applyFound(known)
+        if (current !== tabRef.current) {
+          tabRef.current = current
+          setTab(current)
+        }
         olderCursorRef.current = page?.NextCursor || null
         setOlderCursor(page?.NextCursor || null)
         // An older refresh must not undo a successful read action.
-        setItems((previous) => orderForTab(list.map((item) => ({
+        setItems((previous) => orderForTab(rows.map((item) => ({
           ...item,
           ReadAt: item.ReadAt ?? previous.find((entry) => entry.ID === item.ID)?.ReadAt ?? null,
         })), current))
-        const readById = new Map(list.map((item) => [item.ID, !isUnread(item)]))
+        const readById = new Map(rows.map((item) => [item.ID, !isUnread(item)]))
         setPopIns((previous) => previous.filter((item) => !readById.get(item.ID)))
         rowsTabRef.current = current
         setLoadFailure(null)
-        return list
+        return rows
       })
       .catch((cause) => {
         if (revision !== listRevisionRef.current) return null
@@ -166,7 +216,7 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
         return null
       })
       .finally(() => { if (revision === listRevisionRef.current) setLoading(false) })
-  }, [eventId])
+  }, [eventId, applyFound])
 
   // The inbox follows the shared pulse: when its Cursor or Unread changes, ask for the news after the cursor we hold
   // (a baseline first), and keep asking while the answer is behind the pulse.
@@ -195,6 +245,8 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
       }
       const news = result.Items ?? []
       const fresh = news.filter(isUnread)
+      const arrived = news.map((item) => item.Category).filter(isCategory)
+      if (foundRef.current && arrived.some((category) => !foundRef.current?.has(category))) applyFound(new Set([...foundRef.current, ...arrived]))
       if (openRef.current && news.length) {
         const current = tabRef.current
         setItems((previous) => {
@@ -257,7 +309,7 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
       syncNowRef.current = () => {}
       window.removeEventListener("storage", onStorage)
     }
-  }, [refresh, applyCounts, applyUnread, eventId, enabled])
+  }, [refresh, applyCounts, applyFound, applyUnread, eventId, enabled])
 
   const selectTab = useCallback((next: InboxTab) => {
     tabRef.current = next
@@ -302,7 +354,7 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
   const badgeText = badge > 99 ? "99+" : badge > 0 ? String(badge) : ""
   const bell = bellLabel(unread, counts)
   const label = t(bell.key, bell.vars)
-  const tabs = counts ? INBOX_TABS : []
+  const tabs = switcherTabs(found, counts)
   const tabHasUnread = items.some(isUnread) || (tab === "all" ? unread > 0 : tab !== "requests" && (counts?.[tab] ?? 0) > 0)
 
   // Tells the other tabs a message was read (functional storage: only with functional consent).
@@ -396,13 +448,13 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
   }
 
   function moveTab(keyEvent: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const last = INBOX_TABS.length - 1
+    const last = tabs.length - 1
     const to = keyEvent.key === "ArrowRight" ? (index === last ? 0 : index + 1)
       : keyEvent.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
         : keyEvent.key === "Home" ? 0 : keyEvent.key === "End" ? last : null
     if (to === null) return
     keyEvent.preventDefault()
-    selectTab(INBOX_TABS[to])
+    selectTab(tabs[to])
     keyEvent.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus()
   }
 
@@ -424,11 +476,12 @@ export function InboxButton({ event, enabled = true, trigger, side = "bottom", a
         </Popover.Trigger>
       </Tooltip> : <Popover.Trigger asChild>{trigger(label, badgeText)}</Popover.Trigger>}
       <Popover.Portal>
-        <Popover.Content align={align} side={panelSide} sideOffset={side === "bottom" ? 20 : 8} collisionPadding={12} onCloseAutoFocus={closeFocus} aria-label={t("inbox.title")} className="ib-head ib-head-panel">
+        <Popover.Content align={align} side={panelSide} sideOffset={side === "bottom" ? 20 : 8} collisionPadding={12} ref={panelRef} onCloseAutoFocus={closeFocus} aria-label={t("inbox.title")} className="ib-head ib-head-panel">
           <div className="ib-head-panel__head">
             <h2>{t("inbox.title")}</h2>
             <div>
-              <button type="button" disabled={!tabHasUnread} onClick={() => void readAll()} className="ib-head-panel__all">{t("inbox.readAll")}</button>
+              {/* only while there is something to read; the button goes with the click, so the panel takes the focus */}
+              {tabHasUnread && <button type="button" onClick={() => { panelRef.current?.focus(); void readAll() }} className="ib-head-panel__all">{t("inbox.readAll")}</button>}
               <Popover.Close aria-label={t("inbox.close")} className="ib-head-x"><X size={16} aria-hidden="true" /></Popover.Close>
             </div>
           </div>
