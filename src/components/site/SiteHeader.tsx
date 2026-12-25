@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useSlotReveal } from "./useSlotReveal"
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { Bell } from "lucide-react"
@@ -13,6 +14,7 @@ import { useApi } from "@/lib/useApi"
 import { idUrl } from "@/lib/auth"
 import { ID_ORIGIN, SIGN_IN_URI } from "@/lib/links"
 import { useCatalogAccess } from "@/lib/useCatalogAccess"
+import { hasSignedHint } from "@/lib/signedHint"
 import { landingLinks } from "./sections"
 import { SiteBanners } from "./SiteBanners"
 import "@/components/user-menus/user-menus.css"
@@ -31,10 +33,18 @@ const HeaderAccount = dynamic(() => import("./HeaderAccount").then((module) => m
 // Platform navbar. Actions depend on the API probe (lib/useApi): absent while
 // pending/down, "Sign in" for anonymous visitors once the platform answered,
 // the bell and the account menu (components/user-menus, the same on every site) for signed-in users.
+// Their slot takes no room until there is something to show, so the section links stand at the right edge; it then
+// slides in (useSlotReveal) and stays for the life of the header. With the sign-in hint cookie it is there at once.
 export function SiteHeader({ home }: { home: boolean }) {
   const { t, locale } = useI18n()
   const { status, me } = useApi()
   const up = status === "up"
+  // Read after mount (the static HTML cannot know it; before that site.css goes by html[data-signed-hint]) and kept:
+  // a platform that then does not answer must not pull the slot from under the links.
+  const [hinted, setHinted] = useState(false)
+  useEffect(() => { if (hasSignedHint()) setHinted(true) }, [])
+  const open = up || hinted
+  const slotRef = useSlotReveal(open)
   const catalog = useCatalogAccess(me)
   const pathname = usePathname() || "/"
   // "Sign in" is in the static HTML, which cannot know the page address: the return_to joins the link after mount.
@@ -42,7 +52,7 @@ export function SiteHeader({ home }: { home: boolean }) {
   useEffect(() => { setSignInHref(idUrl(SIGN_IN_URI)) }, [pathname])
 
   const actions = (
-    <div className="site-nav-slot">
+    <div ref={slotRef} className={open ? "site-nav-slot is-open" : "site-nav-slot"}>
       {/* No session: "Sign in" once the platform answered; a platform that does not answer gets no button. With the sign-in
           hint cookie the generic avatar stands in its place until /auth/me answers (html[data-signed-hint], site.css). */}
       {!me ? (
