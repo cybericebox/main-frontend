@@ -26,12 +26,11 @@ test("the notifications pulse waits for the API probe to answer", () => {
   assert.match(banners, /\}, \[up\]\)/)
 })
 
-test("the container and the Pages build both carry the variable; unset means enabled", () => {
+test("the container and the static build both carry the variable; unset means enabled", () => {
   assert.match(read("deploy/Dockerfile"), /ENV NEXT_PUBLIC_API_ENABLED="__NEXT_PUBLIC_API_ENABLED__"/)
   const entry = read("deploy/docker-entrypoint.sh")
   assert.match(entry, /: "\$\{NEXT_PUBLIC_API_ENABLED:=true\}"/)
   assert.match(entry, /export [^\n]*NEXT_PUBLIC_API_ENABLED/)
-  assert.match(read(".github/workflows/pages.yml"), /NEXT_PUBLIC_API_ENABLED: \$\{\{ vars\.NEXT_PUBLIC_API_ENABLED \}\}/)
   assert.match(read("README.md"), /`NEXT_PUBLIC_API_ENABLED`/)
 })
 

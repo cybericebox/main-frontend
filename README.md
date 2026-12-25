@@ -94,6 +94,18 @@ mounted. The config is in `deploy/nginx/`; `deploy/nginx-entrypoint.sh` validate
 on a bad combination. At start, `deploy/csp.sh` hashes the inline scripts and writes the Content Security Policy
 header, so the policy stays strict without a per-request nonce.
 
+## Static hosting on Cloudflare Workers
+
+The export can also be served as Workers static assets (`wrangler.jsonc`, no Worker code). Build with the values of the
+installation, then `mise run cloudflare:assets` (or both in one: `mise run cloudflare:build`): it puts the Content Security
+Policy into every page and writes `out/_headers` and `out/version.json`. `mise run cloudflare:dev` serves the result locally.
+Set `WARMUP_SEED` as a secret build variable, or every build gets new warm-up flags. A staging copy adds `NOINDEX=1`.
+
+With Workers Builds (the repository connected to Cloudflare) the build command is `npm run cloudflare:build`, the deploy
+command `npm run cloudflare:deploy`, and the build variables are those of the installation plus `NODE_VERSION`. That build
+deploys only the newest release; `ALLOW_UNRELEASED=1` lifts this for a trial or staging branch. A second Worker for staging uses
+`npm run cloudflare:deploy -- --env staging`. The account, the token and the domain are not part of this repository.
+
 ## Releases and contributing
 
 Branches, pull requests and releases: see [CONTRIBUTING.md](CONTRIBUTING.md).

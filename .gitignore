@@ -51,3 +51,6 @@ certificates
 /graphify-out/
 /.graphify/
 .worktrees/
+
+# wrangler (local state of cloudflare:dev)
+.wrangler/

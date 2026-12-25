@@ -7,8 +7,7 @@ name: Promote
 #            (.github/scripts/release_gate.py; any failed lookup refuses). There is no review requirement.
 #   release  the SAME image gets the tag vX.Y.Z (no rebuild; latest moves when this is the newest release), the git tag and the GitHub
 #            release page are created at the commit of the candidate (a draft published last; no asset: the platform ships images only)
-#   pages    the static export of the released commit goes to GitHub Pages (pages.yml), after the release is public
-#   main     LAST, once everything is published: the branch promote/vX.Y.Z is pushed at the commit and a pull request into main is opened
+#   main     LAST, once everything is published (Cloudflare builds the site from main, wrangler.jsonc): the branch promote/vX.Y.Z is pushed at the commit and a pull request into main is opened
 #            with the job's own token and set to auto-merge (merge commit); main_gate.py is its check (.github/scripts/main_pr.sh)
 #   cleanup  retention (cleanup.yml), in parallel with main: it does not wait for the merge (candidates and old releases do not depend on
 #            main); only its last step, the dev images of commits that main has, lags until a later run
@@ -107,7 +106,6 @@ jobs:
           echo "promote $RC (${SHA:0:7}) to $VERSION"
           echo "images that get the tag $VERSION (no rebuild; latest moves: $LATEST):"
           for image in $IMAGES; do echo "  $image"; done
-          echo "the static export of ${SHA:0:7} goes to GitHub Pages"
           if git merge-base --is-ancestor "$SHA" origin/main; then echo "main already has the commit"; else echo "main gets the commit with a merge commit"; fi
           echo "candidates of $VERSION that retention deletes afterwards:"
           git tag --list "$VERSION-rc.*" | sed 's/^/  /'
@@ -161,23 +159,9 @@ jobs:
           git fetch --tags --force --quiet
           .github/scripts/release.sh "$VERSION" "$SHA" "$LATEST"
 
-  pages:
-    name: GitHub Pages
-    # After the release: the site goes live only once the version is public. The static export is built from the released commit
-    # (pages.yml, environment github-pages: its deployment branch policy must allow main).
-    needs: [verify, release]
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/pages.yml
-    with:
-      ref: ${{ needs.verify.outputs.sha }}
-    secrets: inherit
-
   main:
     name: Pull request into main
-    needs: [verify, release, pages]
+    needs: [verify, release]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -186,7 +170,7 @@ jobs:
       VERSION: ${{ needs.verify.outputs.version }}
       SHA: ${{ needs.verify.outputs.sha }}
     steps:
-      # Last on purpose: the image, the tag and the release page and the site are public by now. This job fails (red) when the pull request
+      # Last on purpose: the image, the tag and the release page are public by now, and the site is built from main. This job fails (red) when the pull request
       # cannot merge; the release itself stays published and Promote can be run again. No bypass actor and no extra token: the branch
       # promote/vX.Y.Z and the pull request are made with GITHUB_TOKEN, and the owner approves the check runs of the pull request.
       - name: Check repository
