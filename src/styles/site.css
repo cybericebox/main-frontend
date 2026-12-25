@@ -55,6 +55,15 @@ main:not(:has(.pl-hero)){padding-top:var(--nav-space)}
 .ib-navbar.ib-navbar--platform .ib-navbar__name{font-size:var(--ib-fs-16);font-weight:650;letter-spacing:-.015em}
 .ib-navbar.ib-navbar--platform .ib-navbar__link{padding:8px 14px;border-radius:7px;font-size:var(--ib-fs-15);font-weight:var(--ib-w-medium);color:var(--ib-ink)}
 .ib-navbar.ib-navbar--platform .ib-navbar__link:hover{color:var(--ib-action)}
+/* the platform name stays at every width: the design system hides it under 340px of header, which is most phones */
+.ib-navbar.ib-navbar--platform .ib-navbar__name{display:flex}
+/* narrow phones: tighter, so that the name fits beside the bell, the avatar and the menu button of a signed-in visitor */
+@container ib-navbar (max-width:340px){
+  .ib-navbar.ib-navbar--platform .ib-navbar__bar{padding:0 var(--ib-2);gap:var(--ib-2)}
+  .ib-navbar.ib-navbar--platform .ib-navbar__brand{gap:var(--ib-2)}
+  .ib-navbar.ib-navbar--platform .ib-navbar__crest{width:32px;height:32px}
+  .ib-navbar.ib-navbar--platform .ib-navbar__name{font-size:var(--ib-fs-14)}
+}
 
 /* touch: 44px targets for the logo link and the menu button */
 @media (pointer:coarse){
