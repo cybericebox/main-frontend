@@ -1,6 +1,5 @@
 "use client"
 
-import { usePathname } from "next/navigation"
 
 import { mediaUrl } from "@/api/client"
 import { AccountMenu } from "@/components/user-menus/AccountMenu"
@@ -8,6 +7,7 @@ import { accountLinks } from "@/components/user-menus/accountLinks"
 import { useI18n } from "@/i18n/I18nProvider"
 import { localePrefix } from "@/i18n/t"
 import { isAdminTier, type Me } from "@/lib/auth"
+import { usePagePath } from "@/lib/usePagePath"
 import { openConsentSettings } from "@/lib/consent"
 import { feedbackHref } from "@/lib/feedback"
 import { initials } from "@/lib/initials"
@@ -18,7 +18,7 @@ import { signOutNow } from "@/lib/signOut"
 // confirmation page, no hop to the ID site); the notice shows on this page.
 export function HeaderAccount({ me, catalog }: { me: Me; catalog: boolean }) {
   const { t, locale } = useI18n()
-  const pathname = usePathname() || "/"
+  const pathname = usePagePath()
   const returnTo = typeof window !== "undefined" ? window.location.href : ""
   return <AccountMenu
     name={`${me.FirstName} ${me.LastName}`.trim() || me.Email}

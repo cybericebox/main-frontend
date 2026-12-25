@@ -44,10 +44,10 @@ test.describe("static landing — API down", () => {
     for (const id of ["labs", "faq"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(1)
     }
-    // the probe settles to "down": "Sign in" is there at once (also with the API down), no avatar in the navbar
+    // the probe settles to "down": no "Sign in" and no avatar in the navbar
     await expect(page.locator("html")).toHaveAttribute("data-api", "down", { timeout: 10_000 })
     const nav = page.locator(".ib-navbar")
-    await expect(nav.getByRole("link", { name: "Увійти" })).toHaveCount(1)
+    await expect(nav.getByRole("link", { name: "Увійти" })).toHaveCount(0)
     await expect(nav.locator(".ib-head-avatar")).toHaveCount(0)
     // hero: "Try the warm-up" + "Labs"; the warm-up card is closed until opened
     await expect(page.locator(".pl-hero a:not(dialog a)")).toHaveCount(1)

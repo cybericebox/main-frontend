@@ -16,7 +16,6 @@ ENV NEXT_PUBLIC_CONTACT_EMAIL="__NEXT_PUBLIC_CONTACT_EMAIL__"
 ENV NEXT_PUBLIC_PRIVACY_EMAIL="__NEXT_PUBLIC_PRIVACY_EMAIL__"
 ENV NEXT_PUBLIC_SECURITY_EMAIL="__NEXT_PUBLIC_SECURITY_EMAIL__"
 ENV NEXT_PUBLIC_SOURCE_URL="__NEXT_PUBLIC_SOURCE_URL__"
-ENV NEXT_PUBLIC_API_ENABLED="__NEXT_PUBLIC_API_ENABLED__"
 ENV NEXT_PUBLIC_GOOGLE_ANALYTICS_ID="__NEXT_PUBLIC_GOOGLE_ANALYTICS_ID__"
 # The warm-up seed is NOT a build input here: the build bakes hash placeholders and the entrypoint derives the flag
 # hashes + hint files from WARMUP_SEED at container start (deploy/warmup-flag.sh; no seed: a random one per start).

@@ -1,5 +1,5 @@
 // Cross-origin + external links for the landing. The hosts derive from NEXT_PUBLIC_DOMAIN (src/lib/hosts.ts), the mailboxes come from the env;
-// the source link has a default and the partner links are fixed.
+// the source link has a default.
 import { requiredEnv } from "@/lib/env"
 import { hosts } from "@/lib/hosts"
 
@@ -36,13 +36,3 @@ export const EXERCISES_ORIGIN = `https://${hosts().exercises}`
 // Public source link (org-level, no specific repo). Overridable by NEXT_PUBLIC_SOURCE_URL.
 export const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/cybericebox"
 
-// Partner (department / university) links in the footer credit.
-export const PARTNER_ICE_NURE_URL = "https://ice.nure.ua/ua/"
-export const PARTNER_NURE_URL = "https://nure.ua"
-
-// The site talks to the platform API unless NEXT_PUBLIC_API_ENABLED is "false". With "false" it sends no request to the
-// API at all (no probe, no notifications): for a static copy that stays online while the platform itself is switched
-// off, so the browser console shows no failed requests. It stays a runtime value of the static
-// export: the root layout carries it as <html data-api-enabled>, and the code reads the attribute (never the constant,
-// which a minifier would fold at build time).
-export const API_ENABLED = process.env.NEXT_PUBLIC_API_ENABLED || "true"

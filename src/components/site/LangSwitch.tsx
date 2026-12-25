@@ -1,9 +1,9 @@
 "use client"
 
-import { usePathname } from "next/navigation"
 import { useI18n } from "@/i18n/I18nProvider"
 import { LOCALES, pathInLocale } from "@/i18n/t"
 import { switchLanguage } from "@/lib/switchLanguage"
+import { usePagePath } from "@/lib/usePagePath"
 
 // The language switch (footer): «Українська · English», each language named in itself (no flags: a flag is a country,
 // not a language). The current language is the marked item (not a link); the other one is a link to the same page in
@@ -11,7 +11,7 @@ import { switchLanguage } from "@/lib/switchLanguage"
 // search engines, it is an ordinary link. The choice is remembered for every site of the platform (lib/language).
 export function LangSwitch() {
   const { t, locale } = useI18n()
-  const pathname = usePathname() || "/"
+  const pathname = usePagePath()
   return (
     <nav className="pl-lang" aria-label={t("landing.lang.label")}>
       {LOCALES.map((l, i) => (

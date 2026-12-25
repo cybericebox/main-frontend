@@ -29,7 +29,7 @@ const HeaderAccount = dynamic(() => import("./HeaderAccount").then((module) => m
 })
 
 // Platform navbar. Actions depend on the API probe (lib/useApi): absent while
-// pending/down (their slot keeps its width), "Sign in" for anonymous visitors,
+// pending/down, "Sign in" for anonymous visitors once the platform answered,
 // the bell and the account menu (components/user-menus, the same on every site) for signed-in users.
 export function SiteHeader({ home }: { home: boolean }) {
   const { t, locale } = useI18n()
@@ -43,15 +43,17 @@ export function SiteHeader({ home }: { home: boolean }) {
 
   const actions = (
     <div className="site-nav-slot">
-      {/* No session: "Sign in" is there at once (also while /auth/me is pending or the API is down). With the sign-in
+      {/* No session: "Sign in" once the platform answered; a platform that does not answer gets no button. With the sign-in
           hint cookie the generic avatar stands in its place until /auth/me answers (html[data-signed-hint], site.css). */}
       {!me ? (
         <>
-          <span className="site-signin">
-            <Button variant="primary" href={signInHref}>
-              {t("common.signIn")}
-            </Button>
-          </span>
+          {up ? (
+            <span className="site-signin">
+              <Button variant="primary" href={signInHref}>
+                {t("common.signIn")}
+              </Button>
+            </span>
+          ) : null}
           <span className="site-avatar-hint" aria-hidden="true">
             <span className="ib-avatar"><Icon name="user" /></span>
           </span>
