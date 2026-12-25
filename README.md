@@ -11,8 +11,7 @@ The public landing site of the Cyber&nbsp;ICE&nbsp;Box platform. Visitors read w
 | Build output | Static export in `out/`, served by nginx. No Node server at runtime |
 | Dev port | 3000 |
 
-The landing stays up when the API is down. With `NEXT_PUBLIC_API_ENABLED=false` it sends no request to the API at all,
-which suits a static copy that stays online while the platform is switched off.
+The landing stays up when the API is down: it asks the platform once and shows sign-in only when it answers.
 
 ## What it shows
 
@@ -51,7 +50,6 @@ any environment. A missing required value fails the build or the container start
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_API_ENABLED` | no | `false`: the site sends no request to the platform API. Default: the API is probed once on load. |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | no | Google Analytics 4 id. Analytics is off when unset. |
 | `NEXT_PUBLIC_SOURCE_URL` | no | Public source link in the footer. |
 
