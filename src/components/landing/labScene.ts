@@ -87,7 +87,7 @@ export const WIDE: Scheme = {
     you: [16, 336, 127, 48], vpn: [192, 336, 123, 48], r1: [352, 200, 95, 48],
     web: [496, 84, 176, 56], db: [496, 266, 176, 56], files: [496, 342, 176, 56],
     srv: [496, 84, 176, 56], check: [496, 300, 176, 56],
-    browser: [16, 72, 127, 48], proxy: [192, 72, 150, 48],   // wider than the other hosts, as the access node was drawn
+    browser: [16, 72, 127, 48], proxy: [192, 72, 150, 48],   // the access node is wider than the other hosts
   }),
 }
 

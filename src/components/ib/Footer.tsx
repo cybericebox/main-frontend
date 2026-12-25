@@ -18,8 +18,7 @@ const YEAR = new Date().getFullYear()
 type FooterProps = {
   email: string
   sourceUrl: string
-  /** The contacts list: «Contact us», then feedback, the source code and the vulnerability report. */
-  feedback: ReactNode
+  /** The contacts list: «Contact us», then the source code and the vulnerability report. */
   security: NavLink
   /** The documents list, and the button that opens the consent panel at its end. */
   legal: NavLink[]
@@ -27,7 +26,7 @@ type FooterProps = {
   langSwitch?: ReactNode
 }
 
-export function Footer({ email, sourceUrl, feedback, security, legal, cookies, langSwitch }: FooterProps) {
+export function Footer({ email, sourceUrl, security, legal, cookies, langSwitch }: FooterProps) {
   const { t, tSegments } = useI18n()
   return (
     <footer className="ib-footer ib-footer--mass ib-mass">
@@ -69,7 +68,6 @@ export function Footer({ email, sourceUrl, feedback, security, legal, cookies, l
                 )}
               </Tooltip>
             </li>
-            <li>{feedback}</li>
             <li>
               <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
                 {t("landing.footer.github")}

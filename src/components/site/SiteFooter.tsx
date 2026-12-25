@@ -4,7 +4,6 @@ import { Footer } from "@/components/ib/Footer"
 import { localePrefix } from "@/i18n/t"
 import { useI18n } from "@/i18n/I18nProvider"
 import { SOURCE_URL, CONTACT_EMAIL } from "@/lib/links"
-import { FeedbackLink } from "@/components/FeedbackLink"
 import { CookieSettingsLink } from "./CookieSettingsLink"
 import { LangSwitch } from "./LangSwitch"
 
@@ -23,7 +22,6 @@ export function SiteFooter() {
         { href: `${base}/terms/`, label: t("landing.footer.terms") },
       ]}
       cookies={<CookieSettingsLink />}
-      feedback={<FeedbackLink />}
       langSwitch={<LangSwitch />}
     />
   )

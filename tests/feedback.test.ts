@@ -20,8 +20,10 @@ test("feedbackHref fails without the support mailbox env", () => {
 
 const src = (file: string) => readFileSync(join(import.meta.dirname, "..", file), "utf8")
 
-test("the feedback link lives in the site footer next to the cookie settings, not in the root layout", () => {
-  assert.match(src("src/components/site/SiteFooter.tsx"), /cookies=\{<CookieSettingsLink[^>]*\/>\}\s*feedback=\{<FeedbackLink/)
+test("the feedback link is in the account menu and on the error pages, not in the footer or the root layout", () => {
+  assert.match(src("src/components/site/HeaderAccount.tsx"), /feedback=\{<a href=\{feedbackHref\(/)
+  assert.match(src("src/components/site/ErrorPage.tsx"), /<FeedbackLink/)
+  assert.doesNotMatch(src("src/components/site/SiteFooter.tsx"), /FeedbackLink/)
   assert.doesNotMatch(src("src/components/site/RootShell.tsx"), /FeedbackLink/)
 })
 
