@@ -36,7 +36,7 @@ test("guest landing does not download the inbox sanitizer", async ({ page }) => 
   await expect(page.locator(".ib-navbar").getByRole("link", { name: "Увійти" })).toBeVisible()
   await page.waitForLoadState("networkidle")
   expect((await Promise.all(scripts)).some((script) => script.includes("SAFE_FOR_TEMPLATES"))).toBe(false)
-  await expect(page.locator(".ib-navbar").getByRole("button", { name: /Вхідні/ })).toHaveCount(0)
+  await expect(page.locator(".ib-navbar").getByRole("button", { name: /Сповіщення/ })).toHaveCount(0)
 })
 
 test("signed-in inbox loads, opens by keyboard, sanitizes, and works after page navigation", async ({ page }) => {
@@ -49,11 +49,11 @@ test("signed-in inbox loads, opens by keyboard, sanitizes, and works after page 
       // the new page takes the focus to its content; a window opened before that would be dismissed by it
       await expect(page.locator("#main")).toBeFocused()
     }
-    const button = page.locator(".ib-navbar").getByRole("button", { name: /Вхідні/ })
+    const button = page.locator(".ib-navbar").getByRole("button", { name: /Сповіщення/ })
     await expect(button).toBeVisible()
     await button.focus()
     await page.keyboard.press("Enter")
-    const inbox = page.getByRole("dialog", { name: "Вхідні", exact: true })
+    const inbox = page.getByRole("dialog", { name: "Сповіщення", exact: true })
     await expect(inbox).toBeVisible()
     await expect(inbox.getByText(message.Title)).toBeVisible()
     await expect(inbox.getByText("Safe body", { exact: true })).toBeVisible()
