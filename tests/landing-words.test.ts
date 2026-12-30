@@ -19,3 +19,11 @@ test("the texts that name the whole say «exercise»", () => {
     assert.doesNotMatch(catalog[key], /\btasks?\b/i, key)
   }
 })
+
+test("no title, description or app text of the home page starts with an article", () => {
+  for (const catalog of [en, uk] as Record<string, string>[]) {
+    for (const key of ["meta.home.title", "meta.home.description", "meta.home.app"]) {
+      assert.doesNotMatch(catalog[key], /^(a|an|the)\b/i, key)
+    }
+  }
+})
