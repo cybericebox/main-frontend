@@ -20,3 +20,12 @@
   .ib-footer.ib-footer--mass .ib-footer__top{--ft-row:44px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--ib-5) var(--ib-4)}
   .ib-footer.ib-footer--mass .ib-footer__bar{gap:var(--ib-4)}
 }
+
+/* The language switch belongs to the footer: every page that has one, the 404 too, gets its look from here. */
+.pl-lang{font-size:var(--ib-fs-13);color:var(--ib-dim)}
+.pl-lang a{color:var(--ib-dim);text-decoration:none}
+.pl-lang a:hover{color:var(--ib-ink);text-decoration:underline}
+.pl-lang .pl-lang__current{color:var(--ib-ink);font-weight:var(--ib-w-semibold);text-decoration:none}
+.ib-mass .pl-lang,.ib-mass .pl-lang a{color:var(--ib-on-brand-2)}
+.ib-mass .pl-lang a:hover{color:var(--ib-on-brand)}
+.ib-mass .pl-lang .pl-lang__current{color:var(--ib-on-brand)}
