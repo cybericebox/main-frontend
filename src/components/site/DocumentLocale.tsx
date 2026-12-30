@@ -29,6 +29,11 @@ export function DocumentLocale() {
         set('meta[property="og:site_name"]', "content", og.siteName)
         set('meta[name="twitter:title"]', "content", og.title)
         set('meta[name="twitter:description"]', "content", og.description)
+        const [image] = (meta.openGraph as { images: { url: string; alt: string }[] }).images
+        set('meta[property="og:image"]', "content", image.url)
+        set('meta[property="og:image:alt"]', "content", image.alt)
+        set('meta[name="twitter:image"]', "content", image.url)
+        set('meta[name="twitter:image:alt"]', "content", image.alt)
         // the only other language of the site is now the alternate
         set('meta[property="og:locale:alternate"]', "content", ((meta.openGraph as { alternateLocale?: string[] }).alternateLocale ?? [])[0] ?? "")
     }, [locale, pathname])
