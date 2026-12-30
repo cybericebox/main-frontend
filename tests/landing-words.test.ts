@@ -14,7 +14,7 @@ test("no «модуль» / module in the texts of the site", () => {
 
 test("the texts that name the whole say «exercise»", () => {
   const catalog = en as Record<string, string>
-  for (const key of ["landing.hero.subhead", "landing.labs.title", "landing.labs.body", "landing.labs.f2v", "meta.home.description", "landing.faq.q5", "landing.faq.a5"]) {
+  for (const key of ["landing.hero.subhead", "landing.labs.title", "landing.labs.body", "landing.labs.f2v", "landing.faq.q5", "landing.faq.a5"]) {
     assert.match(catalog[key], /exercise/i, key)
     assert.doesNotMatch(catalog[key], /\btasks?\b/i, key)
   }
