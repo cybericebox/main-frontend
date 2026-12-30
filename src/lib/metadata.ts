@@ -21,7 +21,10 @@ export function pageMetadata({
   locale?: Locale
   languages?: Record<string, string>
 }): Metadata {
-  const brand = createI18n(locale).t("meta.brand")
+  const { t: tl } = createI18n(locale)
+  const brand = tl("meta.brand")
+  // the link preview: one picture per language (its own words are the home title), 1200x630
+  const image = { url: `${origin}/assets/og-${locale}.jpg`, type: "image/jpeg", width: 1200, height: 630, alt: tl("meta.home.title") }
   return {
     title: { absolute: title },
     description,
@@ -34,9 +37,9 @@ export function pageMetadata({
       locale: ogLocale(locale),
       ...(languages ? { alternateLocale: LOCALES.filter((l) => l !== locale).map(ogLocale) } : {}),
       url: `${origin}${path}`,
-      images: [{ url: `${origin}/assets/crest.png`, alt: brand }],
+      images: [image],
     },
-    twitter: { card: "summary", title, description, images: [`${origin}/assets/crest.png`] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   }
 }
 

@@ -71,7 +71,7 @@ export function ErrorPage({ status, title, body, actions, code, mode = "page" }:
         {/* plain anchors: a full load drops the failed render state, and global-error has no router */}
         {/* eslint-disable @next/next/no-html-link-for-pages */}
         <a className="ib-error__brand" href="/">
-          <Image src="/assets/crest-64.webp" alt="" width={18} height={18} />
+          <Image src="/assets/crest.webp" alt="" width={18} height={18} />
           <Wordmark />
         </a>
         <nav className="ib-error__links" aria-label={t("error.page.links")}>

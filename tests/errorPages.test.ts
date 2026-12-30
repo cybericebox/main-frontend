@@ -44,7 +44,7 @@ test("error page: code line only with a code, footer only in page mode, h1 excep
   const [blockBranch, pageBranch] = code.split('if (mode === "block")')[1].split("return (\n    <div className=\"ib-error ib-error--page\">")
   assert.doesNotMatch(blockBranch, /ib-error__footer|crest/)
   assert.match(pageBranch, /<footer className="ib-error__footer">/)
-  assert.match(pageBranch, /crest-64/)
+  assert.match(pageBranch, /crest\.webp/)
   assert.match(pageBranch, /<FeedbackLink \/>/)
   assert.match(pageBranch, /href="\/"/)
   assertTranslated(tKeys("src/components/site/ErrorPage.tsx"))
