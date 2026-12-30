@@ -24,7 +24,7 @@ export function pageMetadata({
   const { t: tl } = createI18n(locale)
   const brand = tl("meta.brand")
   // the link preview: one picture per language (its own words are the home title), 1200x630
-  const image = { url: `${origin}/assets/og-${locale}.png`, width: 1200, height: 630, alt: tl("meta.home.title") }
+  const image = { url: `${origin}/assets/og-${locale}.jpg`, type: "image/jpeg", width: 1200, height: 630, alt: tl("meta.home.title") }
   return {
     title: { absolute: title },
     description,
