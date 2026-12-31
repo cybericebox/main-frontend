@@ -31,3 +31,21 @@ for (const path of PAGES) {
     expect(await page.content()).not.toMatch(/__NEXT_PUBLIC_[A-Z0-9_]+__/i)
   })
 }
+
+// What a crawler reads before any script runs: the sample blocks carry data-nosnippet, the statements about the platform do not.
+test.describe("without scripts", () => {
+  test.use({ javaScriptEnabled: false })
+  for (const path of ["/", "/en/"]) {
+    test(`${path} marks its sample blocks for search engines`, async ({ page }) => {
+      await page.goto(path)
+      for (const block of [".hc-win", ".hc-rk", ".pl-won", ".ib-topo"]) {
+        await expect(page.locator(block)).toHaveCount(1)
+        await expect(page.locator(`:is(div, span, section)[data-nosnippet] ${block}`)).toHaveCount(1)
+      }
+      for (const text of ["#hero-h", ".pl-sub", "#labs-h", ".pl-lead", "#faq"]) {
+        await expect(page.locator(text)).toHaveCount(1)
+        await expect(page.locator(`[data-nosnippet] ${text}`)).toHaveCount(0)
+      }
+    })
+  }
+})
