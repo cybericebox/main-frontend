@@ -439,7 +439,8 @@ export function HeroChallenge() {
       </div>
 
       <div className="pl-side">
-        <div ref={hcRef} className={"hc" + (done ? " is-solved" : "") + (card ? " is-open" : "")}>
+        {/* sample data only (events, exercises, teams, points): search engines must not retell it as facts */}
+        <div data-nosnippet="" ref={hcRef} className={"hc" + (done ? " is-solved" : "") + (card ? " is-open" : "")}>
           {/* the event app: an illustration, except the warm-up tiles, which open their cards */}
           <div
             className="hc-win"
@@ -581,69 +582,72 @@ export function HeroChallenge() {
         </div>
       </div>
 
-      {/* phones / touch: the same card as a bottom sheet */}
-      {card && compact ? (
-        <dialog
-          ref={(el) => {
-            cardRef.current = el
-          }}
-          className="hc-card hc-card--sheet"
-          id="warmup-card"
-          aria-labelledby="warmup-title"
-          tabIndex={-1}
-          onClose={onSheetClose}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) e.currentTarget.close()
-          }}
-        >
-          {cardInner}
-        </dialog>
-      ) : null}
+      {/* the dialogs of the warm-up are demo too; the attribute is valid on div, span and section only, so a box-less div holds them */}
+      <div data-nosnippet="" className="pl-demo">
+        {/* phones / touch: the same card as a bottom sheet */}
+        {card && compact ? (
+          <dialog
+            ref={(el) => {
+              cardRef.current = el
+            }}
+            className="hc-card hc-card--sheet"
+            id="warmup-card"
+            aria-labelledby="warmup-title"
+            tabIndex={-1}
+            onClose={onSheetClose}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) e.currentTarget.close()
+            }}
+          >
+            {cardInner}
+          </dialog>
+        ) : null}
 
-      <Modal
-        open={modal}
-        onClose={closeModal}
-        title={t("landing.warmup.modalTitle")}
-        description={
-          <>
-            {fastSeconds === null ? t("landing.warmup.modalText") : t("landing.warmup.modalFast", { seconds: fastSeconds })}
-            {/* its own line */}
-            <span>{t(allDone ? "landing.ch.solvedAll" : "landing.ch.solvedNext")}</span>
-          </>
-        }
-        // the card is closed by now — focus goes back to the «Try» button
-        returnFocus={() => tryRef.current}
-        actions={
-          <>
-            <Button variant={canSignIn ? "ghost" : "primary"} onClick={closeModal}>
-              {t("common.close")}
-            </Button>
-            {canSignIn ? (
-              <Button variant="primary" href={idUrl(SIGN_IN_URI)}>
-                {t("common.signIn")}
+        <Modal
+          open={modal}
+          onClose={closeModal}
+          title={t("landing.warmup.modalTitle")}
+          description={
+            <>
+              {fastSeconds === null ? t("landing.warmup.modalText") : t("landing.warmup.modalFast", { seconds: fastSeconds })}
+              {/* its own line */}
+              <span>{t(allDone ? "landing.ch.solvedAll" : "landing.ch.solvedNext")}</span>
+            </>
+          }
+          // the card is closed by now — focus goes back to the «Try» button
+          returnFocus={() => tryRef.current}
+          actions={
+            <>
+              <Button variant={canSignIn ? "ghost" : "primary"} onClick={closeModal}>
+                {t("common.close")}
               </Button>
-            ) : null}
-          </>
-        }
-      >
-        <div className="pl-won">
-          <p className="pl-won__flag ib-num">{value.trim()}</p>
-          <dl className="pl-stats">
-            <div>
-              <dt>{t("landing.warmup.statPlace")}</dt>
-              <RollStat from={TOTAL} to={PLACES[count]} active={modal} />
-            </div>
-            <div>
-              <dt>{t("landing.warmup.statBeaten")}</dt>
-              <RollStat from={0} to={TOTAL - PLACES[count]} active={modal} />
-            </div>
-            <div>
-              <dt>{t("landing.warmup.statPoints")}</dt>
-              <RollStat from={0} to={count * WARM.points} active={modal} />
-            </div>
-          </dl>
-        </div>
-      </Modal>
+              {canSignIn ? (
+                <Button variant="primary" href={idUrl(SIGN_IN_URI)}>
+                  {t("common.signIn")}
+                </Button>
+              ) : null}
+            </>
+          }
+        >
+          <div className="pl-won">
+            <p className="pl-won__flag ib-num">{value.trim()}</p>
+            <dl className="pl-stats">
+              <div>
+                <dt>{t("landing.warmup.statPlace")}</dt>
+                <RollStat from={TOTAL} to={PLACES[count]} active={modal} />
+              </div>
+              <div>
+                <dt>{t("landing.warmup.statBeaten")}</dt>
+                <RollStat from={0} to={TOTAL - PLACES[count]} active={modal} />
+              </div>
+              <div>
+                <dt>{t("landing.warmup.statPoints")}</dt>
+                <RollStat from={0} to={count * WARM.points} active={modal} />
+              </div>
+            </dl>
+          </div>
+        </Modal>
+      </div>
     </>
   )
 }
