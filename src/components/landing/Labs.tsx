@@ -58,7 +58,10 @@ export function Labs() {
           </div>
           <p className="pl-feat-hint">{t("landing.labs.featHint")}</p>
         </div>
-        <LabDemo lit={over ?? held} />
+        {/* a sample lab (hosts, flag, teams, points), not facts: kept out of search snippets; the attribute is not valid on its <figure> */}
+        <div data-nosnippet="" className="pl-demo">
+          <LabDemo lit={over ?? held} />
+        </div>
       </div>
     </section>
   )

@@ -521,7 +521,7 @@
   "consent.functional.text": "Remember conveniences: that you are signed in, your last email address, read messages, table layouts.",
   "landing.labs.hint": "Hint: check which ports the server listens on.",
   "landing.labs.mode": "Mode",
-  "meta.home.app": "Cyber range for cybersecurity training and competitions",
+  "meta.home.app": "Cyber range for cybersecurity training and competitions. The platform runs Jeopardy competitions and training classes, solo or in teams. Each exercise can have its own isolated lab. Flags and exercise steps are checked automatically, and competitions have a live scoreboard. The organizer prepares the exercises for their event in the built-in editor. Open source: the platform can be deployed on your own servers.",
   "landing.labs.tip.browser": "The participant's browser: opens a single host directly",
   "landing.labs.step2": "Log in to the srv server",
   "landing.labs.topoAccess": "access",
