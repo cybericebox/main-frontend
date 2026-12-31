@@ -1,6 +1,8 @@
 /* Landing page layout (from ds-v2/prototypes/platform.html <style>). Tokens only; page-scoped props are --pl-*. */
 /* --pl-gut (page side gutter) is global — styles/site.css — so navbar/footer align with the hero */
 .pl-wrap{padding:0 var(--pl-gut)}
+/* holds a sample block that search engines must not quote (data-nosnippet): it has no box, so the layout does not know it */
+.pl-demo{display:contents}
 
 /* hero: left = headline, subhead, buttons; right = the event app window (HeroChallenge).
    Background (tokens only): a radial brand pool from the top-right corner (page tone → brand; stronger in
